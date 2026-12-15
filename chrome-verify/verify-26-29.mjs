@@ -178,6 +178,16 @@ async function state(){ return await ev(`(()=>{const q=s=>document.querySelector
     why:(q('.why-block')?.innerText||'').trim(),again:(q('.why-again')?.innerText||'').trim(),
     goal:(q('.goal')?.innerText||'').trim(),hasOverlay:!!q('#overlay.show')};})()`); }
 async function overflow(){ return await ev(`(()=>{const d=document.scrollingElement;return Math.max(0,d.scrollWidth-d.clientWidth);})()`); }
+/* 答对后布局：内部残余滚动、说明面板是否遮挡滑杆/反馈条 */
+async function answerLayout(){ return await ev(`(()=>{
+  const sc=document.querySelector('.level-scroll'), w=document.querySelector('.why-block');
+  const r=document.querySelector('#stageInner input[type=range]')||document.querySelector('.stage input[type=range]');
+  const fb=document.querySelector('#feedback');
+  const rect=e=>e?e.getBoundingClientRect():null;
+  const cover=(a,b)=>(a&&b)?Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)):0;
+  const wb=rect(w), rb=rect(r), fbb=rect(fb);
+  return {residual:sc?Math.max(0,sc.scrollHeight-sc.clientHeight):0, scrollTop:sc?Math.round(sc.scrollTop):0,
+    whyCoverRange:Math.round(cover(rb,wb)), whyCoverFeedback:Math.round(cover(fbb,wb)), rangeHeight:rb?Math.round(rb.height):0};})()`); }
 async function controls(){ return await ev(`(()=>({
   ranges:[...document.querySelectorAll('#stageInner input[type=range]')].map(e=>e.id),
   segs:document.querySelectorAll('#stageInner .seg').length,
@@ -354,6 +364,10 @@ async function verifyStation(no){
       rrec.feedback=after.feedback; rrec.feedbackGood=after.feedbackGood;
       rrec.why=/这说明什么/.test(after.why); rrec.again=/换个数字再来一次|再玩一次/.test(after.again);
       rrec.overflow=await overflow();
+      rrec.layout=await answerLayout();
+      if(rrec.layout.residual>1) add("P1","答对后仍有内部滚动","L"+id+"R"+(rr+1)+" residual="+rrec.layout.residual);
+      if(rrec.layout.whyCoverRange>4) add("P1","说明面板遮挡滑杆","L"+id+"R"+(rr+1)+" cover="+rrec.layout.whyCoverRange);
+      if(rrec.layout.whyCoverFeedback>4) add("P1","说明面板遮挡反馈条","L"+id+"R"+(rr+1)+" cover="+rrec.layout.whyCoverFeedback);
       if(!rrec.solved) add("P0","本轮未解出","L"+id+"R"+(rr+1)+" log="+sol.log.join(","));
       if(rrec.solved){
         rec.roundsOk++;

@@ -471,7 +471,7 @@ async function verifyStation(file, no) {
     overflowChecks: 0, overflowMaxPx: 0, overflowIssues: [],
     textClipped: [], textOverlaps: [], textCheckScreens: 0,
     consoleErrors: [], consoleWarnings: [],
-    screenshots: [], issues: [], roundsDetail: [], feedbackVisibility: [],
+    screenshots: [], issues: [], roundsDetail: [], feedbackVisibility: [], answerLayout: [],
     whyFeature: { rounds: 0, roundPresent: 0, modalPresent: 0, detail: [] },
     error: null
   };
@@ -583,6 +583,40 @@ async function verifyStation(file, no) {
         result.feedbackVisibility.push({ level: li + 1, round: round + 1, ...vis });
         if (vis.fbRatio !== null && vis.fbRatio < 0.9) {
           addIssue(result.issues, no, li + 1, round + 1, "答对反馈不在可视区", `反馈仅 ${Math.round(vis.fbRatio * 100)}% 在可视区（rect ${JSON.stringify(vis.fbRect)}，scrollTop ${vis.scrollTop}/${vis.scrollHeight}，视口 ${vis.clientHeight}）`, await issueShot(`${no}-fbhidden-L${li + 1}R${round + 1}.png`));
+        }
+        /* 答对后布局断言：内部残余滚动 0、说明面板不遮挡滑杆、面板不压住反馈条 */
+        const lay = await evaluate(cdp, `(() => {
+          const sc = document.querySelector('.level-scroll');
+          const w = document.querySelector('.why-block');
+          const r = document.querySelector('#stageInner input[type=range]') || document.querySelector('.stage input[type=range]');
+          const wb = w ? w.getBoundingClientRect() : null;
+          const rb = r ? r.getBoundingClientRect() : null;
+          const fb = document.querySelector('#feedback');
+          const fbb = fb ? fb.getBoundingClientRect() : null;
+          const cover = (a, b) => (a && b) ? Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) : 0;
+          return {
+            residual: sc ? Math.max(0, sc.scrollHeight - sc.clientHeight) : 0,
+            scrollTop: sc ? Math.round(sc.scrollTop) : 0,
+            whyCoverRange: Math.round(cover(rb, wb)),
+            whyCoverFeedback: Math.round(cover(fbb, wb)),
+            rangeHeight: rb ? Math.round(rb.height) : 0,
+            whyH: wb ? Math.round(wb.height) : 0,
+            dockH: document.querySelector('.feedback-dock') ? Math.round(document.querySelector('.feedback-dock').getBoundingClientRect().height) : 0,
+            padBottom: sc ? getComputedStyle(sc).paddingBottom : '',
+            whyBottom: wb ? Math.round(wb.bottom) : 0,
+            fbBottom: fbb ? Math.round(fbb.bottom) : 0,
+            fbTop: fbb ? Math.round(fbb.top) : 0
+          };
+        })()`);
+        result.answerLayout.push({ level: li + 1, round: round + 1, ...lay });
+        if (lay.residual > 1) {
+          addIssue(result.issues, no, li + 1, round + 1, "答对后仍有内部滚动", `残余 ${lay.residual}px（scrollTop ${lay.scrollTop}）`, await issueShot(`${no}-residual-L${li + 1}R${round + 1}.png`));
+        }
+        if (lay.whyCoverRange > 4) {
+          addIssue(result.issues, no, li + 1, round + 1, "说明面板遮挡滑杆", `重叠 ${lay.whyCoverRange}px / 滑杆高 ${lay.rangeHeight}px`, await issueShot(`${no}-coverslider-L${li + 1}R${round + 1}.png`));
+        }
+        if (lay.whyCoverFeedback > 4) {
+          addIssue(result.issues, no, li + 1, round + 1, "说明面板遮挡反馈条", `重叠 ${lay.whyCoverFeedback}px`, await issueShot(`${no}-coverfb-L${li + 1}R${round + 1}.png`));
         }
         const fbText = solved.feedback?.text || "";
         if (/明白了|对了|答对|正确/.test(fbText) && /good/.test(solved.feedback?.cls || "")) result.correctFeedbackOk++;
