@@ -1318,5 +1318,80 @@
   addEventListener("resize", place);
 })();
 </script>
+<script id="proto-guess">
+/* 原型：先猜后验（?proto=guess 时生效；不带参数时完全不影响默认行为）
+   进入关卡先在反馈条里做一个「我猜」（拖动滑杆 + 我猜好了），再去操作验证；
+   验证完成后只在说明块末尾显示「和你猜的一样吗」和真实结果。
+   不评分、不扣星、不影响进度；猜错了也能继续。 */
+(function(){
+  if(new URLSearchParams(location.search).get("proto") !== "guess") return;
+  var TARGET = "left";
+  var LABEL = "n";
+  var css = document.createElement("style");
+  css.id = "proto-guess-style";
+  css.textContent = [
+    ".guess-box{display:flex;align-items:center;gap:8px;}",
+    ".guess-box .guess-head{flex:1;min-width:0;font-size:11px;line-height:1.3;}",
+    ".guess-box .guess-head span{display:block;font-size:8.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);}",
+    ".guess-box .guess-head b{display:block;font-size:11.5px;font-weight:900;color:var(--purple);}",
+    ".guess-box .guess-ok{flex:none;min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:10px;",
+    "background:var(--card);box-shadow:0 2px 0 var(--ink);font-size:11.5px;font-weight:800;cursor:pointer;}",
+    ".guess-box.locked .guess-head b{color:var(--teal);}",
+    ".guess-box.locked .guess-ok{display:none;}",
+    ".guess-result{margin-top:8px;padding-top:7px;border-top:1.5px dashed rgba(37,33,27,.3);",
+    "font-size:11.5px;line-height:1.55;color:#3D372E;font-weight:700;}",
+    ".guess-result b{color:var(--teal);}"
+  ].join("");
+  document.head.appendChild(css);
+
+  var guess = null, lastRound = -1;
+  function st(){ return window.__mathStation; }
+  function slider(){ return document.querySelector(".level-scroll input[type=range]"); }
+  function shown(){ var v = document.querySelector("#rgv"); return v ? v.textContent.trim() : (slider() ? slider().value : ""); }
+
+  function ensure(){
+    var s = st();
+    if(!s || s.state.current !== TARGET){ guess = null; lastRound = -1; return; }
+    if(s.state.round !== lastRound){ lastRound = s.state.round; guess = null; }
+    var fb = document.querySelector("#feedback");
+    if(!fb || fb.classList.contains("good")) return;
+    if(fb.querySelector(".guess-box")) return;
+    var box = document.createElement("div");
+    box.className = "guess-box";
+    box.innerHTML = '<div class="guess-head"><span>先猜一猜</span><b class="guess-val">当前 ' + LABEL + ' = ' + shown() + '</b></div>' +
+      '<button type="button" class="guess-ok">我猜好了</button>';
+    fb.innerHTML = "";
+    fb.appendChild(box);
+    box.querySelector(".guess-ok").addEventListener("click", function(){
+      if(guess) return;
+      guess = shown();
+      box.classList.add("locked");
+      box.querySelector(".guess-val").textContent = "你猜 " + LABEL + " = " + guess + "，去验证吧";
+    });
+    var r = slider();
+    if(r) r.addEventListener("input", function(){
+      if(guess) return;
+      var el = box.querySelector(".guess-val");
+      if(el) el.textContent = "当前 " + LABEL + " = " + shown();
+    });
+  }
+
+  function attach(){
+    var s = st();
+    if(!s || s.state.current !== TARGET) return;
+    var w = document.querySelector(".why-block");
+    if(!w || w.querySelector(".guess-result")) return;
+    var actual = shown();
+    var html = guess
+      ? '<div class="guess-result"><b>和你猜的一样吗？</b>你猜 ' + LABEL + ' = ' + guess + '，验证结束时 ' + LABEL + ' = ' + actual + '。</div>'
+      : '<div class="guess-result"><b>这一轮没有先猜。</b>下次先拖一个「我猜」，再动手验证。</div>';
+    w.insertAdjacentHTML("beforeend", html);
+  }
+
+  var mo = new MutationObserver(function(){ ensure(); attach(); });
+  mo.observe(document.body, { childList:true, subtree:true });
+  addEventListener("resize", function(){ setTimeout(ensure, 80); });
+})();
+</script>
 </body>
 </html>
