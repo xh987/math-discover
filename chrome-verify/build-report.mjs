@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT } from "./_env.mjs";
 
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const OUT = path.join(ROOT, "chrome-verify/verify-stations");
 const summary = JSON.parse(fs.readFileSync(path.join(OUT, "summary.json"), "utf8"));
 const byNo = new Map(summary.map(r => [r.no, r]));

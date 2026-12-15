@@ -1,12 +1,12 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import { ROOT, OUT_ROOT, requireChrome } from "./_env.mjs";
 
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
 const PORT = 9666;
-const PROFILE = "/Users/xh/Documents/data/trae_work/数学发明家/chrome-verify/tmp-report-profile";
+const PROFILE = path.join(OUT_ROOT, "tmp-report-profile");
 fs.rmSync(PROFILE, { recursive: true, force: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`,
+const chrome = spawn(requireChrome(), ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`,
   "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--allow-file-access-from-files", "about:blank"],
   { stdio: ["ignore", "ignore", "ignore"] });
 async function httpJson(url, method = "GET") {
@@ -32,7 +32,7 @@ const cdp = new CDP(t.webSocketDebuggerUrl);
 await cdp.ready;
 await cdp.send("Page.enable"); await cdp.send("Runtime.enable");
 await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-await cdp.send("Page.navigate", { url: "file://" + encodeURI("/Users/xh/Documents/data/trae_work/数学发明家/数学发明家-验收报告.html") });
+await cdp.send("Page.navigate", { url: "file://" + encodeURI(path.join(ROOT, "数学发明家-验收报告.html")) });
 await sleep(1500);
 console.log("ready", await ev(cdp, "document.readyState"));
 console.log("rows", await ev(cdp, "document.querySelectorAll('table')[0].querySelectorAll('tbody tr').length"));
@@ -42,7 +42,7 @@ console.log("scrollW", await ev(cdp, "({sw:document.documentElement.scrollWidth,
 // 截取顶部与问题区
 async function shot(name, clip) {
   const r = await cdp.send("Page.captureScreenshot", { format: "png", ...(clip ? { clip } : {}) });
-  fs.writeFileSync(`/Users/xh/Documents/data/trae_work/数学发明家/chrome-verify/${name}`, Buffer.from(r.data, "base64"));
+  fs.writeFileSync(path.join(OUT_ROOT, name), Buffer.from(r.data, "base64"));
 }
 await shot("report-full.png");
 const ty = await ev(cdp, "Math.round(document.querySelectorAll('table')[0].getBoundingClientRect().top + scrollY)");

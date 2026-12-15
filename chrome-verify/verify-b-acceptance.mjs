@@ -1,9 +1,8 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 // 验收工具参数化：[--out=dir] [--port=N] [--profile=dir] [--stations=26,27,...] [--legacy=26,27,28,29]
 // 仅影响验收工具本身，不改动任何站点文件。
 const argOpt = (name, def) => {
@@ -26,7 +25,7 @@ const ALL = fs.readdirSync(ROOT)
 const FILES = ALL;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, [
+const chrome = spawn(requireChrome(), [
   "--headless=new",
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${PROFILE}`,

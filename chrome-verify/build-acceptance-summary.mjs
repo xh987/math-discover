@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT } from "./_env.mjs";
 
 // 汇总第 N 轮验收结果 -> summary.json + issues.md
 // 用法: node build-acceptance-summary.mjs <roundDir>
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const BASE = path.join(ROOT, "chrome-verify/acceptance-11-34");
 const roundDir = process.argv[2] || "round1";
 const DIR = path.join(BASE, roundDir);

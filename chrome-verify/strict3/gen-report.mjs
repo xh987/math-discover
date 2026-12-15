@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT } from "../_env.mjs";
 
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const OUT = path.join(ROOT, "chrome-verify/strict3/b");
 const NAMES = { "26": "变化有多快", "27": "切线", "28": "导数", "29": "累积", "30": "定积分", "31": "基本定理", "32": "极值与最优化", "33": "指数增长与衰减", "34": "简单的微分方程" };
 const STATIONS = ["26", "27", "28", "29", "30", "31", "32", "33", "34"];

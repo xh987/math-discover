@@ -1,14 +1,13 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
 // 26–29 进入状态探针：检查每关进入时是否“未达标”、圆点数、滑块/seg/可拖点、console 错误。
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const PORT = 9895;
 const PROFILE = `/tmp/probe-legacy-entry-${Date.now()}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(requireChrome(), ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
 
 async function http(u) { for (let i = 0; i < 80; i++) { try { return await (await fetch(u)).json(); } catch { await sleep(200); } } throw new Error("no cdp"); }
 class CDP {

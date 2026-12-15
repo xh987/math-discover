@@ -1,15 +1,24 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome, CHROME, isDir, isFile, skip } from "../_env.mjs";
 
 /*
  * B 类严格验收器 v3（26–34 站）——只读冻结副本
  * 关键修正：每关三轮先做满 -> 点“完成这一关”-> 真实弹层 -> 再单独测“再来一次”
  * 禁止 input.value 赋值 / 合成拖拽事件；滑杆真实触摸 ≥3 档，图内控制点 ≥40px
  */
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const FROZEN = path.join(ROOT, "chrome-verify/acceptance-11-34/frozen");
+/* 冻结副本与配方是严格验收的固定输入，仓库里可能不存在（.gitignore 排除了它们）：
+   缺失时明确 SKIP 并说明原因，绝不产出 PASS 结论。 */
+if(!isDir(FROZEN)) skip("严格验收需要冻结副本目录 chrome-verify/acceptance-11-34/frozen/，当前仓库缺失",
+  "该目录被 .gitignore 排除（chrome-verify/acceptance-11-34/frozen/）。\n" +
+  "它应包含 11–34 站 HTML 的冻结副本，SHA256 见 chrome-verify/acceptance-11-34/frozen-manifest.json。\n" +
+  "从保留过该目录的机器/分支复制回来后再跑本脚本。");
+const LEGACY_RECIPES = path.join(ROOT, "chrome-verify/acceptance-11-34/legacy-recipes-draft.json");
+if(!isFile(LEGACY_RECIPES)) skip("26–29 站验收配方 legacy-recipes-draft.json 不在仓库",
+  "该文件被 .gitignore 排除（chrome-verify/acceptance-11-34/legacy-*）。\n" +
+  "缺少它无法用配方驱动 26–29 站的真实触摸轮次，因此本次不判定 PASS/FAIL。");
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, "chrome-verify/acceptance-11-34/frozen-manifest.json"), "utf8"));
 const RECIPES = JSON.parse(fs.readFileSync(path.join(ROOT, "chrome-verify/acceptance-11-34/legacy-recipes-draft.json"), "utf8"));
 const STRICT_RECIPES = JSON.parse(fs.readFileSync(path.join(ROOT, "chrome-verify/acceptance-11-34/strict-recipes.json"), "utf8"));
@@ -29,7 +38,7 @@ const fileOf = no => MANIFEST.files.find(f => f.station === no);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const VERSION = MANIFEST.version;
 
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "--mute-audio", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(requireChrome(), ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "--mute-audio", "about:blank"], { stdio: "ignore" });
 async function http(u) { for (let i = 0; i < 100; i++) { try { return await (await fetch(u)).json(); } catch { await sleep(200); } } throw new Error("no cdp"); }
 class CDP {
   constructor(wsUrl) { this.ws = new WebSocket(wsUrl); this.id = 0; this.pending = new Map(); this.events = []; this.ready = new Promise((res, rej) => { this.ws.onopen = res; this.ws.onerror = rej; this.ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && this.pending.has(m.id)) { const { resolve, reject } = this.pending.get(m.id); this.pending.delete(m.id); m.error ? reject(new Error(JSON.stringify(m.error))) : resolve(m.result); } else if (m.method) this.events.push(m); }; }); }

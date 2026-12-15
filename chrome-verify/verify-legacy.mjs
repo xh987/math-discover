@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
 /*
  * 26–29 旧结构验收器（每关 1 轮）。用法:
@@ -8,8 +9,6 @@ import path from "node:path";
  * 依据 legacy-recipes-draft.json 的配方，用真实 CDP 触摸解题并逐关取证。
  * 只读站点文件，操作在浏览器内完成。
  */
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const argOpt = (name, def) => { const h = process.argv.find(a => a.startsWith(`--${name}=`)); return h ? h.split("=").slice(1).join("=") : def; };
 const STATIONS = argOpt("stations", "26,27,28,29").split(",").filter(Boolean);
 const OUT = path.resolve(ROOT, argOpt("out", "chrome-verify/acceptance-11-34/round1/legacy"));
@@ -21,7 +20,7 @@ const recipeOf = (st, lv) => RECIPES.find(r => r.station === st && r.level === l
 fs.mkdirSync(OUT, { recursive: true });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(requireChrome(), ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
 
 async function http(u) { for (let i = 0; i < 80; i++) { try { return await (await fetch(u)).json(); } catch { await sleep(200); } } throw new Error("no cdp"); }
 class CDP {

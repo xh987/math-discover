@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT } from "./_env.mjs";
 
 // 严格验收汇总：读取 strict-a/ 与 strict-b/ 结果，产出 summary.json + issues.md
 // 用法: node build-strict-summary.mjs <roundDir>
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const BASE = path.join(ROOT, "chrome-verify/acceptance-11-34");
 const roundDir = process.argv[2] || "round1";
 const DIR = path.join(BASE, roundDir);

@@ -1,15 +1,14 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
 // 26–29 旧结构解题探测：尝试滑块枚举 + seg 组合 + 图内网格拖拽，找到每关的解锁方式。
 // 只读站点文件，操作在浏览器内完成。输出候选配方 JSON。
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const PORT = 9881;
 const PROFILE = `/tmp/solve-legacy-${Date.now()}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(requireChrome(), ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
 
 async function http(u) { for (let i = 0; i < 80; i++) { try { return await (await fetch(u)).json(); } catch { await sleep(200); } } throw new Error("no cdp"); }
 class CDP {

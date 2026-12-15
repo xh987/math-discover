@@ -1,15 +1,13 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const OUT = path.join(ROOT, "chrome-verify/pwa-verify");
 const PORT = 9666;
 const PROFILE = path.join(ROOT, "chrome-verify/pwa-profile");
 const BASE = "http://127.0.0.1:8765";
 const ENTRY = BASE + "/" + encodeURIComponent("数学发明家-学习链.html");
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-
 fs.mkdirSync(OUT, { recursive: true });
 fs.rmSync(PROFILE, { recursive: true, force: true });
 
@@ -20,7 +18,7 @@ function check(name, pass, detail = "") {
   console.log(`${pass ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`);
 }
 
-const chrome = spawn(CHROME, [
+const chrome = spawn(requireChrome(), [
   "--headless=new",
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${PROFILE}`,

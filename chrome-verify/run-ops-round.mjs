@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT } from "./_env.mjs";
 
 // A 类 11–25 站批量验收。用法: node run-ops-round.mjs <roundDir> [start] [end]
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const roundDir = process.argv[2] || "round1";
 const start = +(process.argv[3] || 11);
 const end = +(process.argv[4] || 25);

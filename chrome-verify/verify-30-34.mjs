@@ -1,12 +1,11 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, OUT_ROOT, requireChrome } from "./_env.mjs";
 
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
-const OUT = path.join(ROOT, "chrome-verify/verify-30-34");
+const OUT = path.join(OUT_ROOT, "verify-30-34");
 const PORT = 9555;
-const PROFILE = path.join(ROOT, "chrome-verify/verify-30-34-profile");
+const PROFILE = path.join(OUT_ROOT, "profile-30-34");
 fs.mkdirSync(OUT, { recursive: true });
 fs.rmSync(PROFILE, { recursive: true, force: true });
 
@@ -18,7 +17,7 @@ const only = process.argv[2] || null;
 const FILES = only ? ALL.filter(f => f.includes(`第${only}站`)) : ALL;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, [
+const chrome = spawn(requireChrome(), [
   "--headless=new",
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${PROFILE}`,
@@ -686,7 +685,13 @@ try {
     for (const i of r.issues) console.log(`  - [${i.type}] L${i.level}R${i.round} ${i.desc}`);
   }
   fs.writeFileSync(path.join(OUT, "summary.json"), JSON.stringify(results, null, 2));
-  console.log("\nDONE " + results.length);
+  const failed = results.filter(r => !r.pass);
+  console.log("\nDONE " + results.length + " station(s), FAIL " + failed.length);
+  if (failed.length) {
+    const nameOf = r => "第" + ((r.file || "").match(/第(\d{2})站/) || [, "??"])[1] + "站";
+    console.log("FAILED: " + failed.map(nameOf).join("、"));
+    process.exitCode = 1;
+  }
 } catch (e) {
   console.error("FATAL", e);
   fs.writeFileSync(path.join(OUT, "summary-fatal.json"), JSON.stringify(results, null, 2));

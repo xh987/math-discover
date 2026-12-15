@@ -1,14 +1,13 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
 /*
  * 只测量每关可拖拽元素热区，不做任何拖拽。
  * node audit-hit-areas.mjs <stationNo> [--port=9801]
  * 输出 chrome-verify/ops-verify/<NN>/hit-areas.json
  */
-const CHROME = process.env.CHROME_PATH || "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const args = process.argv.slice(2);
 const stationNo = (args.find(a => /^\d{2}$/.test(a)) || "01").padStart(2, "0");
 const PORT = +(args.find(a => a.startsWith("--port="))?.split("=")[1] || (9800 + +stationNo));
@@ -18,7 +17,7 @@ const FILE = fs.readdirSync(ROOT).find(f => new RegExp(`^数学发明家-第${st
 fs.mkdirSync(OUT, { recursive: true });
 fs.rmSync(PROFILE, { recursive: true, force: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`,
+const chrome = spawn(requireChrome(), ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`,
   "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage",
   "--allow-file-access-from-files", "--hide-scrollbars", "about:blank"], { stdio: ["ignore", "pipe", "pipe"] });
 

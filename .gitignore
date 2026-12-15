@@ -14,6 +14,7 @@ node_modules/
 
 # chrome-verify：只推根目录 .mjs 脚本 + ops-configs + 关键报告
 # 全部运行产物（截图/JSON/profile/日志/冻结副本）都不推
+chrome-verify/.out/
 chrome-verify/*-profile/
 chrome-verify/.strict*
 chrome-verify/.stricta*
@@ -132,3 +133,4 @@ tablet-adapt/rollout-01-07.json
 !chrome-verify/ops-configs/*.json
 !chrome-verify/acceptance-11-34/frozen-manifest.json
 !chrome-verify/acceptance-11-34/strict-recipes.json
+!chrome-verify/recipes-26-29.json

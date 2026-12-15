@@ -1,10 +1,9 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "../../_env.mjs";
 
 /* 自测：第 26–29 站改造后 4 站 × 5 关 × 3 轮 = 60 轮（375×667，真实触摸） */
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const OUTROOT = path.join(ROOT, "chrome-verify/strict3/b");
 const PORT = 9951;
 const PROFILE = path.join(ROOT, `chrome-verify/.selftest2629-${Date.now()}`);
@@ -15,7 +14,7 @@ const FILES = {
   "29": "数学发明家-第29站-累积.html"
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "--mute-audio", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(requireChrome(), ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage", "--allow-file-access-from-files", "--mute-audio", "about:blank"], { stdio: "ignore" });
 
 async function http(u){ for(let i=0;i<120;i++){ try{ return await (await fetch(u)).json(); }catch{ await sleep(200); } } throw new Error("no cdp"); }
 class CDP {

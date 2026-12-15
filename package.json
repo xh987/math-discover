@@ -1,0 +1,17 @@
+{
+  "name": "math-discover",
+  "version": "0.1.0",
+  "private": true,
+  "description": "数学发明家 PWA 的验收入口。零运行时依赖，只需 Node 22+ 与本机 Chrome/Chromium（或用 CHROME_PATH 指定）。",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "verify:smoke": "node chrome-verify/verify-smoke.mjs",
+    "verify:1-10": "node chrome-verify/verify-range.mjs 1 10",
+    "verify:11-25": "node chrome-verify/verify-range.mjs 11 25",
+    "verify:30-34": "node chrome-verify/verify-30-34.mjs",
+    "verify:strict": "node chrome-verify/strict3/strict-b3.mjs",
+    "verify:all": "npm run verify:smoke && npm run verify:1-10 && npm run verify:11-25 && npm run verify:30-34 && npm run verify:strict"
+  }
+}

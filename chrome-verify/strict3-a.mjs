@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { ROOT, requireChrome, isDir, skip } from "./_env.mjs";
 
 /*
  * strict3 · A 类（11–25 站，104 关）只读严格验收器
@@ -16,9 +17,13 @@ import crypto from "node:crypto";
  *   node strict3-a.mjs --stations=11,12,...,25 --port=9960
  *   node strict3-a.mjs --mode=report
  */
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const FROZEN = path.join(ROOT, "chrome-verify/acceptance-11-34/frozen");
+/* 冻结副本是严格验收的固定输入，仓库里可能不存在（.gitignore 排除了它）：
+   缺失时明确 SKIP 并说明原因，绝不产出 PASS 结论。 */
+if(!isDir(FROZEN)) skip("严格验收需要冻结副本目录 chrome-verify/acceptance-11-34/frozen/，当前仓库缺失",
+  "该目录被 .gitignore 排除（chrome-verify/acceptance-11-34/frozen/）。\n" +
+  "它应包含 11–34 站 HTML 的冻结副本，SHA256 见 chrome-verify/acceptance-11-34/frozen-manifest.json。\n" +
+  "从保留过该目录的机器/分支复制回来后再跑本脚本。");
 const MANIFEST_PATH = path.join(ROOT, "chrome-verify/acceptance-11-34/frozen-manifest.json");
 const MANIFEST = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
 const fileOf = no => MANIFEST.files.find(f => f.station === no);
@@ -37,7 +42,7 @@ const rel = p => path.relative(ROOT, p);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------------- CDP ---------------- */
-const chrome = spawn(CHROME, [
+const chrome = spawn(requireChrome(), [
   "--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`,
   "--no-sandbox", "--no-first-run", "--no-default-browser-check",
   "--disable-gpu", "--disable-dev-shm-usage", "--hide-scrollbars",

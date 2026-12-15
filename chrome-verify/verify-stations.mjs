@@ -1,9 +1,8 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const OUT = path.join(ROOT, "chrome-verify/verify-stations");
 const PORT = 9555;
 const PROFILE = path.join(ROOT, "chrome-verify/verify-stations-profile");
@@ -18,7 +17,7 @@ const ALL = fs.readdirSync(ROOT)
 const FILES = only ? ALL.filter(f => f.includes(`第${only}站`)) : ALL;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, [
+const chrome = spawn(requireChrome(), [
   "--headless=new",
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${PROFILE}`,

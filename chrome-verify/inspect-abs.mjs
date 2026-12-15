@@ -1,12 +1,11 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
+import { ROOT, requireChrome } from "./_env.mjs";
 const file = fs.readdirSync(ROOT).find(f => /^数学发明家-第19站-.*分层操作版\.html$/.test(f));
 const port = 9752, profile = path.join(ROOT, "chrome-verify/inspect-profile");
 fs.rmSync(profile, { recursive: true, force: true });
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=375,667", "--force-device-scale-factor=2", "about:blank"], { stdio: ["ignore", "pipe", "pipe"] });
+const chrome = spawn(requireChrome(), ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=375,667", "--force-device-scale-factor=2", "about:blank"], { stdio: ["ignore", "pipe", "pipe"] });
 chrome.stderr.on("data", () => {});
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function httpJson(url) { for (let i = 0; i < 100; i++) { try { return await (await fetch(url)).json(); } catch { await sleep(200); } } throw new Error("chrome"); }

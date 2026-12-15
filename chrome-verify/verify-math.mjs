@@ -1,21 +1,21 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, OUT_ROOT, requireChrome } from "./_env.mjs";
 
-const CHROME = "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const OUT = "/Users/xh/Documents/data/trae_work/数学发明家/chrome-verify/verify-375";
+const OUT = path.join(OUT_ROOT, "verify-375");
 const PORT = 9333;
-const PROFILE = "/Users/xh/Documents/data/trae_work/数学发明家/chrome-verify/verify-profile";
+const PROFILE = path.join(OUT_ROOT, "verify-profile");
 fs.mkdirSync(OUT, { recursive: true });
 fs.rmSync(PROFILE, { recursive: true, force: true });
 
 const FILES = {
-  skeleton: "file:///Users/xh/Documents/data/trae_work/数学发明家/数学发明家-课程骨架.html",
-  prototype: "file:///Users/xh/Documents/data/trae_work/数学发明家/数学发明家-互动原型.html"
+  skeleton: "file://" + path.join(ROOT, "数学发明家-课程骨架.html"),
+  prototype: "file://" + path.join(ROOT, "数学发明家-互动原型.html")
 };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, [
+const chrome = spawn(requireChrome(), [
   "--headless=new",
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${PROFILE}`,

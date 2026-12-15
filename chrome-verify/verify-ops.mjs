@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
 /*
  * 分层操作版验收器：真实触摸拖拽（CDP Input.dispatchTouchEvent），375x667 @2x。
@@ -29,8 +30,6 @@ import path from "node:path";
  *   {"type":"drag","fromSel":"#x","to":[...],"svgSel":"#otherSvg","wait":800}
  */
 
-const CHROME = process.env.CHROME_PATH || "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const args = process.argv.slice(2);
 const stationNo = (args.find(a => /^\d{2}$/.test(a)) || "01").padStart(2, "0");
 const opt = (name, def) => {
@@ -51,7 +50,7 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.rmSync(PROFILE, { recursive: true, force: true });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, [
+const chrome = spawn(requireChrome(), [
   "--headless=new",
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${PROFILE}`,

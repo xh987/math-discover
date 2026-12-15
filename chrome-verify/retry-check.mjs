@@ -1,9 +1,8 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT, requireChrome } from "./_env.mjs";
 
-const CHROME = process.env.CHROME_PATH || "/Users/xh/.cache/chrome-for-testing/chrome/mac-158.0.8127.91/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const ROOT = "/Users/xh/Documents/data/trae_work/数学发明家";
 const OUT = path.join(ROOT, "chrome-verify/retry-check");
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -17,7 +16,7 @@ const files = {
 const port = 9750;
 const profile = path.join(ROOT, "chrome-verify/retry-profile");
 fs.rmSync(profile, { recursive: true, force: true });
-const chrome = spawn(CHROME, [
+const chrome = spawn(requireChrome(), [
   "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
   "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage",
   "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=375,667",

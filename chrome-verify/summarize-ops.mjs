@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { ROOT } from "./_env.mjs";
 
-const BASE = "/Users/xh/Documents/data/trae_work/数学发明家/chrome-verify/ops-verify";
+const BASE = path.join(ROOT, "chrome-verify/ops-verify");
 const stations = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(BASE).filter(d => /^\d{2}$/.test(d)).sort();
 const rows = [];
 
