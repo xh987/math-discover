@@ -1,0 +1,99 @@
+name: verify
+
+# 干净环境（Node 22 + headless Chrome）跑验收：smoke、触控热区审计、分段真实触摸验收
+on:
+  push:
+    branches: [main, "trae/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # 静态冒烟：34 站页 / 内联脚本语法 / 学习链 / sw 预缓存，不需要浏览器
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 静态冒烟
+        run: npm run verify:smoke
+
+  # 触控热区审计：34 站 × 全部关卡 × 375/360，任何控件 <44×44 即失败
+  touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 探测 Chrome
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME" ] && [ -x /opt/google/chrome/chrome ]; then CHROME=/opt/google/chrome/chrome; fi
+          if [ -z "$CHROME" ]; then echo "::error::未找到 Chrome，触控审计无法进行"; exit 1; fi
+          echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
+          "$CHROME" --version
+      - name: 触控热区审计（375×667 + 360×640）
+        run: node chrome-verify/audit-touch.mjs --viewports=375x667,360x640
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: touch-audit
+          path: chrome-verify/.out/touch/
+          if-no-files-found: ignore
+
+  # 分段真实触摸验收（真实 CDP 触摸，不是模拟点击）
+  ranges:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "01-10", script: "verify:1-10" }
+          - { name: "11-25", script: "verify:11-25" }
+          - { name: "26-29", script: "verify:26-29" }
+          - { name: "30-34", script: "verify:30-34" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 探测 Chrome
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME" ] && [ -x /opt/google/chrome/chrome ]; then CHROME=/opt/google/chrome/chrome; fi
+          if [ -z "$CHROME" ]; then echo "::error::未找到 Chrome"; exit 1; fi
+          echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
+          "$CHROME" --version
+      - name: 验收 ${{ matrix.name }}
+        run: npm run ${{ matrix.script }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: verify-${{ matrix.name }}
+          path: chrome-verify/.out/
+          if-no-files-found: ignore
+
+  # 严格验收：缺少冻结副本时必须显式 SKIP（退出码 0，但不产出 PASS）
+  strict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 严格验收（缺夹具时 SKIP）
+        run: npm run verify:strict
