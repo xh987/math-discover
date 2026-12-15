@@ -373,6 +373,20 @@
     .stage .board-svg{max-height:min(54vh,560px);}
   }
 </style>
+<style id="touch-targets">
+/* 触控热区：可点控件 ≥44×44（仅 ≤430px 生效；只放大可点区域，不改配色与字号） */
+@media (max-width:430px){
+  .icon-btn{width:44px;height:44px;}
+  /* 文字按钮：不占布局高度，用伪元素把热区扩到 ≥44×44 */
+  .link,.textlink{position:relative;}
+  .link::after,.textlink::after{content:"";position:absolute;left:-6px;right:-6px;top:-13px;bottom:-13px;}
+  .seg{min-height:44px;}
+  input[type=range],.ctl input[type=range],.row input[type=range]{height:44px;min-height:44px;}
+  /* 十分条：一格只有 29.8px 宽，用不占布局的 ::before 把热区横向扩到 44px（视觉不变） */
+  .tenth-bar .tseg{position:relative;}
+  .tenth-bar .tseg::before{content:"";position:absolute;left:-8.2px;right:-8.2px;top:0;bottom:0;}
+}
+</style>
 </head>
 <body>
   <div class="phone">
