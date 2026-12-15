@@ -88,14 +88,14 @@
 ./start-pwa.sh
 ```
 
-默认起在 http://localhost:8080 。然后打开 `数学发明家-学习链.html`，或直接打开任一 `数学发明家-第XX站-*.html`。
+默认起在 http://localhost:8765 。然后打开 `数学发明家-学习链.html`，或直接打开任一 `数学发明家-第XX站-*.html`。
 
 也可以手动起任意静态服务器：
 
 ```bash
-python3 -m http.server 8080
+python3 -m http.server 8765
 # 或
-npx serve -l 8080 .
+npx serve -l 8765 .
 ```
 
 ## 项目结构
