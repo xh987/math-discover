@@ -236,6 +236,31 @@
     .feedback-dock .feedback{margin-top:0;}
     /* 等比收缩后的画布水平居中，避免右侧留白 */
     .stage svg{display:block;margin-left:auto;margin-right:auto;}
+     /* 答对后的「这说明什么」半屏面板（默认）：贴在底栏上方，
+       反馈条固定在面板之上，滑杆与舞台整体上移，不再被底栏压住、也不需要内部滚动 */
+    body.why-sheet .level-scroll{padding-bottom:calc(var(--why-h,0px) + var(--why-dock,56px) + 2px);}
+    body.why-sheet .mission{display:none;}
+    body.why-sheet:not(.why-collapsed) .goal{display:none;}
+    body.why-sheet .feedback-dock{
+      position:fixed;left:0;right:0;bottom:calc(var(--why-ab,70px) + var(--why-h,0px));
+      padding:0 17px 4px;background:var(--paper);z-index:39;
+    }
+    body.why-sheet .why-block{
+      position:fixed;left:8px;right:8px;bottom:var(--why-ab,70px);max-height:44vh;overflow:auto;
+      background:var(--card);border:2px solid var(--ink);border-radius:14px 14px 0 0;
+      box-shadow:0 -8px 24px rgba(0,0,0,.22);padding:9px 12px 8px;z-index:40;margin:0;
+    }
+    body.why-sheet .why-block .why-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
+    body.why-sheet .why-block span{margin-bottom:0;}
+    body.why-sheet .why-toggle{
+      display:inline-flex;align-items:center;justify-content:center;position:relative;
+      min-height:24px;padding:2px 9px;border:1.5px solid rgba(37,33,27,.45);border-radius:999px;
+      background:transparent;font-size:10px;font-weight:800;color:var(--muted);cursor:pointer;
+    }
+    body.why-sheet .why-toggle::after{content:'';position:absolute;left:-6px;right:-6px;top:-10px;bottom:-10px;}
+    body.why-sheet .why-block.collapsed{max-height:none;padding-bottom:9px;}
+    body.why-sheet .why-block.collapsed p,
+    body.why-sheet .why-block.collapsed .why-again{display:none;}
   }
 
   /* ---------- 这说明什么 · 再来一次 ---------- */
@@ -251,6 +276,7 @@
     box-shadow:0 2px 0 rgba(37,33,27,.25);
   }
   .why-again:active{transform:translateY(2px);box-shadow:none;}
+  .why-toggle{display:none;}
   .modal-why{
     border:1.5px solid rgba(37,33,27,.3);border-left:4px solid var(--accent,#1D7F70);
     border-radius:9px;background:#FFF9E8;padding:7px 9px;text-align:left;margin:0 0 10px;
@@ -1362,7 +1388,7 @@
     const why = WHY[id];
     if(!why) return "";
     const canAgain = !!REROLL[id];
-    return `<div class="why-block"><span>这说明什么</span><p>${why}</p><button type="button" class="why-again" data-again="${id}">${canAgain ? "换个数字再来一次" : "再玩一次"}</button></div>`;
+    return `<div class="why-block"><div class="why-head"><span>这说明什么</span><button type="button" class="why-toggle" aria-expanded="true" aria-label="收起说明">收起</button></div><p>${why}</p><button type="button" class="why-again" data-again="${id}">${canAgain ? "换个数字再来一次" : "再玩一次"}</button></div>`;
   }
   function tryInsertWhy(){
     const fb = document.querySelector("#feedback.good");
@@ -1390,7 +1416,44 @@
       btns[btns.length - 1].insertAdjacentHTML("afterend", `<button class="btn why-modal" id="compAgain" data-again="${id}">${canAgain ? "换个数字再来一次" : "再玩一次"}</button>`);
     }
   }
-  const whyObserver = new MutationObserver(() => { tryInsertWhy(); tryInsertModalWhy(); });
+  /* 手机端：答对后的说明变成贴底半屏面板（默认生效），可收起；桌面端保持原样 */
+  function syncWhySheet(){
+    const w = document.querySelector("#app .why-block");
+    const on = !!w && window.innerWidth <= 430 && !document.body.classList.contains("proto-sandbox");
+    if(!on){
+      if(document.body.classList.contains("why-sheet")){
+        document.body.classList.remove("why-sheet","why-collapsed");
+        ["--why-h","--why-dock","--why-ab"].forEach(k => document.body.style.removeProperty(k));
+      }
+      return;
+    }
+    document.body.classList.add("why-sheet");
+    document.body.classList.toggle("why-collapsed", w.classList.contains("collapsed"));
+    const ab = document.querySelector(".actionbar");
+    const dock = document.querySelector(".feedback-dock");
+    const abh = Math.round(ab ? ab.getBoundingClientRect().height : 70) + "px";
+    const h = Math.round(w.getBoundingClientRect().height) + "px";
+    const dh = Math.round(dock ? dock.getBoundingClientRect().height : 56) + "px";
+    const cs = document.body.style;
+    if(cs.getPropertyValue("--why-ab") !== abh) cs.setProperty("--why-ab", abh);
+    if(cs.getPropertyValue("--why-h") !== h || cs.getPropertyValue("--why-dock") !== dh){
+      cs.setProperty("--why-h", h);
+      cs.setProperty("--why-dock", dh);
+      window.dispatchEvent(new Event("resize"));
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest(".why-toggle");
+    if(!t) return;
+    const w = t.closest(".why-block");
+    if(!w) return;
+    const collapsed = w.classList.toggle("collapsed");
+    t.textContent = collapsed ? "展开" : "收起";
+    t.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    syncWhySheet();
+    window.dispatchEvent(new Event("resize"));
+  });
+  const whyObserver = new MutationObserver(() => { tryInsertWhy(); tryInsertModalWhy(); syncWhySheet(); });
   whyObserver.observe(app, { childList:true, subtree:true });
   whyObserver.observe(modalRoot, { childList:true, subtree:true });
   document.addEventListener("click", (e) => {
