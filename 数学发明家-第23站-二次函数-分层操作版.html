@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第23站 二次函数 · 分层操作版</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#D99A12; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:#35658F;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  .home{height:100%;display:flex;flex-direction:column;padding:15px 18px 10px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);min-width:0;}
+  .brand-mark{
+    width:22px;height:22px;flex:none;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.04em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;flex:none;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:33px;line-height:1.12;letter-spacing:-.02em;margin:10px 0 5px;font-weight:900;
+  }
+  .home h1 em{color:var(--accent);font-style:normal;}
+  .home-sub{font-size:11.5px;line-height:1.56;color:#4C453A;margin:0;max-width:318px;}
+  .home-progress{margin-top:9px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:7px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:6px;}
+  .station{
+    position:relative;min-height:88px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--accent));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:7px 9px 6px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:74px;}
+  .station:nth-child(even){transform:translateY(10px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(12px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#F1F6FA;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--accent));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--accent));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  .level{height:100%;display:flex;flex-direction:column;}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:11px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .ops-chip{
+    font-size:9px;letter-spacing:.06em;font-weight:800;color:#39465A;
+    background:#E9EFF6;border:1.5px solid #C9D6E6;border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:21px;line-height:1.22;margin:3px 0 3px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission h2 sup{font-size:.58em;line-height:0;vertical-align:super;}
+  .mission p{font-size:11.6px;line-height:1.52;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .step-strip{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:nowrap;overflow:hidden;}
+  .step-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(37,33,27,.25);
+    border-radius:999px;padding:2px 7px 2px 3px;font-size:9px;font-weight:800;color:var(--muted);
+    background:#fff;transition:all .18s;white-space:nowrap;
+  }
+  .step-pill b{
+    width:14px;height:14px;border-radius:50%;background:rgba(37,33,27,.12);
+    display:flex;align-items:center;justify-content:center;font-size:8px;flex:none;
+  }
+  .step-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .step-pill.on b{background:rgba(255,255,255,.3);color:#fff;}
+  .step-pill.done{background:#E5F1EA;border-color:#BFDCCF;color:#125E52;}
+  .step-pill.done b{background:var(--teal);color:#fff;}
+  .step-arrow{color:rgba(37,33,27,.28);font-size:10px;font-weight:900;flex:none;}
+  .stage{margin-top:8px;}
+  .stage-pass .panel{border-color:var(--teal);box-shadow:3px 3px 0 var(--teal);background:#F5FBF8;}
+  .feedback{
+    margin-top:9px;min-height:46px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:7px 10px;font-size:11.5px;line-height:1.5;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  .panel{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:9px 10px;
+  }
+  .panel.tight{padding:8px 10px;}
+  .panel-title{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted);text-align:center;margin-bottom:5px;}
+  .mini-caption{font-size:9px;color:var(--muted);text-align:center;margin-top:5px;line-height:1.4;}
+  .readout{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:7px;padding-top:6px;border-top:1.5px dashed rgba(37,33,27,.25);
+    font-size:11px;font-weight:800;color:#4A4338;line-height:1.3;
+  }
+  .readout .bigv{font-size:21px;line-height:1;color:var(--accent);margin-right:2px;font-variant-numeric:tabular-nums;}
+  .duo-readout{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;padding-top:6px;
+    border-top:1.5px dashed rgba(37,33,27,.25);text-align:center;
+  }
+  .duo-readout span{font-size:9.5px;font-weight:800;color:#4A4338;line-height:1.2;}
+  .duo-readout b{display:block;font-size:19px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .target-chip{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    border:1.5px solid var(--ink);background:#FFF3D6;border-radius:999px;
+    padding:3px 9px;font-size:10px;font-weight:800;margin:0 auto 2px;width:max-content;max-width:100%;
+  }
+  .live-formula{
+    text-align:center;font-size:15px;font-weight:900;letter-spacing:.02em;margin-top:6px;
+    font-variant-numeric:tabular-nums;color:#7B7164;line-height:1.35;min-height:20px;
+  }
+  .board-svg{
+    display:block;width:100%;max-width:298px;height:auto;margin:2px auto 0;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .board-svg.mid{max-width:280px;}
+  .svg-piece{cursor:grab;touch-action:none;}
+  .svg-piece:active{cursor:grabbing;}
+  .svg-static{cursor:default;}
+  .dash-slot{fill:rgba(255,255,255,.35);stroke:rgba(37,33,27,.35);stroke-width:1.5;stroke-dasharray:5 5;}
+  .hit{fill:transparent;cursor:grab;}
+
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:18px 18px 15px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    min-width:84px;height:84px;margin:9px auto 8px;padding:0 10px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:24px;font-weight:900;
+    line-height:1;font-family:"Songti SC","STSong",serif;white-space:nowrap;
+  }
+  .comp-badge.small{font-size:17px;letter-spacing:.01em;}
+  .completion h2{font-size:22px;margin:0 0 6px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:11.5px;line-height:1.6;color:#4A4338;margin:0 0 10px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:7px 10px;text-align:left;margin-bottom:11px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:7px;min-height:40px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+  /* 方程拼装与拖拽卡片 */
+  .eq-line{display:flex;align-items:center;justify-content:center;gap:5px;font-size:16px;font-weight:900;flex-wrap:nowrap;}
+  .eq-slot{
+    min-width:52px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:8px;background:rgba(255,255,255,.48);
+    padding:0 5px;font-size:14px;color:rgba(37,33,27,.4);flex:none;
+  }
+  .eq-slot.filled{border-style:solid;border-color:var(--teal);background:#E5F1EA;color:#125E52;}
+  .chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .eq-tile{
+    min-height:48px;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--ink);
+    font-size:15px;font-weight:900;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    position:relative;z-index:1;padding:0 6px;
+  }
+  .eq-tile.dragging{z-index:30;box-shadow:0 7px 0 rgba(37,33,27,.45);}
+  .eq-tile:active{cursor:grabbing;}
+  .machine-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;}
+  .machine{
+    width:80px;height:58px;flex:none;border:2px solid var(--ink);border-radius:50%;
+    background:#F1ECF7;display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:900;color:#74548C;text-align:center;line-height:1.15;
+  }
+
+  /* 滑块 */
+  .range-grid{
+    display:grid;grid-template-columns:26px 1fr 34px;gap:3px 7px;align-items:center;
+    margin-top:4px;font-size:10.5px;font-weight:900;
+  }
+  .range-grid output{text-align:center;font-size:12px;font-weight:900;color:var(--accent);}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;margin:0;cursor:pointer;touch-action:none;}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:22px;height:24px;margin-top:-9.5px;
+    border:2px solid var(--ink);border-radius:6px;background:var(--yellow);box-shadow:0 2px 0 var(--ink);
+  }
+  input[type=range]::-moz-range-track{height:8px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+  input[type=range]::-moz-range-thumb{width:20px;height:22px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);}
+  .home h1 em{color:var(--purple);}
+  .comp-badge sup{font-size:.55em;line-height:0;vertical-align:super;}
+  .brand-mark{background:var(--purple);}
+  .progress-fill{background:var(--purple);}
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .ops-chip{font-size:12px;padding:3px 12px;}
+    .mission h2{font-size:clamp(26px,2.5vw,34px);margin:5px 0 6px;}
+    .mission p{font-size:15px;line-height:1.62;}
+    .step-strip{gap:7px;margin-top:10px;flex-wrap:wrap;overflow:visible;}
+    .step-pill{font-size:12px;padding:3px 12px 3px 5px;gap:6px;}
+    .step-pill b{width:21px;height:21px;font-size:11px;}
+    .step-arrow{font-size:14px;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .panel{padding:14px 18px;border-radius:16px;}
+    .panel-title{font-size:12px;margin-bottom:8px;}
+    .mini-caption{font-size:12px;margin-top:7px;}
+    .readout{margin-top:10px;padding-top:9px;font-size:14px;gap:14px;}
+    .readout .bigv{font-size:27px;}
+    .duo-readout span{font-size:12.5px;}
+    .duo-readout b{font-size:26px;}
+    .target-chip{font-size:13px;padding:5px 14px;margin-bottom:6px;border-width:2px;}
+    .live-formula{font-size:23px;margin-top:8px;}
+    .range-grid{grid-template-columns:36px 1fr 46px;gap:6px 10px;font-size:13px;}
+    .range-grid output{font-size:15px;}
+    input[type=range]{height:56px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:32px;margin-top:-12.5px;border-radius:8px;}
+    input[type=range]::-moz-range-thumb{width:30px;height:32px;}
+    .stage .board-svg{width:100%;max-width:100%!important;height:auto;max-height:min(52vh,560px);margin-top:4px;}
+    .board-wrap{margin-top:10px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{min-width:104px;height:104px;font-size:31px;}
+    .comp-badge.small{font-size:23px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+    .textlink{min-height:48px;padding:8px 12px;font-size:13px;line-height:1.4;}
+
+    .eq-line{font-size:20px;gap:7px;}
+    .eq-slot{min-width:64px;min-height:56px;font-size:17px;border-radius:10px;}
+    .eq-tile{min-height:60px;font-size:17px;border-radius:12px;}
+    .chip-grid{gap:9px;}
+    .machine{width:104px;height:76px;font-size:12.5px;}
+    .machine-row{gap:12px;margin-top:9px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;}
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;align-content:start;padding:24px 36px 8px;}
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.panel{width:100%;}
+    .stage .board-svg{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+  const $ = (s,r=document) => r.querySelector(s);
+  const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const VIEWS = {};
+
+const STATION = {
+  no:"23", key:"quadratic-function", storeKey:"math-inventor-qfunc-ops-v1",
+  brand:"二次函数站", color:"#74548C",
+  heading:'直线会弯，<br>弯成<em>抛物线</em>',
+  sub:"没有选择题，也没有填空。拖点描抛物线、调 a 看开口、搬顶点、配方找顶点、拉对称轴、追小球最高点，把二次函数的图象一步一步亲手做出来。",
+  levels:[
+    {id:"bend", no:"01", title:"让直线弯起来", invention:"二次函数", mini:"y = x² 增长越来越快",
+     copy:{badge:"x<sup>2</sup>", cls:"small", title:"平方关系，画出来是抛物线",
+       body:"x 从 1 到 2，y 从 1 到 4；x 从 2 到 3，y 从 4 到 9。增长越来越快，点连起来不再是直线，而是一条抛物线。",
+       take:"平方关系，增长越来越快，图象是抛物线。"}},
+    {id:"open", no:"02", title:"开口由 a 决定", invention:"y = ax² 的图象", mini:"a>0 向上，a<0 向下",
+     copy:{badge:"a", cls:"small", title:"a 的正负，决定开口方向",
+       body:"a 变成负数，抛物线翻到 x 轴下面，开口向下；a 变回正数，开口向上。|a| 越大，开口越窄。",
+       take:"a 定开口：正上负下，越大越窄。"}},
+    {id:"shift", no:"03", title:"把顶点搬走", invention:"顶点式", mini:"y = (x−h)² + k",
+     copy:{badge:"(h,k)", cls:"small", title:"h 管左右，k 管上下",
+       body:"把顶点往右搬 h 格、往上搬 k 格，方程就写成 y=(x−h)²+k。顶点在哪里，式子里就写哪里。",
+       take:"顶点式里，h、k 就是顶点的坐标。"}},
+    {id:"vertex", no:"04", title:"配方找顶点", invention:"配方法求顶点", mini:"x²−4x+3 → (2,−1)",
+     copy:{badge:"(2,−1)", cls:"small", title:"配方，把一般式变成顶点式",
+       body:"b=−4，−b÷2a=2，所以 h=2；再算 k=c−h²=3−4=−1。y=x²−4x+3=(x−2)²−1，顶点就是 (2,−1)。",
+       take:"配方，把一般式变成顶点式，顶点就露出来了。"}},
+    {id:"axis", no:"05", title:"对称轴和最值", invention:"对称轴与最值", mini:"顶点就是最低点",
+     copy:{badge:"min", cls:"small", title:"顶点，就是最值所在",
+       body:"抛物线关于 x=2 左右对称，这条竖线就是对称轴。开口向上时，顶点 (2,−1) 是最低点，最小值就是 −1。",
+       take:"开口向上看最低点，开口向下看最高点。"}},
+    {id:"peak", no:"06", title:"小球的最高点", invention:"交点与最值", mini:"h = −(t−2)² + 4",
+     copy:{badge:"4 米", cls:"small", title:"顶点给最高点，落地点给根",
+       body:"小球高度 h=−(t−2)²+4。t=2 时到顶点，最高 4 米；t=4 时落地 h=0，这就是方程 h=0 的另一个根。",
+       take:"顶点读最值，与横轴的交点读方程的根。"}}
+  ]
+};
+
+function htmlDrag(el, canStart, onDrop){
+  let drag = false, sx = 0, sy = 0;
+  el.addEventListener("pointerdown", e => {
+    if(!canStart()) return;
+    e.preventDefault();
+    drag = true; sx = e.clientX; sy = e.clientY;
+    el.classList.add("dragging");
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointermove", e => {
+    if(!drag) return;
+    el.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`;
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointerup", e => {
+    if(!drag) return;
+    drag = false;
+    el.classList.remove("dragging");
+    onDrop(e.clientX, e.clientY);
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointercancel", () => {
+    if(!drag) return;
+    drag = false;
+    el.classList.remove("dragging");
+    resetHTMLTile(el);
+  }, {signal:state.abort.signal});
+}
+function elRect(el){
+  const r = el.getBoundingClientRect();
+  return {left:r.left, top:r.top, right:r.right, bottom:r.bottom, cx:r.left+r.width/2, cy:r.top+r.height/2};
+}
+function pointInEl(x, y, el){
+  const r = elRect(el);
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+function resetHTMLTile(el){
+  el.style.transition = "transform .16s";
+  el.style.transform = "";
+  setTimeout(() => { el.style.transition = ""; }, 180);
+}
+
+/* ================= 第 1 关：让直线弯起来 ================= */
+VIEWS.bend = function(d){
+  const V = d.variant ? {targets:[1,2,-3]} : {targets:[2,3,-2]};
+  const X0 = 160, Y0 = 230, UX = 30, UY = 20;
+  const STEPS = V.targets.map((t, i) => ({
+    name:"到 x=" + t,
+    instruction:"把黄点拖到 <b>x = " + t + "</b>，看 y = x² 变成几。",
+    go:"把黄点沿 x 轴拖到 x=" + t + "。"
+  }));
+  let step = 0, busy = false, x = 0;
+  return {
+    title:"点越高，长得越快",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">y = x²　每到一个 x，就竖一根柱子</div>
+      <svg class="board-svg" id="bendSvg" viewBox="0 0 320 280" preserveAspectRatio="xMidYMid meet" aria-label="拖动点在抛物线 y=x² 上移动">
+        <line x1="26" y1="${Y0}" x2="304" y2="${Y0}" stroke="#25211B" stroke-width="2"/>
+        <line x1="${X0}" y1="28" x2="${X0}" y2="258" stroke="#25211B" stroke-width="2"/>
+        ${[-3,-2,-1,1,2,3].map(i=>`<line x1="${X0+i*UX}" y1="${Y0-5}" x2="${X0+i*UX}" y2="${Y0+5}" stroke="#25211B" stroke-width="1.2"/><text x="${X0+i*UX}" y="${Y0+17}" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">${i}</text>`).join("")}
+        ${[0,2,4,6,8].map(v=>`<line x1="${X0-4}" y1="${Y0-v*UY}" x2="${X0+4}" y2="${Y0-v*UY}" stroke="#25211B" stroke-width="1"/><text x="${X0-8}" y="${Y0-v*UY+3}" text-anchor="end" font-size="8.5" font-weight="800" fill="#7B7164">${v}</text>`).join("")}
+        <path id="bendCurve" d="" fill="none" stroke="#74548C" stroke-width="2.5" opacity="0"/>
+        <rect id="bendCol" x="${X0-6}" y="${Y0}" width="12" height="0" fill="rgba(116,84,140,.25)" stroke="#74548C" stroke-width="1.5"/>
+        <circle id="bendDot2" cx="${X0}" cy="${Y0}" r="6" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+        <g id="bendMarks"></g>
+        <g id="bendKnob" class="svg-piece" transform="translate(${X0},${Y0})">
+          <circle r="20" fill="transparent"/>
+          <circle id="bendDot" r="8" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+        </g>
+        <text x="300" y="30" text-anchor="end" font-size="10" font-weight="800" fill="#7B7164">y = x²</text>
+      </svg>
+      <div class="duo-readout">
+        <span>x<b id="bendX">0</b></span>
+        <span>y = x²<b id="bendY">0</b></span>
+      </div>
+      <div class="mini-caption" id="bendNote">先到 x=2，看看 y 是不是 4</div>
+    </div>`,
+    lead:"把黄点沿 x 轴拖到 x=" + V.targets[0] + "。",
+    bind(dd, setStep){
+      const svg = $("#bendSvg");
+      const knob = $("#bendKnob");
+      const col = $("#bendCol");
+      const dot2 = $("#bendDot2");
+
+      function draw(){
+        const sx = X0 + x*UX, sy = Y0 - x*x*UY;
+        knob.setAttribute("transform", `translate(${sx},${Y0})`);
+        col.setAttribute("x", sx - 6);
+        col.setAttribute("y", sy);
+        col.setAttribute("height", Math.max(0, Y0 - sy));
+        dot2.setAttribute("cx", sx);
+        dot2.setAttribute("cy", sy);
+        $("#bendX").textContent = x;
+        $("#bendY").textContent = x*x;
+      }
+      draw();
+
+      function mark(val){
+        const sx = X0 + val*UX, sy = Y0 - val*val*UY;
+        $("#bendMarks").insertAdjacentHTML("beforeend",
+          `<circle cx="${sx}" cy="${sy}" r="5" fill="#74548C" stroke="#25211B" stroke-width="1.5"/>
+           <text x="${sx}" y="${sy-10}" text-anchor="middle" font-size="9" font-weight="900" fill="#74548C">(${val},${val*val})</text>`);
+      }
+      function finishStep(){
+        busy = true;
+        mark(x);
+        if(step < 2){
+          setFeedback("<b>(" + x + "," + x*x + ")</b> 记住了。下一个：" + STEPS[step+1].name + "。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step++;
+            setStep(step, STEPS[step].go);
+          }, 760);
+        }else{
+          const pts = [];
+          for(let i = -30; i <= 30; i++){
+            const t = i/10, px = X0 + t*UX, py = Y0 - t*t*UY;
+            if(py > 24) pts.push((pts.length ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1));
+          }
+          $("#bendCurve").setAttribute("d", pts.join(" "));
+          $("#bendCurve").setAttribute("opacity", "1");
+          $("#bendNote").textContent = "1 → 4 → 9，越涨越快";
+          passLevel(dd, "x=1、2、3 时，y=1、4、9，增长速度越来越快。点连起来是一条抛物线，这就是二次函数 y=x²。");
+        }
+      }
+
+      knob.addEventListener("pointerdown", e => {
+        if(dd.done || busy) return;
+        e.preventDefault(); knob.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!knob.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const nx = clamp(Math.round((p.x - X0)/UX), -3, 3);
+        if(nx !== x){ x = nx; draw(); }
+        setFeedback("现在 x=<b>" + x + "</b>，y=x²=<b>" + x*x + "</b>。目标 x=" + V.targets[step] + "。", "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!knob.__drag) return;
+        knob.__drag = false;
+        if(dd.done || busy) return;
+        if(x === V.targets[step]) finishStep();
+        else setFeedback("现在 x=" + x + "，还差一点，拖到 x=" + V.targets[step] + "。", "");
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+
+/* ================= 第 2 关：开口由 a 决定 ================= */
+VIEWS.open = function(d){
+  const V = d.variant ? {a1:-2, a2:3} : {a1:-1, a2:2};
+  const X0 = 160, Y0 = 140, UX = 36, UY = 16;
+  const STEPS = [
+    {name:"翻到下面", instruction:"把 a 拖到 <b>" + V.a1 + "</b>，让抛物线翻到 x 轴下面，开口向下。", go:"拖动 a 滑块到 " + V.a1 + "。"},
+    {name:"再翻上来", instruction:"再把 a 拖到 <b>" + V.a2 + "</b>，看开口向上的抛物线变窄。", go:"把 a 滑块拖到 " + V.a2 + "。"}
+  ];
+  let a = 1, step = 0, busy = false;
+  return {
+    title:"a 一换，开口就变",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">y = a x²　拖 a，看图象实时变</div>
+      <svg class="board-svg mid" id="openSvg" viewBox="0 0 320 264" preserveAspectRatio="xMidYMid meet" aria-label="调参数 a 看抛物线开口">
+        <line x1="24" y1="${Y0}" x2="300" y2="${Y0}" stroke="#25211B" stroke-width="2"/>
+        <line x1="${X0}" y1="20" x2="${X0}" y2="256" stroke="#25211B" stroke-width="2"/>
+        <path id="openCurve" d="" fill="none" stroke="#74548C" stroke-width="2.5"/>
+        <circle id="openVertex" cx="${X0}" cy="${Y0}" r="6" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+        <text x="300" y="30" text-anchor="end" font-size="10" font-weight="800" fill="#7B7164">y = a x²</text>
+      </svg>
+      <div class="range-grid">
+        <label for="aRange">a</label>
+        <input id="aRange" type="range" min="-2" max="3" step="0.5" value="1" aria-label="参数 a">
+        <output id="aVal">1</output>
+      </div>
+      <div class="duo-readout">
+        <span>开口<b id="openDir">向上</b></span>
+        <span>宽窄<b id="openWidth">标准</b></span>
+      </div>
+    </div>`,
+    lead:"先把 a 拖到 " + V.a1 + "，让开口朝下。",
+    bind(dd, setStep){
+      function draw(){
+        const pts = [];
+        for(let i = -26; i <= 26; i++){
+          const t = i/10;
+          const px = X0 + t*UX, py = Y0 - a*t*t*UY;
+          if(py > 18 && py < 256 && px > 18 && px < 306) pts.push((pts.length ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1));
+        }
+        $("#openCurve").setAttribute("d", pts.join(" "));
+        $("#openCurve").setAttribute("stroke", a < 0 ? "#D94F2B" : "#74548C");
+        $("#aVal").textContent = a;
+        $("#openDir").textContent = a > 0 ? "向上" : (a < 0 ? "向下" : "变成直线");
+        const abs = Math.abs(a);
+        $("#openWidth").textContent = a === 0 ? "—" : (abs > 1 ? "变窄" : (abs < 1 ? "变宽" : "标准"));
+      }
+      $("#aRange").addEventListener("input", e => {
+        if(dd.done || busy) return;
+        a = +e.target.value;
+        draw();
+        if(step === 0 && a === V.a1){
+          busy = true;
+          setFeedback("a=" + a + "，抛物线翻到 x 轴下面，开口向下。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 1;
+            setStep(1, STEPS[1].go);
+          }, 760);
+        }else if(step === 1 && a === V.a2){
+          passLevel(dd, "a=" + a + "，开口向上；|a| 越大开口越窄。a 的正负决定方向，a 的大小决定宽窄。");
+        }else{
+          setFeedback("现在 a=<b>" + a + "</b>，开口" + (a > 0 ? "向上" : (a < 0 ? "向下" : "变成一条直线")) + "。目标 a=" + V[step === 0 ? "a1" : "a2"] + "。", "");
+        }
+      }, {signal:state.abort.signal});
+      draw();
+    }
+  };
+};
+
+/* ================= 第 3 关：平移顶点 ================= */
+VIEWS.shift = function(d){
+  const V = d.variant ? {h:3, k:2} : {h:2, k:-1};
+  const X0 = 54, Y0 = 232, UX = 36, UY = 22;
+  const STEPS = [
+    {name:"向右到 " + V.h, instruction:"拖动顶点，把它向右搬到 <b>h = " + V.h + "</b>。", go:"按住顶点往右拖到 h=" + V.h + "。"},
+    {name:"上下到 " + V.k, instruction:"再把顶点上下搬到 <b>k = " + V.k + "</b>。", go:"按住顶点上下拖到 k=" + V.k + "。"}
+  ];
+  let h = 0, k = 0, step = 0, busy = false;
+  const fk = v => v < 0 ? "− " + Math.abs(v) : "+ " + v;
+  return {
+    title:"把顶点搬到 (" + V.h + ", " + (V.k < 0 ? "−" + Math.abs(V.k) : V.k) + ")",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">y = (x − h)² + k　h 管左右，k 管上下</div>
+      <svg class="board-svg mid" id="shiftSvg" viewBox="0 0 320 310" preserveAspectRatio="xMidYMid meet" aria-label="拖动抛物线顶点">
+        <line x1="20" y1="${Y0}" x2="304" y2="${Y0}" stroke="#25211B" stroke-width="1.6" opacity=".7"/>
+        <line x1="${X0}" y1="24" x2="${X0}" y2="300" stroke="#25211B" stroke-width="1.6" opacity=".7"/>
+        <path id="shiftCurve" d="" fill="none" stroke="#74548C" stroke-width="2.5"/>
+        <line id="shiftAxis" x1="${X0+h*UX}" y1="30" x2="${X0+h*UX}" y2="300" stroke="#D94F2B" stroke-width="1.4" stroke-dasharray="5 5" opacity=".55"/>
+        <circle id="shiftVertexDot" cx="${X0}" cy="${Y0}" r="6" fill="#D99A12" stroke="#25211B" stroke-width="2" pointer-events="none"/>
+        <g id="shiftHandle" class="svg-piece" transform="translate(${X0},${Y0})">
+          <circle r="20" fill="transparent"/>
+          <circle r="11" fill="rgba(217,154,18,.35)" stroke="#25211B" stroke-width="1.5"/>
+        </g>
+        <text id="shiftEqSvg" x="302" y="305" text-anchor="end" font-size="10.5" font-weight="900" fill="#74548C">y = x²</text>
+      </svg>
+      <div class="duo-readout">
+        <span>顶点 h<b id="shiftH">0</b></span>
+        <span>顶点 k<b id="shiftK">0</b></span>
+      </div>
+    </div>`,
+    lead:"先把顶点向右搬到 h=" + V.h + "。",
+    bind(dd, setStep){
+      const svg = $("#shiftSvg");
+      const handle = $("#shiftHandle");
+      const curve = $("#shiftCurve");
+      const vdot = $("#shiftVertexDot");
+
+      function draw(){
+        const pts = [];
+        for(let i = -20; i <= 50; i++){
+          const t = i/10;
+          const yv = (t-h)*(t-h) + k;
+          const px = X0 + t*UX, py = Y0 - yv*UY;
+          if(py > 22 && py < 298 && px > 16 && px < 308) pts.push((pts.length ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1));
+        }
+        curve.setAttribute("d", pts.join(" "));
+        const sx = X0 + h*UX, sy = Y0 - k*UY;
+        handle.setAttribute("transform", `translate(${sx},${sy})`);
+        vdot.setAttribute("cx", sx);
+        vdot.setAttribute("cy", sy);
+        $("#shiftAxis").setAttribute("x1", sx);
+        $("#shiftAxis").setAttribute("x2", sx);
+        $("#shiftH").textContent = h;
+        $("#shiftK").textContent = k;
+        $("#shiftEqSvg").textContent = "y = " + (h === 0 ? "x²" : "(x " + (h > 0 ? "− " + h : "+ " + (-h)) + ")²") + (k === 0 ? "" : " " + fk(k));
+      }
+      draw();
+
+      function advance(){
+        busy = true;
+        if(step === 0){
+          setFeedback("向右搬到 h=" + h + "。再把顶点上下搬到 k=" + V.k + "。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 1;
+            setStep(1, STEPS[1].go);
+          }, 760);
+        }else{
+          setFeedback("顶点到 (" + h + ", " + k + ")，式子就是 y=(x−" + h + ")²" + fk(k) + "。", "good");
+          passLevel(dd, "顶点从 (0,0) 搬到 (" + V.h + ", " + V.k + ")：h 管左右，k 管上下。顶点式 y=(x−h)²+k 里，h、k 就是顶点坐标。");
+        }
+      }
+
+      handle.addEventListener("pointerdown", e => {
+        if(dd.done || busy) return;
+        e.preventDefault(); handle.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!handle.__drag || dd.done) return;
+        const p = pt(svg, e);
+        if(step === 0){
+          const nh = clamp(Math.round((p.x - X0)/UX), -1, 4);
+          if(nh !== h){ h = nh; draw(); }
+          setFeedback("现在 h=<b>" + h + "</b>，k 还锁在 0。目标 h=" + V.h + "。", "");
+        }else{
+          const nk = clamp(Math.round((Y0 - p.y)/UY), -3, 4);
+          if(nk !== k){ k = nk; draw(); }
+          setFeedback("现在 k=<b>" + k + "</b>，h 已经定在 " + h + "。目标 k=" + V.k + "。", "");
+        }
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!handle.__drag) return;
+        handle.__drag = false;
+        if(dd.done || busy) return;
+        if(step === 0 && h === V.h) advance();
+        else if(step === 1 && k === V.k) advance();
+        else setFeedback(step === 0 ? "顶点现在 h=" + h + "，拖到 " + V.h + "。" : "顶点现在 k=" + k + "，拖到 " + V.k + "。", "");
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+
+/* ================= 第 4 关：配方找顶点 ================= */
+VIEWS.vertex = function(d){
+  const V = d.variant ? {b:-6, c:7, h:3, k:-2} : {b:-4, c:3, h:2, k:-1};
+  const STEPS = [
+    {name:"求 h", instruction:"把 b 拖进 <b>−b ÷ 2a</b> 机器，算出顶点的横坐标 h。", go:"把 b 方块拖进机器。"},
+    {name:"放 h", instruction:"把算出的 h 拖进顶点横坐标的位置。", go:"把 h 方块拖进 h 的位置。"},
+    {name:"放 k", instruction:"把 <b>k = c − h²</b> 的方块拖进纵坐标的位置。", go:"把 k 方块拖进 k 的位置。"}
+  ];
+  let step = 0, busy = false;
+  const GX0 = 24, GY0 = 92, GUX = 48, GUY = 18;
+  const pathPts = [];
+  for(let i = 0; i <= 60; i++){
+    const xv = -1 + i*0.1;
+    const yv = xv*xv + V.b*xv + V.c;
+    const px = GX0 + xv*GUX, py = GY0 - yv*GUY;
+    if(py > 14 && py < 142) pathPts.push((pathPts.length ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1));
+  }
+  const vx = GX0 + V.h*GUX, vy = GY0 - V.k*GUY;
+  return {
+    title:"y = x<sup>2</sup> − " + Math.abs(V.b) + "x + " + V.c + "，顶点在哪？",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">一般式 → 顶点式</div>
+      <div class="live-formula" id="vertexEq" style="color:#25211B;">y = x² − ${Math.abs(V.b)}x + ${V.c}</div>
+      <div class="machine-row">
+        <div class="eq-tile" id="bChip" style="font-size:13px;">b = ${V.b}</div>
+        <div class="machine" id="divMachine">−b ÷ 2a</div>
+        <div class="eq-tile" id="hChip" style="visibility:hidden;font-size:13px;">h = ${V.h}</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;">
+        <div class="eq-line" style="font-size:14px;margin:0;">
+          <span>顶点 (</span><span class="eq-slot" id="vertexHSlot">?</span><span>,</span><span class="eq-slot" id="vertexKSlot">?</span><span>)</span>
+        </div>
+        <div class="eq-tile" id="kChip" style="visibility:hidden;font-size:11px;">k = ${V.c} − ${V.h*V.h} = ${V.k < 0 ? "−" + Math.abs(V.k) : V.k}</div>
+      </div>
+      <svg class="board-svg" id="vertexSvg" viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-label="配方后的抛物线">
+        <line x1="16" y1="${GY0}" x2="306" y2="${GY0}" stroke="#25211B" stroke-width="1.5" opacity=".65"/>
+        <line x1="${GX0}" y1="14" x2="${GX0}" y2="144" stroke="#25211B" stroke-width="1.5" opacity=".65"/>
+        <path d="${pathPts.join(" ")}" fill="none" stroke="#74548C" stroke-width="2.2"/>
+        <line id="vertexAxis" x1="${vx}" y1="20" x2="${vx}" y2="144" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="4 4" opacity="0"/>
+        <circle id="vertexDot" cx="${vx}" cy="${vy}" r="7" fill="#D99A12" stroke="#25211B" stroke-width="2" opacity="0"/>
+      </svg>
+      <div class="readout">
+        <span>配方后的式子</span>
+        <span id="vertexForm">y = (x − ?)² + ?</span>
+      </div>
+    </div>`,
+    lead:"先把 b 拖进机器，算出 h。",
+    bind(dd, setStep){
+      const bChip = $("#bChip");
+      const hChip = $("#hChip");
+      const kChip = $("#kChip");
+      const machine = $("#divMachine");
+
+      htmlDrag(bChip, () => step === 0 && !dd.done && !busy, (x, y) => {
+        if(pointInEl(x, y, machine)){
+          bChip.style.visibility = "hidden";
+          hChip.style.visibility = "visible";
+          busy = true;
+          setFeedback("−(" + V.b + ") ÷ 2 = <b>" + V.h + "</b>，所以 h=" + V.h + "。把 h 放进顶点横坐标。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 1;
+            setStep(1, STEPS[1].go);
+          }, 720);
+        }else{
+          resetHTMLTile(bChip);
+          setFeedback("把 b 方块拖进中间的机器。", "");
+        }
+      });
+
+      htmlDrag(hChip, () => step === 1 && !dd.done && !busy, (x, y) => {
+        if(pointInEl(x, y, $("#vertexHSlot"))){
+          const slot = $("#vertexHSlot");
+          slot.textContent = V.h;
+          slot.classList.add("filled");
+          hChip.style.visibility = "hidden";
+          $("#vertexAxis").setAttribute("opacity", "1");
+          $("#vertexForm").textContent = "y = (x − " + V.h + ")² + ?";
+          kChip.style.visibility = "visible";
+          busy = true;
+          setFeedback("对称轴搬到 x=" + V.h + "。现在把 k 放进纵坐标。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 2;
+            setStep(2, STEPS[2].go);
+          }, 720);
+        }else{
+          resetHTMLTile(hChip);
+          setFeedback("把 h 方块拖进顶点括号里的横坐标位置。", "");
+        }
+      });
+
+      htmlDrag(kChip, () => step === 2 && !dd.done && !busy, (x, y) => {
+        if(pointInEl(x, y, $("#vertexKSlot"))){
+          const slot = $("#vertexKSlot");
+          slot.textContent = V.k;
+          slot.classList.add("filled");
+          kChip.style.visibility = "hidden";
+          $("#vertexDot").setAttribute("opacity", "1");
+          $("#vertexForm").textContent = "y = (x − " + V.h + ")² " + (V.k < 0 ? "− " + Math.abs(V.k) : "+ " + V.k);
+          passLevel(dd, "配方：y=x²" + (V.b < 0 ? "−" : "+") + Math.abs(V.b) + "x+" + V.c + "=(x−" + V.h + ")²" + (V.k < 0 ? "−" + Math.abs(V.k) : "+" + V.k) + "，所以顶点是 (" + V.h + ", " + V.k + ")。");
+        }else{
+          resetHTMLTile(kChip);
+          setFeedback("把 k 方块拖进顶点括号里的纵坐标位置。", "");
+        }
+      });
+    }
+  };
+};
+
+/* ================= 第 5 关：对称轴与最值 ================= */
+VIEWS.axis = function(d){
+  const V = d.variant ? {h:3, k:-2} : {h:2, k:-1};
+  const X0 = 50, Y0 = 195, UX = 43, UY = 20;
+  const STEPS = [
+    {name:"竖线到 x=" + V.h, instruction:"拖红色竖线，让它穿过抛物线的对称轴 <b>x = " + V.h + "</b>。", go:"把竖线拖到 x=" + V.h + "。"},
+    {name:"横线到 y=" + V.k, instruction:"再拖蓝色横线到最低点的高度 <b>y = " + V.k + "</b>。", go:"把横线拖到 y=" + V.k + "。"}
+  ];
+  let step = 0, busy = false;
+  const pathPts = [];
+  for(let i = -10; i <= 50; i++){
+    const xv = i/10, yv = (xv-V.h)*(xv-V.h) + V.k;
+    const px = X0 + xv*UX, py = Y0 - yv*UY;
+    if(py > 20 && py < 272 && px > 16 && px < 308) pathPts.push((pathPts.length ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1));
+  }
+  return {
+    title:"对称轴穿过顶点",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">y = (x − ${V.h})² ${V.k < 0 ? "− " + Math.abs(V.k) : "+ " + V.k}　找对称轴和最低点</div>
+      <svg class="board-svg" id="axisSvg" viewBox="0 0 320 282" preserveAspectRatio="xMidYMid meet" aria-label="拖动对称轴和最低值">
+        <line x1="16" y1="${Y0}" x2="306" y2="${Y0}" stroke="#25211B" stroke-width="1.6" opacity=".7"/>
+        <line x1="${X0}" y1="20" x2="${X0}" y2="274" stroke="#25211B" stroke-width="1.6" opacity=".7"/>
+        <path d="${pathPts.join(" ")}" fill="none" stroke="#74548C" stroke-width="2.4"/>
+        <circle id="axisVertex" cx="${X0+V.h*UX}" cy="${Y0-V.k*UY}" r="7" fill="#D99A12" stroke="#25211B" stroke-width="2" opacity=".28"/>
+        <g id="axisLine" class="svg-piece">
+          <line x1="${X0}" y1="26" x2="${X0}" y2="270" stroke="#D94F2B" stroke-width="2" stroke-dasharray="6 5"/>
+          <rect x="${X0-4}" y="26" width="8" height="244" fill="transparent"/>
+          <ellipse cx="${X0}" cy="28" rx="13" ry="8" fill="#D94F2B"/>
+          <text id="axisLab" x="${X0}" y="31.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">对称轴</text>
+        </g>
+        <g id="minLine" class="svg-piece" style="pointer-events:none">
+          <line x1="22" y1="${Y0}" x2="300" y2="${Y0}" stroke="#35658F" stroke-width="2" stroke-dasharray="6 5"/>
+          <rect x="22" y="${Y0-4}" width="278" height="8" fill="transparent"/>
+          <ellipse cx="296" cy="${Y0}" rx="13" ry="8" fill="#35658F"/>
+          <text id="minLab" x="296" y="${Y0+3.5}" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">最低</text>
+        </g>
+      </svg>
+      <div class="duo-readout">
+        <span>对称轴 x<b id="axisX">?</b></span>
+        <span>最小值 y<b id="axisMin">?</b></span>
+      </div>
+    </div>`,
+    lead:"先把竖线拖到 x=" + V.h + "。",
+    bind(dd, setStep){
+      const svg = $("#axisSvg");
+      const axisLine = $("#axisLine");
+      const minLine = $("#minLine");
+      let ax = X0, my = Y0;
+
+      function drawAxis(){
+        axisLine.setAttribute("transform", `translate(${ax - X0},0)`);
+        $("#axisX").textContent = Math.round((ax - X0)/UX);
+      }
+      function drawMin(){
+        minLine.setAttribute("transform", `translate(0,${my - Y0})`);
+        $("#axisMin").textContent = Math.round((Y0 - my)/UY);
+      }
+      drawAxis(); drawMin();
+
+      axisLine.addEventListener("pointerdown", e => {
+        if(step !== 0 || dd.done || busy) return;
+        e.preventDefault(); axisLine.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!axisLine.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const nx = X0 + clamp(Math.round((p.x - X0)/UX), -1, 5)*UX;
+        if(nx !== ax){ ax = nx; drawAxis(); }
+        setFeedback("对称轴现在在 x=<b>" + Math.round((ax-X0)/UX) + "</b>，目标 x=" + V.h + "。", "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!axisLine.__drag) return;
+        axisLine.__drag = false;
+        if(step !== 0 || dd.done || busy) return;
+        if(Math.round((ax-X0)/UX) === V.h){
+          busy = true;
+          minLine.style.pointerEvents = "auto";
+          axisLine.style.pointerEvents = "none";
+          setFeedback("对称轴找到 x=" + V.h + "。再拖横线到最低点的高度。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 1;
+            setStep(1, STEPS[1].go);
+          }, 760);
+        }else{
+          setFeedback("竖线现在在 x=" + Math.round((ax-X0)/UX) + "，还差一点。", "");
+        }
+      }, {signal:state.abort.signal});
+
+      minLine.addEventListener("pointerdown", e => {
+        if(step !== 1 || dd.done || busy) return;
+        e.preventDefault(); minLine.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!minLine.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const ny = Y0 - clamp(Math.round((Y0 - p.y)/UY), -4, 4)*UY;
+        if(ny !== my){ my = ny; drawMin(); }
+        setFeedback("横线现在在 y=<b>" + Math.round((Y0-my)/UY) + "</b>，目标 y=" + V.k + "。", "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!minLine.__drag) return;
+        minLine.__drag = false;
+        if(step !== 1 || dd.done || busy) return;
+        if(Math.round((Y0-my)/UY) === V.k){
+          $("#axisVertex").setAttribute("opacity", "1");
+          passLevel(dd, "对称轴 x=" + V.h + " 穿过顶点 (" + V.h + ", " + V.k + ")。开口向上，顶点就是最低点，最小值是 " + V.k + "。");
+        }else{
+          setFeedback("横线现在在 y=" + Math.round((Y0-my)/UY) + "，拖到 " + V.k + "。", "");
+        }
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+
+/* ================= 第 6 关：小球的最高点 ================= */
+VIEWS.peak = function(d){
+  const V = d.variant ? {v:3, max:9} : {v:2, max:4};
+  const X0 = 30, Y0 = 220, UX = 42, UY = 17;
+  const STEPS = [
+    {name:"找最高点", instruction:"拖小球沿曲线走，找到 <b>t = " + V.v + "</b> 的最高点。", go:"把小球拖到曲线最高处。"},
+    {name:"落到地面", instruction:"再把小球拖到 <b>t = " + (2*V.v) + "</b> 的落地点。", go:"把小球拖到 t=" + (2*V.v) + "。"}
+  ];
+  let t = 0, step = 0, busy = false;
+  const pathPts = [];
+  for(let i = 0; i <= 60; i++){
+    const tv = i/10, hv = V.max - (tv - V.v)*(tv - V.v);
+    const px = X0 + tv*UX, py = Y0 - hv*UY;
+    pathPts.push((pathPts.length ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1));
+  }
+  return {
+    title:"小球最高能到几米？",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">高度 h = −(t − ${V.v})² + ${V.max}　拖小球</div>
+      <svg class="board-svg" id="peakSvg" viewBox="0 0 320 270" preserveAspectRatio="xMidYMid meet" aria-label="拖动小球找最高点和落地点">
+        <line x1="18" y1="${Y0}" x2="306" y2="${Y0}" stroke="#25211B" stroke-width="2"/>
+        <line x1="${X0}" y1="20" x2="${X0}" y2="250" stroke="#25211B" stroke-width="2"/>
+        ${[0,2,4,6].map(v=>`<line x1="${X0+v*UX}" y1="${Y0-4}" x2="${X0+v*UX}" y2="${Y0+4}" stroke="#25211B" stroke-width="1.2"/><text x="${X0+v*UX}" y="${Y0+16}" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">${v}s</text>`).join("")}
+        <path d="${pathPts.join(" ")}" fill="none" stroke="#4C7A43" stroke-width="2.5"/>
+        <line id="peakVLine" x1="${X0+V.v*UX}" y1="${Y0-V.max*UY}" x2="${X0+V.v*UX}" y2="${Y0}" stroke="#D99A12" stroke-width="1.4" stroke-dasharray="4 4" opacity="0"/>
+        <line id="peakHLine" x1="${X0}" y1="${Y0-V.max*UY}" x2="${X0+2*V.v*UX}" y2="${Y0-V.max*UY}" stroke="#D99A12" stroke-width="1.4" stroke-dasharray="4 4" opacity="0"/>
+        <g id="ball" class="svg-piece" transform="translate(${X0},${Y0})">
+          <circle r="20" fill="transparent"/>
+          <circle r="9" fill="#EFB964" stroke="#25211B" stroke-width="2"/>
+        </g>
+        <text x="300" y="28" text-anchor="end" font-size="10" font-weight="800" fill="#4C7A43">h(t)</text>
+      </svg>
+      <div class="duo-readout">
+        <span>时间 t<b id="peakT">0</b></span>
+        <span>高度 h<b id="peakH">0</b></span>
+      </div>
+      <div class="mini-caption" id="peakNote">顶点给最高点，落地给 h=0 的根</div>
+    </div>`,
+    lead:"把小球拖到曲线的最高点。",
+    bind(dd, setStep){
+      const svg = $("#peakSvg");
+      const ball = $("#ball");
+      function hAt(tv){ return V.max - (tv - V.v)*(tv - V.v); }
+      function draw(){
+        const x = X0 + t*UX, y = Y0 - hAt(t)*UY;
+        ball.setAttribute("transform", `translate(${x},${y})`);
+        $("#peakT").textContent = t.toFixed(1);
+        $("#peakH").textContent = hAt(t).toFixed(1);
+      }
+      draw();
+
+      ball.addEventListener("pointerdown", e => {
+        if(dd.done || busy) return;
+        e.preventDefault(); ball.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!ball.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const nt = clamp(Math.round(((p.x - X0)/UX)*10)/10, 0, 2*V.v);
+        if(nt !== t){ t = nt; draw(); }
+        setFeedback("t=<b>" + t.toFixed(1) + "</b>，h=<b>" + hAt(t).toFixed(1) + "</b>。" + (step === 0 ? "找最高的地方。" : "找小球落地的地方。"), "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!ball.__drag) return;
+        ball.__drag = false;
+        if(dd.done || busy) return;
+        if(step === 0 && Math.abs(t - V.v) < 0.21){
+          busy = true;
+          $("#peakVLine").setAttribute("opacity", "1");
+          $("#peakHLine").setAttribute("opacity", "1");
+          setFeedback("顶点到了：t=" + V.v + "，最高 <b>" + V.max + " 米</b>。再把小球拖到落地点。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 1;
+            setStep(1, STEPS[1].go);
+          }, 780);
+        }else if(step === 1 && Math.abs(t - 2*V.v) < 0.21){
+          $("#peakNote").textContent = "最高 " + V.max + " 米，t=" + (2*V.v) + " 落地";
+          passLevel(dd, "顶点 t=" + V.v + " 给出最高点 " + V.max + " 米；t=" + (2*V.v) + " 时 h=0，小球落地，这个 t 就是 h=0 的根。");
+        }else{
+          setFeedback(step === 0 ? "现在 t=" + t.toFixed(1) + "，h=" + hAt(t).toFixed(1) + "。再找最高处。" : "现在 t=" + t.toFixed(1) + "，把小球拖到 t=" + (2*V.v) + " 落地。", "");
+        }
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+
+const ALT_COPY = {
+  bend:{badge:"x<sup>2</sup>", cls:"small", title:"换几个点，还是抛物线",
+    body:"x=1、2、−3 时，y=1、4、9；负数的平方也是正数，所以左右两边一样高。二次函数的图象关于 y 轴对称。",
+    take:"平方关系，左右对称，增长越来越快。"},
+  open:{badge:"a", cls:"small", title:"a 再换，开口跟着换",
+    body:"a=−2 时开口向下，而且比 a=−1 更窄；a=3 时开口向上，也更窄。|a| 越大，抛物线越靠近 y 轴。",
+    take:"a 定方向，|a| 定宽窄。"},
+  shift:{badge:"(h,k)", cls:"small", title:"顶点搬到哪，式子里就写哪",
+    body:"顶点从 (0,0) 搬到 (3,2)，式子就变成 y=(x−3)²+2。h 管左右，k 管上下，左加右减、上加下减。",
+    take:"顶点式里的 h、k，就是顶点坐标。"},
+  vertex:{badge:"(3,−2)", cls:"small", title:"换一个一般式，配方照样找顶点",
+    body:"b=−6，−b÷2a=3，所以 h=3；k=c−h²=7−9=−2。y=x²−6x+7=(x−3)²−2，顶点是 (3,−2)。",
+    take:"配方把一般式变成顶点式，顶点自然露出来。"},
+  axis:{badge:"min", cls:"small", title:"对称轴换了，最值也换了",
+    body:"抛物线关于 x=3 对称，顶点 (3,−2) 是最低点，所以最小值是 −2。",
+    take:"顶点在对称轴上，开口向上时它就是最低点。"},
+  peak:{badge:"9 米", cls:"small", title:"换一个高度，顶点还是最高点",
+    body:"h=−(t−3)²+9，t=3 时最高 9 米；t=6 时落地 h=0。顶点给最值，与横轴的交点给方程的根。",
+    take:"看最值找顶点，看交点找根。"}
+};
+
+
+  const N = STATION.levels.length;
+
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const state = {completed:new Set(), current:null, data:{done:false,variant:0}, abort:null};
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STATION.storeKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => STATION.levels.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STATION.storeKey, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+
+  function setFeedback(html, cls){
+    const fb = $("#feedback");
+    if(!fb) return;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+    fb.innerHTML = html;
+  }
+
+  function passLevel(d, msg){
+    if(d.done) return;
+    d.done = true;
+    if(state.current){
+      state.completed.add(state.current);
+      saveProgress();
+      const tc = $(".tb-count");
+      if(tc) tc.textContent = state.completed.size + "/" + N;
+    }
+    setFeedback("<b>达标！</b>" + msg, "good");
+    $$(".step-pill").forEach(p => { p.classList.remove("on"); p.classList.add("done"); });
+    const stage = $(".stage");
+    if(stage) stage.classList.add("stage-pass");
+    const btn = $("#mainBtn");
+    if(btn){ btn.disabled = false; btn.textContent = "完成这一关 →"; }
+    requestAnimationFrame(() => {
+      const fb = $("#feedback");
+      if(fb) fb.scrollIntoView({block:"nearest"});
+    });
+  }
+
+  /* ---------- 拖拽与热区 ---------- */
+  function pt(svg,e){
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function setT(el,x,y){ el.setAttribute("transform", `translate(${x},${y})`); }
+  function getT(el){
+    const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(el.getAttribute("transform")||"");
+    return m ? {x:+m[1], y:+m[2]} : {x:0, y:0};
+  }
+  function inRect(x,y,r){ return x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h; }
+  function dist(ax,ay,bx,by){ return Math.hypot(ax-bx, ay-by); }
+  function makeDragger(svg, el, isActive, onDrop, onMove){
+    let drag = false, ox = 0, oy = 0, px = 0, py = 0;
+    el.addEventListener("pointerdown", e => {
+      if(!isActive() || drag) return;
+      e.preventDefault();
+      const p = pt(svg,e);
+      const t = getT(el);
+      ox = t.x; oy = t.y; px = p.x; py = p.y; drag = true;
+      el.style.cursor = "grabbing";
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointermove", e => {
+      if(!drag) return;
+      const p = pt(svg,e);
+      const nx = ox + (p.x-px), ny = oy + (p.y-py);
+      setT(el, nx, ny);
+      if(onMove) onMove(nx, ny);
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointerup", e => {
+      if(!drag) return;
+      drag = false;
+      el.style.cursor = "grab";
+      const p = pt(svg,e);
+      onDrop(ox + (p.x-px), oy + (p.y-py), p.x, p.y);
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointercancel", () => { drag = false; el.style.cursor = "grab"; }, {signal:state.abort.signal});
+  }
+  function padDraggables(){
+    const NS = "http://www.w3.org/2000/svg";
+    function placePad(g){
+      if(!g.isConnected) return;
+      let r = null;
+      for(const c of g.children){ if(c.dataset && c.dataset.hitpad){ r = c; break; } }
+      if(r) r.remove();
+      let bb; try{ bb = g.getBBox(); }catch(e){ return; }
+      if(!isFinite(bb.width) || !isFinite(bb.height)) return;
+      let scale = 1;
+      try{
+        const svg = g.ownerSVGElement;
+        const m = svg && svg.getScreenCTM();
+        if(m) scale = Math.max(.1, Math.min(Math.hypot(m.a,m.b), Math.hypot(m.c,m.d)));
+      }catch(e){}
+      const minU = (window.innerWidth >= 431 ? 48 : 46) / scale;
+      const w = Math.max(minU, bb.width || 0), h = Math.max(minU, bb.height || 0);
+      if(!r){
+        r = document.createElementNS(NS, "rect");
+        r.dataset.hitpad = "1";
+        r.setAttribute("fill", "#fff"); r.setAttribute("fill-opacity", "0");
+      }
+      r.setAttribute("x", bb.x + bb.width/2 - w/2);
+      r.setAttribute("y", bb.y + bb.height/2 - h/2);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      g.appendChild(r);
+    }
+    $$("#app svg").forEach(svg => $$("g", svg).forEach(g => {
+      if(g.dataset.hitpad) return;
+      const cs = getComputedStyle(g);
+      if(!/grab|grabbing|resize|move/.test(cs.cursor)) return;
+      const p = g.parentElement;
+      if(p && p.tagName.toLowerCase() === "g" && getComputedStyle(p).cursor === cs.cursor) return;
+      g.dataset.hitpad = "1";
+      placePad(g);
+    }));
+    if(!padDraggables.timer){
+      padDraggables.timer = setInterval(() => {
+        $$("#app svg g[data-hitpad]").forEach(placePad);
+      }, 150);
+    }
+  }
+
+
+
+  /* ---------------- 首页 ---------------- */
+  function renderHome(){
+    if(state.abort) state.abort.abort();
+    state.current = null;
+    const colors = ["#1D7F70","#D94F2B","#35658F","#74548C","#D99A12","#4C7A43","#1D7F70"];
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">M</span> 数学发明家 / ${STATION.brand}</div>
+          <span class="brand-tag">分层操作版 · ${N} 关</span>
+        </div>
+        <h1>${STATION.heading}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / N * 100}%"></div></div>
+          <span class="progress-label">已做出来 ${state.completed.size} / ${N}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 动手做</span><span class="ar">→</span>
+          <span><b>2</b> 看读数</span><span class="ar">→</span>
+          <span><b>3</b> 做达标</span>
+        </div>
+        <div class="map">
+          ${STATION.levels.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id)?"done":""} ${i===N-1?"wide":""}" data-id="${lv.id}" style="--sc:${colors[i%colors.length]}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id)?"":"hollow"}">${state.completed.has(lv.id)?CHECK_ICON:""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">动手：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>`).join("")}
+        </div>
+        <div class="home-foot">
+          <span>${N} 关 · 不扣进度</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function openLevel(id, opts){
+    state.current = id;
+    const variant = opts && typeof opts.variant === "number" ? opts.variant : 0;
+    state.data = {done:false, variant};
+    renderLevel();
+  }
+
+  function nextLevelId(id){
+    const i = STATION.levels.findIndex(l => l.id === id);
+    return (i >= 0 && i < STATION.levels.length - 1) ? STATION.levels[i + 1].id : null;
+  }
+
+  function completeLevel(id){
+    state.completed.add(id);
+    saveProgress();
+    const lv = STATION.levels.find(l => l.id === id);
+    const variant = state.data.variant || 0;
+    renderHome();
+    const alt = variant && typeof ALT_COPY !== "undefined" ? ALT_COPY[id] : null;
+    showCompletion(lv, variant, alt || lv.copy);
+  }
+
+  function showCompletion(lv, variant, copy){
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === N;
+    const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
+    const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
+    const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
+          <div class="comp-badge ${copy.cls||""}">${copy.badge}</div>
+          <h2>${copy.title}</h2>
+          <p class="comp-body">${copy.body}</p>
+          <div class="takeaway"><span>这说明什么</span><p>${copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+          <button class="btn" id="compReplay">换个数字再来一次</button>
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => { modalRoot.innerHTML = ""; if(next) openLevel(next); else renderHome(); });
+    $("#compReplay").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      openLevel(lv.id, {variant: (variant ? 0 : 1)});
+    });
+  }
+
+  /* ---------------- 关卡框架 ---------------- */
+  function renderLevel(){
+    const lv = STATION.levels.find(l => l.id === state.current);
+    if(!lv) { renderHome(); return; }
+    if(state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const d = state.data;
+    const view = VIEWS[lv.id](d);
+    const hasSteps = view.steps && view.steps.length;
+    app.innerHTML = `
+      <div class="level screen-enter" style="--accent:${STATION.color}">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>第 ${STATION.no} 站 · 分层操作 · 第 ${lv.no} / ${String(N).padStart(2,"0")} 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/${N}</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.title}</span>
+              <span class="ops-chip">${hasSteps ? view.steps.length + " 个动作" : "动手操作"}</span>
+            </div>
+            <h2>${view.title}</h2>
+            <p id="missionText">${hasSteps ? view.steps[0].instruction : view.sub}</p>
+            ${hasSteps ? `<div class="step-strip" id="stepStrip">${view.steps.map((s,i)=>`
+              <span class="step-pill ${i===0?"on":""}" data-step="${i}"><b>${i+1}</b>${s.name}</span>${i<view.steps.length-1?'<span class="step-arrow">›</span>':""}
+            `).join("")}</div>` : ""}
+          </div>
+          <div class="stage">${view.stage}</div>
+          <div class="feedback" id="feedback">${view.lead}</div>
+        </div>
+        <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
+      </div>`;
+    const setStep = (idx, fb) => {
+      d.step = idx;
+      $$(".step-pill").forEach((p,i) => {
+        p.classList.toggle("done", i < idx);
+        p.classList.toggle("on", i === idx);
+      });
+      const mt = $("#missionText");
+      if(mt && hasSteps && view.steps[idx]) mt.innerHTML = view.steps[idx].instruction;
+      if(fb) setFeedback(fb, "");
+    };
+    $("#backBtn").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    view.bind(d, setStep);
+    padDraggables();
+    const btn = $("#mainBtn");
+    btn.onclick = () => { if(d.done) completeLevel(lv.id); };
+  }
+
+  window.__ops = { state, STATION, openLevel, renderHome, nextLevelId, VIEWS };
+
+  state.completed = loadProgress();
+  renderHome();
+})();
+</script>
+
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage) return;
+    const wide = window.innerWidth >= 960;
+    const maxH = Math.min(sc.clientHeight * (wide ? 0.72 : 0.58), 640);
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const availH = Math.max(240, sc.clientHeight - 24);
+    svgs.forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if(!vb || !vb.width || !vb.height) return;
+      const ratio = vb.width / vb.height;
+      let w = Math.min(availW, maxH * ratio);
+      let h = w / ratio;
+      for(let i = 0; i < 2; i++){
+        svg.style.width = w.toFixed(1) + "px";
+        svg.style.height = h.toFixed(1) + "px";
+        svg.style.maxHeight = "none";
+        const over = stage.scrollHeight - availH;
+        if(over <= 2 || h <= 220) break;
+        h = Math.max(220, h - over - 12);
+        w = h * ratio;
+      }
+    });
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

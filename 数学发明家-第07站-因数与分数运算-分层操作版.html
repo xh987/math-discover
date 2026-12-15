@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第07站 因数与分数运算 · 分层操作版</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#D99A12; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:var(--green);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  .home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);}
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--green);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:34px;line-height:1.12;letter-spacing:-.02em;margin:12px 0 6px;font-weight:900;
+  }
+  .home h1 em{color:var(--green);font-style:normal;}
+  .home-sub{font-size:12px;line-height:1.58;color:#4C453A;margin:0;max-width:320px;}
+  .home-progress{margin-top:11px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--green);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+  .station{
+    position:relative;min-height:86px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--green));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 9px 7px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:72px;}
+  .station:nth-child(even){transform:translateY(11px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(13px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#F1F8F3;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--green));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--green));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  .level{height:100%;display:flex;flex-direction:column;--accent:var(--green);}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:11px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .ops-chip{
+    font-size:9px;letter-spacing:.06em;font-weight:800;color:#2E5A28;
+    background:#E9F2E5;border:1.5px solid #C7DCC0;border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:21px;line-height:1.22;margin:3px 0 3px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:11.6px;line-height:1.52;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .step-strip{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:nowrap;overflow:hidden;}
+  .step-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(37,33,27,.25);
+    border-radius:999px;padding:2px 7px 2px 3px;font-size:9px;font-weight:800;color:var(--muted);
+    background:#fff;transition:all .18s;white-space:nowrap;
+  }
+  .step-pill b{
+    width:14px;height:14px;border-radius:50%;background:rgba(37,33,27,.12);
+    display:flex;align-items:center;justify-content:center;font-size:8px;flex:none;
+  }
+  .step-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .step-pill.on b{background:rgba(255,255,255,.3);color:#fff;}
+  .step-pill.done{background:#E9F2E5;border-color:#C7DCC0;color:#2E5A28;}
+  .step-pill.done b{background:var(--green);color:#fff;}
+  .step-arrow{color:rgba(37,33,27,.28);font-size:10px;font-weight:900;flex:none;}
+  .stage{margin-top:8px;}
+  .stage-pass .panel{border-color:var(--teal);box-shadow:3px 3px 0 var(--teal);background:#F5FBF8;}
+  .feedback{
+    margin-top:9px;min-height:46px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:7px 10px;font-size:11.5px;line-height:1.5;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  .panel{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:9px 10px;
+  }
+  .panel.tight{padding:8px 9px;}
+  .panel-title{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted);text-align:center;margin-bottom:5px;}
+  .mini-caption{font-size:9px;color:var(--muted);text-align:center;margin-top:5px;line-height:1.4;}
+  .readout{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:7px;padding-top:6px;border-top:1.5px dashed rgba(37,33,27,.25);
+    font-size:11px;font-weight:800;color:#4A4338;line-height:1.3;
+  }
+  .readout .bigv{font-size:21px;line-height:1;color:var(--accent);margin-right:2px;font-variant-numeric:tabular-nums;}
+  .board-svg{
+    display:block;width:100%;max-width:292px;height:auto;margin:2px auto 0;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .board-svg.mid{max-width:250px;}
+  .board-svg.tall{max-width:282px;}
+
+  .eighth-bar{
+    display:flex;height:50px;margin:7px 2px 2px;border:2.5px solid var(--ink);
+    border-radius:8px;overflow:hidden;background:#fff;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .eseg{position:relative;flex:1;background:#fff;border-right:1.5px solid rgba(37,33,27,.22);transition:background .1s;}
+  .eseg:last-child{border-right:none;}
+  .eseg.on{background:#8FC0AC;}
+  .eseg.on::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.9);}
+  .merge-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;}
+  .name-card{
+    flex:none;width:70px;height:44px;border:2px solid var(--ink);border-radius:9px;
+    background:#FBE3B8;display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:900;box-shadow:0 2px 0 var(--ink);cursor:grab;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .result-slot{
+    flex:1;height:44px;border:2px dashed rgba(37,33,27,.45);border-radius:9px;
+    background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:900;color:var(--green);
+  }
+
+  .range-grid{
+    display:grid;grid-template-columns:24px 1fr 34px;gap:3px 7px;align-items:center;
+    margin-top:4px;font-size:10.5px;font-weight:900;
+  }
+  .range-grid output{text-align:center;font-size:11.5px;font-weight:900;color:var(--accent);}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:20px;height:22px;margin-top:-8.5px;
+    border:2px solid var(--ink);border-radius:6px;background:var(--yellow);box-shadow:0 2px 0 var(--ink);
+  }
+  input[type=range]:disabled::-webkit-slider-thumb{background:#CFC5B2;box-shadow:none;}
+  input[type=range]::-moz-range-track{height:8px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+  input[type=range]::-moz-range-thumb{width:18px;height:20px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);}
+
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:19px 18px 16px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    min-width:84px;height:84px;margin:10px auto 9px;padding:0 10px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:24px;font-weight:900;
+    line-height:1;font-family:"Songti SC","STSong",serif;white-space:nowrap;
+  }
+  .comp-badge.small{font-size:15px;letter-spacing:.01em;}
+  .completion h2{font-size:23px;margin:0 0 7px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:12px;line-height:1.65;color:#4A4338;margin:0 0 11px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:8px 10px;text-align:left;margin-bottom:13px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .ops-chip{font-size:12px;padding:3px 12px;}
+    .mission h2{font-size:clamp(26px,2.5vw,34px);margin:5px 0 6px;}
+    .mission p{font-size:15px;line-height:1.62;}
+    .step-strip{gap:7px;margin-top:10px;flex-wrap:wrap;overflow:visible;}
+    .step-pill{font-size:12px;padding:3px 12px 3px 5px;gap:6px;}
+    .step-pill b{width:21px;height:21px;font-size:11px;}
+    .step-arrow{font-size:14px;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .panel{padding:14px 18px;border-radius:16px;}
+    .panel-title{font-size:12px;margin-bottom:8px;}
+    .mini-caption{font-size:12px;margin-top:7px;}
+    .readout{margin-top:10px;padding-top:9px;font-size:14px;gap:14px;}
+    .readout .bigv{font-size:27px;}
+    .duo-readout span{font-size:12.5px;}
+    .duo-readout b{font-size:26px;}
+    .target-chip{font-size:13px;padding:5px 14px;margin-bottom:6px;border-width:2px;}
+    .live-formula{font-size:23px!important;margin-top:8px;}
+    .textlink{min-height:48px;padding:8px 12px;font-size:13px;line-height:1.4;}
+    .range-grid{grid-template-columns:36px 1fr 46px;gap:6px 10px;font-size:13px;}
+    .range-grid output{font-size:15px;}
+    input[type=range]{height:56px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:32px;margin-top:-12.5px;border-radius:8px;}
+    input[type=range]::-moz-range-thumb{width:30px;height:32px;}
+    .stage .board-svg{width:100%;max-width:100%!important;height:auto;max-height:min(52vh,560px);margin-top:4px;}
+
+    .overlay{padding:24px;}
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{min-width:104px;height:104px;font-size:31px;}
+    .comp-badge.small{font-size:23px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+
+    .eighth-bar{height:64px;margin:12px 4px 4px;border-radius:12px;}
+    .merge-row{gap:14px;margin-top:12px;}
+    .name-card{width:96px;height:58px;font-size:23px;border-radius:12px;}
+    .result-slot{height:58px;font-size:22px;border-radius:12px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.panel{width:100%;}
+    .stage .board-svg{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+
+  const $ = (s,r=document) => r.querySelector(s);
+  const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const STORE_KEY = "math-inventor-factor-frac-ops-v1";
+
+  function svgPoint(svg, e){
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function dist(x1,y1,x2,y2){ return Math.hypot(x1-x2, y1-y2); }
+  function padDraggables(){
+    const NS = "http://www.w3.org/2000/svg";
+    function placePad(g){
+      if(!g.isConnected) return;
+      let r = null;
+      for(const c of g.children){ if(c.dataset && c.dataset.hitpad){ r = c; break; } }
+      if(r) r.remove();
+      let bb; try{ bb = g.getBBox(); }catch(e){ return; }
+      if(!isFinite(bb.width) || !isFinite(bb.height)) return;
+      const w = Math.max(46, bb.width || 0), h = Math.max(46, bb.height || 0);
+      if(!r){
+        r = document.createElementNS(NS, "rect");
+        r.dataset.hitpad = "1";
+        r.setAttribute("fill", "#fff"); r.setAttribute("fill-opacity", "0");
+      }
+      r.setAttribute("x", bb.x + bb.width/2 - w/2);
+      r.setAttribute("y", bb.y + bb.height/2 - h/2);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      g.appendChild(r);
+    }
+    $$("#app svg").forEach(svg => $$("g", svg).forEach(g => {
+      if(g.dataset.hitpad) return;
+      const cs = getComputedStyle(g);
+      if(!/grab|grabbing|resize|move/.test(cs.cursor)) return;
+      const p = g.parentElement;
+      if(p && p.tagName.toLowerCase() === "g" && getComputedStyle(p).cursor === cs.cursor) return;
+      g.dataset.hitpad = "1";
+      placePad(g);
+    }));
+    if(!padDraggables.timer){
+      padDraggables.timer = setInterval(() => {
+        $$("#app svg g[data-hitpad]").forEach(placePad);
+      }, 150);
+    }
+  }
+
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const STATION = {
+    no:"07",
+    levels:[
+      {id:"factor", no:"01", title:"12 的因数对", invention:"因数", mini:"一对一对配出 12",
+       copy:{badge:"1×12", cls:"small", title:"因数一对一对出现",
+         body:"1×12、2×6、3×4 都等于 12，所以 12 的因数是 1、2、3、4、6、12。",
+         take:"能整除一个数的数，就是这个数的因数。"}},
+      {id:"prime", no:"02", title:"质数还是合数", invention:"质数与合数", mini:"把数分进两个筐",
+       copy:{badge:"质数", cls:"small", title:"质数是数的积木块",
+         body:"只有 1 和它本身两个因数的数是质数；还有别的因数的数是合数。",
+         take:"质数只有两个因数，合数的因数更多。"}},
+      {id:"factorTree", no:"03", title:"一路拆到质数", invention:"分解质因数", mini:"12 → 2×6 → 2×2×3",
+       copy:{badge:"2×2×3", cls:"small", title:"合数都能拆成质数",
+         body:"12 先拆成 2×6，6 再拆成 2×3，最后是 2×2×3。",
+         take:"每个合数都能拆成质数相乘。"}},
+      {id:"gcd", no:"04", title:"两家共有的因数", invention:"最大公因数", mini:"12 和 18 的公共因数",
+       copy:{badge:"GCD 6", cls:"small", title:"两家共有的最大因数",
+         body:"12 和 18 的公因数是 1、2、3、6，最大的是 6。",
+         take:"最大公因数，是约分的最短路线。"}},
+      {id:"lcm", no:"05", title:"两家共有的倍数", invention:"最小公倍数", mini:"4 和 6 的公共倍数",
+       copy:{badge:"LCM 12", cls:"small", title:"第一个共同的倍数",
+         body:"4 和 6 的公倍数有 12、24……最小的是 12。",
+         take:"最小公倍数，是通分最合适的新分母。"}},
+      {id:"sameDen", no:"06", title:"同分母先相减", invention:"同分母加减", mini:"7/8 − 3/8 = 1/2",
+       copy:{badge:"1/2", cls:"", title:"同分母，只动分子",
+         body:"7/8−3/8=4/8，再约成 1/2。分母不变，分子相减。",
+         take:"同分母相加减，分母不动，只算分子。"}},
+      {id:"unlike", no:"07", title:"异分母先通分", invention:"异分母加减", mini:"2/3 + 1/6 = 5/6",
+       copy:{badge:"5/6", cls:"", title:"先通分，再相加",
+         body:"2/3 = 4/6，4/6+1/6=5/6。通分让两块地一样大。",
+         take:"异分母先通分，再算分子。"}}
+    ]
+  };
+  const N = STATION.levels.length;
+
+  const state = {completed:new Set(), current:null, data:{}, abort:null};
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => STATION.levels.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  function setFeedback(html, cls){
+    const fb = $("#feedback");
+    if(!fb) return;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+    fb.innerHTML = html;
+  }
+  function passLevel(d, msg){
+    if(d.done) return;
+    d.done = true;
+    if(state.current){
+      state.completed.add(state.current);
+      saveProgress();
+      const tc = $(".tb-count");
+      if(tc) tc.textContent = state.completed.size + "/" + N;
+    }
+    setFeedback("<b>达标！</b>" + msg, "good");
+    $$(".step-pill").forEach(p => { p.classList.remove("on"); p.classList.add("done"); });
+    const stage = $(".stage");
+    if(stage) stage.classList.add("stage-pass");
+    const btn = $("#mainBtn");
+    if(btn){ btn.disabled = false; btn.textContent = "完成这一关 →"; }
+    requestAnimationFrame(() => { const fb = $("#feedback"); if(fb) fb.scrollIntoView({block:"nearest"}); });
+  }
+
+  function renderHome(){
+    if(state.abort) state.abort.abort();
+    state.current = null;
+    const colors = ["#4C7A43","#35658F","#74548C","#1D7F70","#D99A12","#D94F2B","#4C7A43"];
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">M</span> 数学发明家 / 因数站</div>
+          <span class="brand-tag">分层操作版 · 7 关</span>
+        </div>
+        <h1>分数算得慢，<br>是没找到<em>公因数</em>吗？</h1>
+        <p class="home-sub">没有选择题，也没有填空。配因数、分质数、拆质因数、找公共因数与倍数，再亲手约分、通分。</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / N * 100}%"></div></div>
+          <span class="progress-label">已做出来 ${state.completed.size} / ${N}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 动手做</span><span class="ar">→</span>
+          <span><b>2</b> 看读数</span><span class="ar">→</span>
+          <span><b>3</b> 做达标</span>
+        </div>
+        <div class="map">
+          ${STATION.levels.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id)?"done":""} ${i===6?"wide":""}" data-id="${lv.id}" style="--sc:${colors[i]}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id)?"":"hollow"}">${state.completed.has(lv.id)?CHECK_ICON:""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">动手：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>`).join("")}
+        </div>
+        <div class="home-foot">
+          <span>7 关 · 深入版 · 不扣进度</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+  function openLevel(id){ state.current = id; state.data = {done:false}; renderLevel(); }
+  function nextLevelId(id){
+    const i = STATION.levels.findIndex(l => l.id === id);
+    return (i >= 0 && i < STATION.levels.length - 1) ? STATION.levels[i + 1].id : null;
+  }
+  function completeLevel(id){
+    state.completed.add(id); saveProgress();
+    const lv = STATION.levels.find(l => l.id === id);
+    renderHome(); showCompletion(lv);
+  }
+  function showCompletion(lv){
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === N;
+    const colors = ["#4C7A43","#D99A12","#1D7F70","#74548C","#35658F","#D94F2B","#4C7A43"];
+    const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
+    const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
+          <div class="comp-badge ${lv.copy.cls}">${lv.copy.badge}</div>
+          <h2>${lv.copy.title}</h2>
+          <p class="comp-body">${lv.copy.body}</p>
+          <div class="takeaway"><span>一句话带走</span><p>${lv.copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+          ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => { modalRoot.innerHTML = ""; if(next) openLevel(next); else renderHome(); });
+    const hb = $("#compHome"); if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+  const VIEWS = {};
+  function renderLevel(){
+    const lv = STATION.levels.find(l => l.id === state.current);
+    if(!lv) { renderHome(); return; }
+    if(state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const d = state.data;
+    const view = VIEWS[lv.id](d);
+    const hasSteps = view.steps && view.steps.length;
+    app.innerHTML = `
+      <div class="level screen-enter">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>第 ${STATION.no} 站 · 分层操作 · 第 ${lv.no} / ${String(N).padStart(2,"0")} 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/${N}</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.title}</span>
+              <span class="ops-chip">${hasSteps ? view.steps.length + " 个动作" : "动手操作"}</span>
+            </div>
+            <h2>${view.title}</h2>
+            <p id="missionText">${hasSteps ? view.steps[0].instruction : view.sub}</p>
+            ${hasSteps ? `<div class="step-strip" id="stepStrip">${view.steps.map((s,i)=>`
+              <span class="step-pill ${i===0?"on":""}" data-step="${i}"><b>${i+1}</b>${s.name}</span>${i<view.steps.length-1?'<span class="step-arrow">›</span>':""}
+            `).join("")}</div>` : ""}
+          </div>
+          <div class="stage">${view.stage}</div>
+          <div class="feedback" id="feedback">${view.lead}</div>
+        </div>
+        <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
+      </div>`;
+    const setStep = (idx, fb) => {
+      d.step = idx;
+      $$(".step-pill").forEach((p,i) => {
+        p.classList.toggle("done", i < idx);
+        p.classList.toggle("on", i === idx);
+      });
+      const mt = $("#missionText");
+      if(mt && hasSteps && view.steps[idx]) mt.innerHTML = view.steps[idx].instruction;
+      if(fb) setFeedback(fb, "");
+    };
+    $("#backBtn").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    view.bind(d, setStep);
+    padDraggables();
+    const btn = $("#mainBtn");
+    btn.onclick = () => { if(d.done) completeLevel(lv.id); };
+  }
+
+  /* ================= 第 1 关：12 的因数对 ================= */
+  VIEWS.factor = function(d){
+    const STEPS = [
+      {name:"配一对", instruction:"从下面拖两个数进第一行，让它们的乘积正好是 <b>12</b>。", go:"拖两个数进第一行，乘积要是 12。"},
+      {name:"再配一对", instruction:"再找一对，乘积还是 <b>12</b>。", go:"换两个数，再配一对。"},
+      {name:"最后一对", instruction:"把最后一对因数配出来。", go:"把剩下的因数配成最后一对。"}
+    ];
+    const VALUES = [1,2,3,4,6,12,5,8,9];
+    const rows = [0,1,2].map(r => ({y:22+r*60, slots:["",""], used:[], done:false}));
+    const tileX = i => 26 + (i%5)*56;
+    const tileY = i => 210 + Math.floor(i/5)*50;
+    return {
+      title:"把因数一对一对找出来",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">每一对相乘，都要等于 12</div>
+        <svg class="board-svg tall" id="facSvg" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid meet" aria-label="用因数对拼出 12">
+          ${rows.map((r,ri)=>`
+            <rect x="52" y="${r.y}" width="54" height="42" rx="8" fill="#fff" stroke="rgba(37,33,27,.4)" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="125" y="${r.y+27}" text-anchor="middle" font-size="16" font-weight="900" fill="#7B7164">×</text>
+            <rect x="144" y="${r.y}" width="54" height="42" rx="8" fill="#fff" stroke="rgba(37,33,27,.4)" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="212" y="${r.y+27}" text-anchor="middle" font-size="16" font-weight="900" fill="#7B7164">=</text>
+            <text x="250" y="${r.y+27}" text-anchor="middle" font-size="16" font-weight="900" fill="#4C7A43">12</text>
+            <text id="fs${ri}a" x="79" y="${r.y+28}" text-anchor="middle" font-size="18" font-weight="900" fill="#4C7A43"></text>
+            <text id="fs${ri}b" x="171" y="${r.y+28}" text-anchor="middle" font-size="18" font-weight="900" fill="#4C7A43"></text>
+          `).join("")}
+          ${VALUES.map((v,i)=>`
+            <g id="ft${i}" style="cursor:grab">
+              <rect x="${tileX(i)}" y="${tileY(i)}" width="46" height="38" rx="8" fill="#F1E8D6" stroke="#25211B" stroke-width="2"/>
+              <text x="${tileX(i)+23}" y="${tileY(i)+26}" text-anchor="middle" font-size="18" font-weight="900" fill="#25211B">${v}</text>
+            </g>`).join("")}
+        </svg>
+        <div class="readout">
+          <span>已配 <b class="bigv" id="facN">0</b> / 3 对</span>
+          <span id="facStage">乘积要等于 12</span>
+        </div>
+        <div class="mini-caption">1、2、3、4、6、12 都能整除 12</div>
+      </div>`,
+      lead:"拖两个数进第一行，让乘积是 12。",
+      bind(dd, setStep){
+        const svg = $("#facSvg");
+        let step = 0, busy = false, drag = null;
+        const used = new Set();
+
+        function attach(i){
+          const el = $("#ft"+i);
+          el.addEventListener("pointerdown", e => {
+            if(dd.done || busy || used.has(i)) return;
+            e.preventDefault();
+            const p = svgPoint(svg,e);
+            drag = {el, i, v:VALUES[i], sx:p.x, sy:p.y, dx:0, dy:0, ox:tileX(i)+23, oy:tileY(i)+19};
+          }, {signal:state.abort.signal});
+        }
+        VALUES.forEach((v,i)=>attach(i));
+
+        function rowHit(x,y,ri){
+          const r = rows[ri];
+          for(let s=0;s<2;s++){
+            const cx = s===0 ? 79 : 171;
+            if(!r.slots[s] && dist(x,y,cx,r.y+21) < 42) return s;
+          }
+          return -1;
+        }
+        function place(ri, si, v, i){
+          const r = rows[ri];
+          r.slots[si] = v;
+          r.used.push(i);
+          used.add(i);
+          $("#ft"+i).style.display = "none";
+          $("#fs"+ri+(si===0?"a":"b")).textContent = v;
+          const other = si === 0 ? 1 : 0;
+          if(!r.slots[other]){
+            const comp = 12 / v;
+            if(Number.isInteger(comp)){
+              const j = VALUES.findIndex((val,idx) => val === comp && !used.has(idx));
+              if(j >= 0){
+                r.slots[other] = comp;
+                r.used.push(j); used.add(j);
+                $("#ft"+j).style.display = "none";
+                $("#fs"+ri+(other===0?"a":"b")).textContent = comp;
+              }
+            }
+          }
+          if(r.slots[0] && r.slots[1]){
+            const a = r.slots[0], b = r.slots[1];
+            if(a*b === 12){
+              r.done = true;
+              $("#facN").textContent = rows.filter(x=>x.done).length;
+              $("#facStage").textContent = `${a} × ${b} = 12`;
+              if(step < 2){
+                setFeedback(`<b>${a} × ${b} = 12</b>，这一对配好了。继续配下一对。`, "good");
+                step++;
+                setStep(step, STEPS[step].go);
+              }else{
+                passLevel(dd, "1×12、2×6、3×4 都等于 12。12 的因数就是 1、2、3、4、6、12。");
+              }
+            }else{
+              busy = true;
+              setFeedback(`<b>${a} × ${b} = ${a*b}</b>，不是 12。换一对再试。`, "warn");
+              setTimeout(() => {
+                if(dd.done) return;
+                busy = false;
+                r.slots = ["",""];
+                r.used.forEach(t => { used.delete(t); $("#ft"+t).style.display = ""; });
+                r.used = [];
+                $("#fs"+ri+"a").textContent = "";
+                $("#fs"+ri+"b").textContent = "";
+                setFeedback("这两个数乘起来不是 12，重新选一对。", "");
+              }, 800);
+            }
+          }
+        }
+
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done) return;
+          const p = svgPoint(svg,e);
+          drag.dx = p.x-drag.sx; drag.dy = p.y-drag.sy;
+          drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => {
+          if(!drag || dd.done) return;
+          const x = drag.ox+drag.dx, y = drag.oy+drag.dy;
+          const si = rowHit(x,y,step);
+          if(si >= 0){
+            place(step, si, drag.v, drag.i);
+          }else{
+            drag.el.setAttribute("transform","translate(0,0)");
+            setFeedback("把数字拖进当前这一行的方框里。", "");
+          }
+          drag = null;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => {
+          if(drag) drag.el.setAttribute("transform","translate(0,0)");
+          drag = null;
+        }, {signal:state.abort.signal});
+      }
+    };
+  };
+
+  /* ================= 第 2 关：质数与合数 ================= */
+  VIEWS.prime = function(d){
+    const STEPS = [
+      {name:"分质数", instruction:"把 <b>质数</b>（只有 1 和它本身两个因数）拖进左边的筐。", go:"把 4 个质数拖进左筐。"},
+      {name:"分合数", instruction:"再把 <b>合数</b>拖进右边的筐。", go:"把剩下的 4 个合数拖进右筐。"}
+    ];
+    const TILES = [
+      {v:2,p:true},{v:9,p:false},{v:3,p:true},{v:15,p:false},
+      {v:5,p:true},{v:21,p:false},{v:7,p:true},{v:25,p:false}
+    ];
+    const tx = i => 20 + (i%4)*72;
+    const ty = i => 206 + Math.floor(i/4)*48;
+    return {
+      title:"质数和合数，分两边",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">质数只有两个因数，合数更多</div>
+        <svg class="board-svg tall" id="prSvg" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid meet" aria-label="把质数和合数分进两个筐">
+          <rect x="24" y="42" width="128" height="122" rx="13" fill="#E9F2E5" stroke="#25211B" stroke-width="2.5"/>
+          <text x="88" y="32" text-anchor="middle" font-size="12" font-weight="900" fill="#2E5A28">质数</text>
+          <text id="prInP" x="88" y="108" text-anchor="middle" font-size="14" font-weight="900" fill="#2E5A28"></text>
+          <text x="88" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#7B7164">只有两个因数</text>
+          <rect x="168" y="42" width="128" height="122" rx="13" fill="#FBE8DE" stroke="#25211B" stroke-width="2.5"/>
+          <text x="232" y="32" text-anchor="middle" font-size="12" font-weight="900" fill="#8E2E18">合数</text>
+          <text id="prInC" x="232" y="108" text-anchor="middle" font-size="14" font-weight="900" fill="#8E2E18"></text>
+          <text x="232" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#7B7164">还有别的因数</text>
+          ${TILES.map((t,i)=>`
+            <g id="pt${i}" style="cursor:grab">
+              <rect x="${tx(i)}" y="${ty(i)}" width="56" height="38" rx="8" fill="#F1E8D6" stroke="#25211B" stroke-width="2"/>
+              <text x="${tx(i)+28}" y="${ty(i)+26}" text-anchor="middle" font-size="18" font-weight="900" fill="#25211B">${t.v}</text>
+            </g>`).join("")}
+        </svg>
+        <div class="readout">
+          <span>质数 <b class="bigv" id="prN">0</b> / 4</span>
+          <span>合数 <b id="prM">0</b> / 4</span>
+        </div>
+        <div class="mini-caption">1 既不是质数，也不是合数</div>
+      </div>`,
+      lead:"先把质数拖进左筐。",
+      bind(dd, setStep){
+        const svg = $("#prSvg");
+        let step = 0, busy = false, drag = null;
+        let inP = [], inC = [];
+
+        function attach(i){
+          const el = $("#pt"+i);
+          el.addEventListener("pointerdown", e => {
+            if(dd.done || busy || el.style.display === "none") return;
+            e.preventDefault();
+            const p = svgPoint(svg,e);
+            drag = {el, i, v:TILES[i].v, isP:TILES[i].p, sx:p.x, sy:p.y, dx:0, dy:0, ox:tx(i)+28, oy:ty(i)+19};
+          }, {signal:state.abort.signal});
+        }
+        TILES.forEach((t,i)=>attach(i));
+
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done) return;
+          const p = svgPoint(svg,e);
+          drag.dx = p.x-drag.sx; drag.dy = p.y-drag.sy;
+          drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+        }, {signal:state.abort.signal});
+
+        window.addEventListener("pointerup", () => {
+          if(!drag || dd.done) return;
+          const x = drag.ox+drag.dx, y = drag.oy+drag.dy;
+          const hitP = dist(x,y,88,103) < 78;
+          const hitC = dist(x,y,232,103) < 78;
+          if(!hitP && !hitC){
+            drag.el.setAttribute("transform","translate(0,0)");
+            setFeedback("把数字拖进左筐或右筐。", "");
+            drag = null; return;
+          }
+          if(step === 0 && !drag.isP){
+            drag.el.setAttribute("transform","translate(0,0)");
+            setFeedback("先把质数分完，再来分合数。", "");
+            drag = null; return;
+          }
+          if(step === 1 && drag.isP){
+            drag.el.setAttribute("transform","translate(0,0)");
+            setFeedback("质数已经分完了，接着分合数。", "");
+            drag = null; return;
+          }
+          if(drag.isP !== hitP){
+            drag.el.setAttribute("transform","translate(0,0)");
+            setFeedback("<b>" + drag.v + "</b> 不是这一类，看看它的因数有几个。", "warn");
+            drag = null; return;
+          }
+          TILES.forEach((t,i) => { if(t.p === drag.isP) $("#pt"+i).style.display = "none"; });
+          if(drag.isP){
+            inP = TILES.filter(t => t.p).map(t => t.v);
+            $("#prInP").textContent = inP.join("  ");
+            $("#prN").textContent = inP.length;
+            step = 1;
+            setStep(1, STEPS[1].go);
+            setFeedback("4 个质数都分好了：2、3、5、7。接着分合数。", "good");
+          }else{
+            inC = TILES.filter(t => !t.p).map(t => t.v);
+            $("#prInC").textContent = inC.join("  ");
+            $("#prM").textContent = inC.length;
+            passLevel(dd, "质数是 2、3、5、7；合数是 9、15、21、25。质数只有 1 和它本身两个因数。");
+          }
+          drag = null;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => {
+          if(drag) drag.el.setAttribute("transform","translate(0,0)");
+          drag = null;
+        }, {signal:state.abort.signal});
+      }
+    };
+  };
+
+  /* ================= 第 3 关：分解质因数 ================= */
+  VIEWS.factorTree = function(d){
+    const STEPS = [
+      {name:"12 拆成 2×6", instruction:"把 <b>2</b> 拖到 12 上，把 12 拆成 2 和 6。", go:"把 2 拖到 12 的框上。"},
+      {name:"6 再拆", instruction:"6 还不是质数。再把一个 <b>2</b> 拖到 6 上。", go:"把另一个 2 拖到 6 上。"}
+    ];
+    return {
+      title:"12 一路拆到质数",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">每个合数，都能拆成质数相乘</div>
+        <svg class="board-svg tall" id="treeSvg" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid meet" aria-label="用质数分解 12">
+          <g id="node12">
+            <rect x="130" y="24" width="60" height="46" rx="9" fill="#F1E8D6" stroke="#25211B" stroke-width="2.5"/>
+            <text x="160" y="54" text-anchor="middle" font-size="21" font-weight="900" fill="#25211B">12</text>
+          </g>
+          <g id="treeAfter1" opacity="0">
+            <line x1="160" y1="70" x2="92" y2="124" stroke="#25211B" stroke-width="2"/>
+            <line x1="160" y1="70" x2="228" y2="124" stroke="#25211B" stroke-width="2"/>
+            <rect x="62" y="124" width="60" height="44" rx="8" fill="#E9F2E5" stroke="#25211B" stroke-width="2"/>
+            <text x="92" y="153" text-anchor="middle" font-size="20" font-weight="900" fill="#2E5A28">2</text>
+            <rect x="198" y="124" width="60" height="44" rx="8" fill="#FBE3B8" stroke="#25211B" stroke-width="2"/>
+            <text x="228" y="153" text-anchor="middle" font-size="20" font-weight="900" fill="#25211B">6</text>
+          </g>
+          <g id="treeAfter2" opacity="0">
+            <line x1="228" y1="168" x2="198" y2="202" stroke="#25211B" stroke-width="2"/>
+            <line x1="228" y1="168" x2="258" y2="202" stroke="#25211B" stroke-width="2"/>
+            <rect x="168" y="202" width="60" height="42" rx="8" fill="#E9F2E5" stroke="#25211B" stroke-width="2"/>
+            <text x="198" y="230" text-anchor="middle" font-size="19" font-weight="900" fill="#2E5A28">2</text>
+            <rect x="228" y="202" width="60" height="42" rx="8" fill="#E9F2E5" stroke="#25211B" stroke-width="2"/>
+            <text x="258" y="230" text-anchor="middle" font-size="19" font-weight="900" fill="#2E5A28">3</text>
+          </g>
+          <text id="treeExpr" x="160" y="182" text-anchor="middle" font-size="12" font-weight="800" fill="#7B7164">12 = ?</text>
+          <g id="fac2a" style="cursor:grab">
+            <rect x="24" y="246" width="58" height="38" rx="8" fill="#E9F2E5" stroke="#25211B" stroke-width="2"/>
+            <text x="53" y="272" text-anchor="middle" font-size="18" font-weight="900" fill="#2E5A28">2</text>
+          </g>
+          <g id="fac2b" style="cursor:grab">
+            <rect x="96" y="246" width="58" height="38" rx="8" fill="#E9F2E5" stroke="#25211B" stroke-width="2"/>
+            <text x="125" y="272" text-anchor="middle" font-size="18" font-weight="900" fill="#2E5A28">2</text>
+          </g>
+          <g id="fac3" opacity=".4" style="pointer-events:none">
+            <rect x="168" y="246" width="58" height="38" rx="8" fill="#F1E8D6" stroke="#25211B" stroke-width="2"/>
+            <text x="197" y="272" text-anchor="middle" font-size="18" font-weight="900" fill="#25211B">3</text>
+          </g>
+        </svg>
+        <div class="readout">
+          <span id="treeStage">12 = ?</span>
+          <span><b class="bigv" id="treeVal">12</b></span>
+        </div>
+        <div class="mini-caption">拆到每个因数都是质数为止</div>
+      </div>`,
+      lead:"把 2 拖到 12 上。",
+      bind(dd, setStep){
+        const svg = $("#treeSvg");
+        let step = 0, busy = false, drag = null;
+
+        function attach(id, kind, cx, cy){
+          const el = $("#"+id);
+          el.addEventListener("pointerdown", e => {
+            if(dd.done || busy) return;
+            if(kind === "a" && step !== 0){ setFeedback("12 已经拆开了，接着拆 6。", ""); return; }
+            if(kind === "b" && step !== 1){ setFeedback("先把 2 拖到 12 上。", ""); return; }
+            e.preventDefault();
+            const p = svgPoint(svg,e);
+            drag = {el, kind, sx:p.x, sy:p.y, dx:0, dy:0, cx, cy};
+          }, {signal:state.abort.signal});
+        }
+        attach("fac2a","a",53,265);
+        attach("fac2b","b",125,265);
+
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done) return;
+          const p = svgPoint(svg,e);
+          drag.dx = p.x-drag.sx; drag.dy = p.y-drag.sy;
+          drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+        }, {signal:state.abort.signal});
+
+        window.addEventListener("pointerup", () => {
+          if(!drag || dd.done) return;
+          const x = drag.cx+drag.dx, y = drag.cy+drag.dy;
+          if(drag.kind === "a"){
+            if(dist(x,y,160,47) < 52){
+              drag.el.style.display = "none";
+              $("#treeAfter1").setAttribute("opacity","1");
+              $("#treeExpr").textContent = "12 = 2 × 6";
+              $("#treeStage").textContent = "12 = 2 × 6";
+              $("#treeVal").textContent = "2 × 6";
+              step = 1;
+              setStep(1, STEPS[1].go);
+              setFeedback("12 拆成 <b>2 × 6</b>。6 还能继续拆。", "good");
+            }else{
+              drag.el.setAttribute("transform","translate(0,0)");
+              setFeedback("把 2 拖到最上面的 12 上。", "");
+            }
+          }else{
+            if(dist(x,y,228,146) < 52){
+              drag.el.style.display = "none";
+              $("#treeAfter2").setAttribute("opacity","1");
+              $("#treeExpr").textContent = "12 = 2 × 2 × 3";
+              $("#treeStage").textContent = "12 = 2 × 2 × 3";
+              $("#treeVal").textContent = "2×2×3";
+              $("#fac3").setAttribute("opacity","1");
+              passLevel(dd, "12 = 2×6 = 2×2×3。每个合数都能一路拆成质数相乘。");
+            }else{
+              drag.el.setAttribute("transform","translate(0,0)");
+              setFeedback("把 2 拖到右边的 6 上。", "");
+            }
+          }
+          drag = null;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => {
+          if(drag) drag.el.setAttribute("transform","translate(0,0)");
+          drag = null;
+        }, {signal:state.abort.signal});
+      }
+    };
+  };
+
+  /* ================= 第 4 关：最大公因数 ================= */
+  VIEWS.gcd = function(d){
+    const STEPS = [
+      {name:"找公因数", instruction:"把 <b>12 和 18 都有</b>的因数拖进两个圆重叠的地方。", go:"把公因数拖进中间重叠区。"},
+      {name:"取最大", instruction:"公因数里最大的是 6。把 <b>6</b> 拖进 GCD 框。", go:"把「最大 6」拖进右下角。"}
+    ];
+    return {
+      title:"12 和 18，共有的因数",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">12 的因数 · 18 的因数</div>
+        <svg class="board-svg tall" id="gcdSvg" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid meet" aria-label="把公因数放进两个圆的重叠区">
+          <circle cx="112" cy="106" r="70" fill="rgba(143,192,172,.18)" stroke="#25211B" stroke-width="2"/>
+          <circle cx="208" cy="106" r="70" fill="rgba(239,185,100,.16)" stroke="#25211B" stroke-width="2"/>
+          <text x="112" y="26" text-anchor="middle" font-size="10" font-weight="800" fill="#2E5A28">12 的因数</text>
+          <text x="208" y="26" text-anchor="middle" font-size="10" font-weight="800" fill="#8A6512">18 的因数</text>
+          <text x="160" y="190" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">公因数</text>
+          <text id="gcdIn" x="160" y="110" text-anchor="middle" font-size="12" font-weight="900" fill="#25211B"></text>
+          ${[1,2,3,4,6,9].map((v,i)=>`
+            <g id="gt${i}" style="cursor:grab">
+              <rect x="${20+(i%3)*66}" y="${214+Math.floor(i/3)*46}" width="54" height="38" rx="8" fill="#F1E8D6" stroke="#25211B" stroke-width="2"/>
+              <text x="${47+(i%3)*66}" y="${240+Math.floor(i/3)*46}" text-anchor="middle" font-size="18" font-weight="900" fill="#25211B">${v}</text>
+            </g>`).join("")}
+          <g id="gcdToken" opacity="0" style="cursor:grab;pointer-events:none">
+            <rect x="118" y="148" width="84" height="40" rx="9" fill="#FBE3B8" stroke="#25211B" stroke-width="2"/>
+            <text x="160" y="174" text-anchor="middle" font-size="13" font-weight="900" fill="#8A6512">最大 6</text>
+          </g>
+          <rect id="gcdBox" x="212" y="226" width="86" height="48" rx="9" fill="#fff" stroke="#25211B" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="255" y="256" text-anchor="middle" font-size="15" font-weight="900" fill="#4C7A43" id="gcdAns">GCD?</text>
+        </svg>
+        <div class="readout">
+          <span>公因数 <b class="bigv" id="gcdN">0</b> / 4</span>
+          <span id="gcdStage">GCD = ?</span>
+        </div>
+        <div class="mini-caption">公因数，是两家都有的因数</div>
+      </div>`,
+      lead:"先把 1 拖进两个圆重叠的地方。",
+      bind(dd, setStep){
+        const svg = $("#gcdSvg");
+        let step = 0, busy = false, drag = null;
+        const common = [1,2,3,6];
+        const placed = [];
+
+        function attach(i){
+          const el = $("#gt"+i);
+          el.addEventListener("pointerdown", e => {
+            if(dd.done || busy || el.style.display === "none") return;
+            e.preventDefault();
+            const p = svgPoint(svg,e);
+            drag = {el, i, v:[1,2,3,4,6,9][i], sx:p.x, sy:p.y, dx:0, dy:0, ox:47+(i%3)*66, oy:233+Math.floor(i/3)*46};
+          }, {signal:state.abort.signal});
+        }
+        [0,1,2,3,4,5].forEach(i=>attach(i));
+        $("#gcdToken").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault();
+          const p = svgPoint(svg,e);
+          drag = {kind:"token", el:$("#gcdToken"), sx:p.x, sy:p.y, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done) return;
+          const p = svgPoint(svg,e);
+          drag.dx = p.x-drag.sx; drag.dy = p.y-drag.sy;
+          drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+        }, {signal:state.abort.signal});
+
+        window.addEventListener("pointerup", () => {
+          if(!drag || dd.done) return;
+          if(drag.kind === "token"){
+            const x = 160+drag.dx, y = 168+drag.dy;
+            if(dist(x,y,255,250) < 62){
+              $("#gcdToken").style.display = "none";
+              $("#gcdAns").textContent = "GCD 6";
+              $("#gcdBox").setAttribute("fill","#E9F2E5");
+              $("#gcdStage").textContent = "GCD = 6";
+              passLevel(dd, "12 和 18 的公因数是 1、2、3、6，最大的是 6。最大公因数，约分一步到位。");
+            }else{
+              $("#gcdToken").setAttribute("transform","translate(0,0)");
+              setFeedback("把「最大 6」拖进右下角的 GCD 框。", "");
+            }
+            drag = null; return;
+          }
+          const x = drag.ox+drag.dx, y = drag.oy+drag.dy;
+          if(dist(x,y,160,106) < 62){
+            if(common.includes(drag.v)){
+              common.forEach(v => {
+                const idx = [1,2,3,4,6,9].indexOf(v);
+                if(idx >= 0) $("#gt"+idx).style.display = "none";
+              });
+              placed.length = 0;
+              common.forEach(v => placed.push(v));
+              $("#gcdIn").textContent = placed.join("  ");
+              $("#gcdN").textContent = placed.length;
+              step = 1;
+              setStep(1, STEPS[1].go);
+              $("#gcdToken").setAttribute("opacity","1");
+              $("#gcdToken").style.pointerEvents = "auto";
+              setFeedback("公因数是 1、2、3、6。把最大的 6 拖进 GCD 框。", "good");
+            }else{
+              drag.el.setAttribute("transform","translate(0,0)");
+              setFeedback("<b>" + drag.v + "</b> 只属于一家，不是公因数。", "warn");
+            }
+          }else{
+            drag.el.setAttribute("transform","translate(0,0)");
+            setFeedback("把公因数拖进两个圆重叠的中间。", "");
+          }
+          drag = null;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => {
+          if(drag) drag.el.setAttribute("transform","translate(0,0)");
+          drag = null;
+        }, {signal:state.abort.signal});
+      }
+    };
+  };
+
+  /* ================= 第 5 关：最小公倍数 ================= */
+  VIEWS.lcm = function(d){
+    const STEPS = [
+      {name:"找 12", instruction:"把两家共有的 <b>12</b> 拖进中间的公共圈。", go:"把 12 拖进公共圈。"},
+      {name:"找 24", instruction:"再把另一个公共倍数 <b>24</b> 拖进公共圈。", go:"把 24 也拖进公共圈。"},
+      {name:"取最小", instruction:"公倍数里最小的是 12。把它拖进 LCM 框。", go:"把 12 拖进 LCM 框。"}
+    ];
+    const m4 = [4,8,12,16,20,24];
+    const m6 = [6,12,18,24,30];
+    return {
+      title:"4 和 6，共有的倍数",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">4 的倍数 · 6 的倍数</div>
+        <svg class="board-svg tall" id="lcmSvg" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid meet" aria-label="找 4 和 6 的公共倍数">
+          <text x="16" y="38" font-size="9" font-weight="800" fill="#7B7164">4 的倍数</text>
+          ${m4.map((v,i)=>`<g id="lm4-${i}" class="lcmChip" data-v="${v}" style="cursor:grab">
+            <rect x="${16+i*48}" y="44" width="42" height="34" rx="7" fill="${v===12||v===24?'#FBE3B8':'#F1E8D6'}" stroke="#25211B" stroke-width="2"/>
+            <text x="${37+i*48}" y="66" text-anchor="middle" font-size="14" font-weight="900" fill="#25211B">${v}</text>
+          </g>`).join("")}
+          <text x="16" y="110" font-size="9" font-weight="800" fill="#7B7164">6 的倍数</text>
+          ${m6.map((v,i)=>`<g id="lm6-${i}" class="lcmChip" data-v="${v}" style="cursor:grab">
+            <rect x="${16+i*56}" y="116" width="50" height="34" rx="7" fill="${v===12||v===24?'#FBE3B8':'#F1E8D6'}" stroke="#25211B" stroke-width="2"/>
+            <text x="${41+i*56}" y="138" text-anchor="middle" font-size="14" font-weight="900" fill="#25211B">${v}</text>
+          </g>`).join("")}
+          <circle cx="160" cy="196" r="48" fill="rgba(143,192,172,.18)" stroke="#25211B" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="160" y="164" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">公共倍数</text>
+          <text id="lcmIn" x="160" y="202" text-anchor="middle" font-size="13" font-weight="900" fill="#2E5A28"></text>
+          <g id="lcmToken" opacity="0" style="cursor:grab;pointer-events:none">
+            <rect x="130" y="182" width="60" height="36" rx="8" fill="#FBE3B8" stroke="#25211B" stroke-width="2"/>
+            <text x="160" y="206" text-anchor="middle" font-size="16" font-weight="900" fill="#8A6512">12</text>
+          </g>
+          <rect id="lcmBox" x="218" y="222" width="88" height="46" rx="9" fill="#fff" stroke="#25211B" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="262" y="251" text-anchor="middle" font-size="15" font-weight="900" fill="#4C7A43" id="lcmAns">LCM?</text>
+        </svg>
+        <div class="readout">
+          <span id="lcmStage">先找 12</span>
+          <span><b class="bigv" id="lcmVal">?</b></span>
+        </div>
+        <div class="mini-caption">公倍数里最小的，就是最小公倍数</div>
+      </div>`,
+      lead:"把 12 拖进中间的公共圈。",
+      bind(dd, setStep){
+        const svg = $("#lcmSvg");
+        let step = 0, busy = false, drag = null;
+        let found = new Set();
+
+        document.querySelectorAll(".lcmChip").forEach(el => {
+          el.addEventListener("pointerdown", e => {
+            if(dd.done || busy || el.style.display === "none") return;
+            const v = +el.dataset.v;
+            if((step === 0 && v !== 12) || (step === 1 && v !== 24)){
+              setFeedback(step === 0 ? "先找最小的公共倍数 12。" : "现在找下一个公共倍数 24。", "");
+              return;
+            }
+            if(step > 1) { setFeedback("公共倍数已经找齐了，去取最小的那个。", ""); return; }
+            e.preventDefault();
+            const p = svgPoint(svg,e);
+            drag = {el, v, sx:p.x, sy:p.y, dx:0, dy:0};
+          }, {signal:state.abort.signal});
+        });
+        $("#lcmToken").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 2) return;
+          e.preventDefault();
+          const p = svgPoint(svg,e);
+          drag = {kind:"token", el:$("#lcmToken"), sx:p.x, sy:p.y, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done) return;
+          const p = svgPoint(svg,e);
+          drag.dx = p.x-drag.sx; drag.dy = p.y-drag.sy;
+          drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+        }, {signal:state.abort.signal});
+
+        window.addEventListener("pointerup", () => {
+          if(!drag || dd.done) return;
+          if(drag.kind === "token"){
+            const x = 160+drag.dx, y = 200+drag.dy;
+            if(dist(x,y,262,245) < 62){
+              $("#lcmToken").style.display = "none";
+              $("#lcmAns").textContent = "LCM 12";
+              $("#lcmBox").setAttribute("fill","#E9F2E5");
+              $("#lcmStage").textContent = "LCM = 12";
+              $("#lcmVal").textContent = "12";
+              passLevel(dd, "4 和 6 的公倍数有 12、24……最小的是 12。通分就用它做公分母。");
+            }else{
+              $("#lcmToken").setAttribute("transform","translate(0,0)");
+              setFeedback("把 12 拖进右下角的 LCM 框。", "");
+            }
+            drag = null; return;
+          }
+          const el = drag.el;
+          const r = el.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+          const cx = (r.left + r.width/2 - sr.left) / sr.width * 320;
+          const cy = (r.top + r.height/2 - sr.top) / sr.height * 300;
+          if(dist(cx,cy,160,196) < 60){
+            el.style.display = "none";
+            found.add(drag.v);
+            $("#lcmIn").textContent = Array.from(found).sort((a,b)=>a-b).join("  ");
+            if(drag.v === 12){
+              step = 1;
+              setStep(1, STEPS[1].go);
+              $("#lcmStage").textContent = "公倍数：12";
+              $("#lcmVal").textContent = "12";
+              setFeedback("找到第一个公共倍数 <b>12</b>。再找 24。", "good");
+            }else if(drag.v === 24){
+              step = 2;
+              setStep(2, STEPS[2].go);
+              $("#lcmStage").textContent = "公倍数：12、24";
+              $("#lcmVal").textContent = "12";
+              $("#lcmToken").setAttribute("opacity","1");
+              $("#lcmToken").style.pointerEvents = "auto";
+              setFeedback("公共倍数有 12、24。把最小的 <b>12</b> 拖进 LCM 框。", "good");
+            }
+          }else{
+            el.setAttribute("transform","translate(0,0)");
+            setFeedback("把公共倍数拖进中间的公共圈。", "");
+          }
+          drag = null;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => {
+          if(drag) drag.el.setAttribute("transform","translate(0,0)");
+          drag = null;
+        }, {signal:state.abort.signal});
+      }
+    };
+  };
+
+  /* ================= 第 6 关：同分母相减 ================= */
+  VIEWS.sameDen = function(d){
+    const STEPS = [
+      {name:"涂 7 格", instruction:"按住格子拖过去，把 <b>7 格</b>涂上色，表示 7/8。", go:"拖过 7 格，涂满 7/8。"},
+      {name:"擦掉 3 格", instruction:"按住橡皮，从涂色里擦掉 <b>3 格</b>。", go:"拖过 3 个涂色格，把它们擦掉。"},
+      {name:"约成最简", instruction:"4/8 还能约分。把 <b>1/2</b> 拖进结果框。", go:"把 1/2 拖进右边的结果框。"}
+    ];
+    let step = 0, painted = new Set(), down = false, busy = false, stepApi = null;
+
+    function build(){
+      let h = "";
+      for(let i=0;i<8;i++) h += `<span class="eseg" data-i="${i}"></span>`;
+      $("#eighthBar").innerHTML = h;
+      painted = new Set();
+      update();
+    }
+    function update(){
+      const n = painted.size;
+      $("#eighthNum").textContent = n;
+      $("#eighthFormula").textContent = `${n}/8`;
+      if(step === 0) $("#eighthLeft").textContent = n < 7 ? `还差 ${7-n} 格` : "够 7 格了";
+      else if(step === 1) $("#eighthLeft").textContent = n > 4 ? `还要擦 ${n-4} 格` : "擦到 4 格了";
+      else $("#eighthLeft").textContent = "4/8 = 1/2";
+    }
+    function paintAt(x,y){
+      const el = document.elementFromPoint(x,y);
+      const seg = el && el.closest ? el.closest(".eseg") : null;
+      if(!seg) return;
+      const i = +seg.dataset.i;
+      if(step === 0){
+        if(painted.has(i)) return;
+        painted.add(i); seg.classList.add("on"); update();
+        if(painted.size >= 7) completeStep();
+        else if(!busy) setFeedback(`已经涂了 <b>${painted.size}</b> 格，还差 <b>${7-painted.size}</b> 格。`, "");
+      }else if(step === 1){
+        if(!painted.has(i)){
+          if(!busy) setFeedback("橡皮只擦已经涂过的格子。", "");
+          return;
+        }
+        painted.delete(i); seg.classList.remove("on"); update();
+        if(painted.size <= 4) completeStep();
+        else if(!busy) setFeedback(`还剩 <b>${painted.size}</b> 格，再擦 <b>${painted.size-4}</b> 格。`, "");
+      }
+    }
+    function completeStep(){
+      if(busy || d.done) return;
+      busy = true;
+      if(step === 0){
+        setFeedback("<b>7/8</b> 涂好了。现在擦掉 3 格，做 7/8 − 3/8。", "good");
+        setTimeout(() => {
+          if(d.done) return;
+          busy = false;
+          step = 1;
+          $("#eighthMode").textContent = "橡皮模式 · 拖过涂色格就擦掉";
+          update();
+          stepApi(1, STEPS[1].go);
+        }, 850);
+      }else if(step === 1){
+        setFeedback("<b>7/8 − 3/8 = 4/8</b>。4/8 还能约成 1/2。", "good");
+        setTimeout(() => {
+          if(d.done) return;
+          busy = false;
+          step = 2;
+          $("#halfCard").style.opacity = "1";
+          $("#halfCard").style.pointerEvents = "auto";
+          update();
+          stepApi(2, STEPS[2].go);
+        }, 850);
+      }
+    }
+
+    return {
+      title:"7/8 减 3/8，还剩多少",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title" id="eighthMode">每格是 1/8 · 先涂 7 格</div>
+        <div class="eighth-bar" id="eighthBar"></div>
+        <div class="readout">
+          <span>已涂 <b class="bigv" id="eighthNum">0</b> / 8 格</span>
+          <span id="eighthLeft">还差 7 格</span>
+        </div>
+        <div class="live-formula" id="eighthFormula" style="font-size:16px;color:#7B7164;">0/8</div>
+        <div class="merge-row">
+          <div class="name-card" id="halfCard" style="opacity:.3;pointer-events:none">1/2</div>
+          <div class="result-slot" id="eighthResult">最简结果</div>
+        </div>
+        <div class="mini-caption">分母不变，只把分子相减</div>
+      </div>`,
+      lead:"按住格子拖过去，先涂 7 格。",
+      bind(dd, setStep){
+        stepApi = setStep;
+        build();
+        let cardDrag = null;
+        $("#eighthBar").addEventListener("pointerdown", e => {
+          if(busy || dd.done || step === 2) return;
+          e.preventDefault(); down = true; paintAt(e.clientX, e.clientY);
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => { if(down) paintAt(e.clientX, e.clientY); }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { down = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { down = false; }, {signal:state.abort.signal});
+
+        $("#halfCard").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 2) return;
+          e.preventDefault();
+          cardDrag = {el:$("#halfCard"), sx:e.clientX, sy:e.clientY, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!cardDrag || dd.done) return;
+          cardDrag.dx = e.clientX-cardDrag.sx; cardDrag.dy = e.clientY-cardDrag.sy;
+          cardDrag.el.style.transform = `translate(${cardDrag.dx}px,${cardDrag.dy}px)`;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", e => {
+          if(!cardDrag || dd.done) return;
+          const card = $("#halfCard").getBoundingClientRect();
+          const slot = $("#eighthResult").getBoundingClientRect();
+          const cx = card.left+card.width/2, cy = card.top+card.height/2;
+          if(cx > slot.left-10 && cx < slot.right+10 && cy > slot.top-20 && cy < slot.bottom+20){
+            $("#halfCard").style.display = "none";
+            $("#eighthResult").textContent = "1/2";
+            $("#eighthResult").style.background = "#E9F2E5";
+            $("#eighthResult").style.borderStyle = "solid";
+            $("#eighthLeft").textContent = "7/8 − 3/8 = 1/2";
+            passLevel(dd, "7/8−3/8=4/8，约分后是 1/2。同分母相减，分母不动，分子相减。");
+          }else{
+            cardDrag.el.style.transform = "";
+            setFeedback("把 1/2 拖进右边的结果框。", "");
+          }
+          cardDrag = null;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => {
+          if(cardDrag) cardDrag.el.style.transform = "";
+          cardDrag = null;
+        }, {signal:state.abort.signal});
+      }
+    };
+  };
+
+  /* ================= 第 7 关：异分母相加 ================= */
+  VIEWS.unlike = function(d){
+    const STEPS = [
+      {name:"通分", instruction:"拖动通分尺，把 2/3 切成 <b>6 等份</b>，变成 4/6。", go:"把通分尺拖到最右边。"},
+      {name:"合并 1/6", instruction:"把金色的 <b>1/6</b> 拖到上面的 4/6 条上。", go:"把 1/6 拖进 4/6 的空格里。"}
+    ];
+    let step = 0, busy = false, split = false, merge = false, drag = null;
+
+    function drawA(fill, segs){
+      const W = 240, X = 40, Y = 50, H = 46, w = W/segs;
+      let h = "";
+      for(let i=0;i<segs;i++){
+        h += `<rect x="${X+i*w}" y="${Y}" width="${w}" height="${H}" fill="${i<fill?'#8FC0AC':'#fff'}" stroke="#25211B" stroke-width="${i===0||i===segs-1?2.5:1.5}"/>`;
+      }
+      $("#barA").innerHTML = h;
+      $("#labA").textContent = split ? `${fill}/6` : "2/3";
+    }
+    function drawB(){
+      const W = 240, X = 40, Y = 130, H = 38, w = W/6;
+      let h = "";
+      for(let i=0;i<6;i++){
+        h += `<rect x="${X+i*w}" y="${Y}" width="${w}" height="${H}" fill="${i<1?'#EFB964':'#fff'}" stroke="#25211B" stroke-width="${i===0||i===5?2.5:1.5}"/>`;
+      }
+      $("#barB").innerHTML = h;
+    }
+
+    return {
+      title:"2/3 + 1/6，先变成同分母",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">两块地，先切成一样大</div>
+        <svg class="board-svg mid" id="unSvg" viewBox="0 0 320 292" preserveAspectRatio="xMidYMid meet" aria-label="把 2/3 通分成 4/6 再与 1/6 合并">
+          <text x="160" y="40" text-anchor="middle" font-size="12" font-weight="900" fill="#2E5A28" id="labA">2/3</text>
+          <g id="barA"></g>
+          <text x="160" y="120" text-anchor="middle" font-size="12" font-weight="900" fill="#8A6512">1/6</text>
+          <g id="barB"></g>
+          <text x="160" y="200" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164" id="unHint">先通分，再相加</text>
+          <g id="sixthChip" opacity="0" style="cursor:grab;pointer-events:none">
+            <rect x="40" y="216" width="64" height="40" rx="9" fill="#EFB964" stroke="#25211B" stroke-width="2"/>
+            <text x="72" y="242" text-anchor="middle" font-size="15" font-weight="900" fill="#25211B">1/6</text>
+          </g>
+          <text id="unResult" x="238" y="242" text-anchor="middle" font-size="20" font-weight="900" fill="#4C7A43" opacity="0">5/6</text>
+          <text x="238" y="266" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164" id="unResultLab">结果</text>
+        </svg>
+        <div class="range-grid">
+          <label for="cutRange">通分</label>
+          <input id="cutRange" type="range" min="0" max="3" step="1" value="0" aria-label="把 thirds 切成 sixths">
+          <output id="cutVal">0</output>
+        </div>
+        <div class="readout">
+          <span id="unStage">2/3 = ?</span>
+          <span><b class="bigv" id="unVal">?</b></span>
+        </div>
+        <div class="mini-caption">2/3 = 4/6，分母相同才能直接加</div>
+      </div>`,
+      lead:"先把通分尺拖到最右边。",
+      bind(dd, setStep){
+        const svg = $("#unSvg");
+        drawA(2, 3); drawB();
+
+        $("#cutRange").addEventListener("input", e => {
+          if(dd.done || busy || split) return;
+          const v = +e.target.value;
+          $("#cutVal").textContent = v;
+          if(v < 3){
+            setFeedback(`已经切了 <b>${v}/3</b> 刀，继续拖到最右边。`, "");
+            return;
+          }
+          split = true;
+          busy = true;
+          $("#cutRange").disabled = true;
+          drawA(4, 6);
+          $("#unStage").textContent = "2/3 = 4/6";
+          $("#unVal").textContent = "4/6";
+          $("#sixthChip").setAttribute("opacity","1");
+          $("#sixthChip").style.pointerEvents = "auto";
+          step = 1;
+          setStep(1, STEPS[1].go);
+          setFeedback("<b>2/3 = 4/6</b>。把金色的 1/6 拖到上面的 4/6 条上。", "good");
+          setTimeout(() => { busy = false; }, 200);
+        }, {signal:state.abort.signal});
+
+        $("#sixthChip").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault();
+          const p = svgPoint(svg,e);
+          drag = {sx:p.x, sy:p.y, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done) return;
+          const p = svgPoint(svg,e);
+          drag.dx = p.x-drag.sx; drag.dy = p.y-drag.sy;
+          $("#sixthChip").setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => {
+          if(!drag || dd.done) return;
+          const x = 72+drag.dx, y = 236+drag.dy;
+          if(dist(x,y,160,73) < 78){
+            $("#sixthChip").style.display = "none";
+            drawA(5, 6);
+            $("#unStage").textContent = "4/6 + 1/6 = 5/6";
+            $("#unVal").textContent = "5/6";
+            $("#unHint").textContent = "2/3 + 1/6 = 4/6 + 1/6 = 5/6";
+            $("#unResult").setAttribute("opacity","1");
+            $("#unResultLab").textContent = "最简结果";
+            passLevel(dd, "2/3 = 4/6，4/6 + 1/6 = 5/6。异分母先通分，再算分子。");
+          }else{
+            $("#sixthChip").setAttribute("transform","translate(0,0)");
+            setFeedback("把 1/6 拖到上面那条 4/6 的格子里。", "");
+          }
+          drag = null;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => {
+          $("#sixthChip").setAttribute("transform","translate(0,0)");
+          drag = null;
+        }, {signal:state.abort.signal});
+      }
+    };
+  };
+
+  state.completed = loadProgress();
+  renderHome();
+})();
+</script>
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage) return;
+    const wide = window.innerWidth >= 960;
+    const maxH = Math.min(sc.clientHeight * (wide ? 0.72 : 0.58), 640);
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const availH = Math.max(240, sc.clientHeight - 24);
+    svgs.forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if(!vb || !vb.width || !vb.height) return;
+      const ratio = vb.width / vb.height;
+      let w = Math.min(availW, maxH * ratio);
+      let h = w / ratio;
+      for(let i = 0; i < 2; i++){
+        svg.style.width = w.toFixed(1) + "px";
+        svg.style.height = h.toFixed(1) + "px";
+        svg.style.maxHeight = "none";
+        const over = stage.scrollHeight - availH;
+        if(over <= 2 || h <= 220) break;
+        h = Math.max(220, h - over - 12);
+        w = h * ratio;
+      }
+    });
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

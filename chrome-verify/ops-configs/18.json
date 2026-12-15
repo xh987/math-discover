@@ -1,0 +1,60 @@
+{
+  "levels": {
+    "power": {
+      "actions": [
+        {"type":"drag","fromSel":"#powB","toSel":"#powTgtB"},
+        {"type":"wait","ms":1100},
+        {"type":"drag","fromSel":"#powCopy0","toSel":"#powTgt0"},
+        {"type":"drag","fromSel":"#powCopy1","toSel":"#powTgt1"}
+      ],
+      "notes": "并排后再叠两层"
+    },
+    "mono": {
+      "actions": [
+        {"type":"drag","fromSel":"#monoAB","toSel":"#monoTgtAB"},
+        {"type":"wait","ms":1000},
+        {"type":"drag","fromSel":"#monoAC","toSel":"#monoTgtAC"}
+      ],
+      "notes": "两块面积铺进虚线框"
+    },
+    "poly": {
+      "actions": [
+        {"type":"drag","fromSel":"#polyX2","toSel":"#polyTgtX2"},
+        {"type":"drag","fromSel":"#polyAX","toSel":"#polyTgtAX"},
+        {"type":"drag","fromSel":"#polyBX","toSel":"#polyTgtBX"}
+      ],
+      "notes": "x²、竖条、横条"
+    },
+    "diff": {
+      "actions": [
+        {"type":"drag","fromSel":"#diffBig","toSel":"#diffTgtBig"},
+        {"type":"drag","fromSel":"#diffSmall","toSel":"#diffTgtSmall"}
+      ],
+      "notes": "两条长条拼长方形"
+    },
+    "square": {
+      "actions": [
+        {"type":"drag","fromSel":"#sqA","toSel":"#sqTgtA"},
+        {"type":"drag","fromSel":"#sqB1","toSel":"#sqTgtB1"},
+        {"type":"drag","fromSel":"#sqB2","toSel":"#sqTgtB2"}
+      ],
+      "notes": "a² 与两块 ab"
+    },
+    "factor": {
+      "actions": [
+        {"type":"drag","fromSel":"#facRight","to":[174,66]},
+        {"type":"drag","fromSel":"#facBottom","to":[104,166]}
+      ],
+      "notes": "先拉开竖缝，再拉开横缝"
+    },
+    "frac": {
+      "mis": {"type":"drag","fromSel":"#n0","toSel":"#d0"},
+      "actions": [
+        {"type":"drag","fromSel":"#n1","toSel":"#d0"},
+        {"type":"drag","fromSel":"#n2","toSel":"#d2"},
+        {"type":"drag","fromSel":"#n4","toSel":"#d3"}
+      ],
+      "notes": "约 3、x、y"
+    }
+  }
+}

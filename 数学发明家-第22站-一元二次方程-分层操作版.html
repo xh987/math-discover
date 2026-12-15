@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第22站 一元二次方程 · 分层操作版</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#D99A12; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:#35658F;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  .home{height:100%;display:flex;flex-direction:column;padding:15px 18px 10px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);min-width:0;}
+  .brand-mark{
+    width:22px;height:22px;flex:none;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.04em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;flex:none;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:33px;line-height:1.12;letter-spacing:-.02em;margin:10px 0 5px;font-weight:900;
+  }
+  .home h1 em{color:var(--accent);font-style:normal;}
+  .home-sub{font-size:11.5px;line-height:1.56;color:#4C453A;margin:0;max-width:318px;}
+  .home-progress{margin-top:9px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:7px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:6px;}
+  .station{
+    position:relative;min-height:88px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--accent));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:7px 9px 6px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:74px;}
+  .station:nth-child(even){transform:translateY(10px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(12px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#F1F6FA;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--accent));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--accent));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  .level{height:100%;display:flex;flex-direction:column;}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:11px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .ops-chip{
+    font-size:9px;letter-spacing:.06em;font-weight:800;color:#39465A;
+    background:#E9EFF6;border:1.5px solid #C9D6E6;border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:21px;line-height:1.22;margin:3px 0 3px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission h2 sup{font-size:.58em;line-height:0;vertical-align:super;}
+  .mission p{font-size:11.6px;line-height:1.52;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .step-strip{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:nowrap;overflow:hidden;}
+  .step-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(37,33,27,.25);
+    border-radius:999px;padding:2px 7px 2px 3px;font-size:9px;font-weight:800;color:var(--muted);
+    background:#fff;transition:all .18s;white-space:nowrap;
+  }
+  .step-pill b{
+    width:14px;height:14px;border-radius:50%;background:rgba(37,33,27,.12);
+    display:flex;align-items:center;justify-content:center;font-size:8px;flex:none;
+  }
+  .step-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .step-pill.on b{background:rgba(255,255,255,.3);color:#fff;}
+  .step-pill.done{background:#E5F1EA;border-color:#BFDCCF;color:#125E52;}
+  .step-pill.done b{background:var(--teal);color:#fff;}
+  .step-arrow{color:rgba(37,33,27,.28);font-size:10px;font-weight:900;flex:none;}
+  .stage{margin-top:8px;}
+  .stage-pass .panel{border-color:var(--teal);box-shadow:3px 3px 0 var(--teal);background:#F5FBF8;}
+  .feedback{
+    margin-top:9px;min-height:46px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:7px 10px;font-size:11.5px;line-height:1.5;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  .panel{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:9px 10px;
+  }
+  .panel.tight{padding:8px 10px;}
+  .panel-title{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted);text-align:center;margin-bottom:5px;}
+  .mini-caption{font-size:9px;color:var(--muted);text-align:center;margin-top:5px;line-height:1.4;}
+  .readout{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:7px;padding-top:6px;border-top:1.5px dashed rgba(37,33,27,.25);
+    font-size:11px;font-weight:800;color:#4A4338;line-height:1.3;
+  }
+  .readout .bigv{font-size:21px;line-height:1;color:var(--accent);margin-right:2px;font-variant-numeric:tabular-nums;}
+  .duo-readout{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;padding-top:6px;
+    border-top:1.5px dashed rgba(37,33,27,.25);text-align:center;
+  }
+  .duo-readout span{font-size:9.5px;font-weight:800;color:#4A4338;line-height:1.2;}
+  .duo-readout b{display:block;font-size:19px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .target-chip{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    border:1.5px solid var(--ink);background:#FFF3D6;border-radius:999px;
+    padding:3px 9px;font-size:10px;font-weight:800;margin:0 auto 2px;width:max-content;max-width:100%;
+  }
+  .live-formula{
+    text-align:center;font-size:15px;font-weight:900;letter-spacing:.02em;margin-top:6px;
+    font-variant-numeric:tabular-nums;color:#7B7164;line-height:1.35;min-height:20px;
+  }
+  .board-svg{
+    display:block;width:100%;max-width:298px;height:auto;margin:2px auto 0;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .svg-piece{cursor:grab;touch-action:none;}
+  .svg-piece:active{cursor:grabbing;}
+  .svg-static{cursor:default;}
+  .dash-slot{fill:rgba(255,255,255,.35);stroke:rgba(37,33,27,.35);stroke-width:1.5;stroke-dasharray:5 5;}
+  .hit{fill:transparent;cursor:grab;}
+
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:18px 18px 15px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    min-width:84px;height:84px;margin:9px auto 8px;padding:0 10px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:24px;font-weight:900;
+    line-height:1;font-family:"Songti SC","STSong",serif;white-space:nowrap;
+  }
+  .comp-badge.small{font-size:17px;letter-spacing:.01em;}
+  .completion h2{font-size:22px;margin:0 0 6px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:11.5px;line-height:1.6;color:#4A4338;margin:0 0 10px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:7px 10px;text-align:left;margin-bottom:11px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:7px;min-height:40px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+  /* 方程拼装与拖拽卡片 */
+  .eq-line{display:flex;align-items:center;justify-content:center;gap:5px;font-size:16px;font-weight:900;flex-wrap:nowrap;}
+  .eq-slot{
+    min-width:52px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:8px;background:rgba(255,255,255,.48);
+    padding:0 5px;font-size:14px;color:rgba(37,33,27,.4);flex:none;
+  }
+  .eq-slot.filled{border-style:solid;border-color:var(--teal);background:#E5F1EA;color:#125E52;}
+  .chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .eq-tile{
+    min-height:48px;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--ink);
+    font-size:15px;font-weight:900;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    position:relative;z-index:1;
+  }
+  .eq-tile.dragging{z-index:30;box-shadow:0 7px 0 rgba(37,33,27,.45);}
+  .eq-tile:active{cursor:grabbing;}
+  .home h1 em{color:var(--blue);}
+  .home h1 sup{font-size:.55em;line-height:0;vertical-align:super;}
+  .comp-badge sup{font-size:.55em;line-height:0;vertical-align:super;}
+  .brand-mark{background:var(--blue);}
+  .progress-fill{background:var(--blue);}
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .ops-chip{font-size:12px;padding:3px 12px;}
+    .mission h2{font-size:clamp(26px,2.5vw,34px);margin:5px 0 6px;}
+    .mission p{font-size:15px;line-height:1.62;}
+    .step-strip{gap:7px;margin-top:10px;flex-wrap:wrap;overflow:visible;}
+    .step-pill{font-size:12px;padding:3px 12px 3px 5px;gap:6px;}
+    .step-pill b{width:21px;height:21px;font-size:11px;}
+    .step-arrow{font-size:14px;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .panel{padding:14px 18px;border-radius:16px;}
+    .panel-title{font-size:12px;margin-bottom:8px;}
+    .mini-caption{font-size:12px;margin-top:7px;}
+    .readout{margin-top:10px;padding-top:9px;font-size:14px;gap:14px;}
+    .readout .bigv{font-size:27px;}
+    .duo-readout span{font-size:12.5px;}
+    .duo-readout b{font-size:26px;}
+    .target-chip{font-size:13px;padding:5px 14px;margin-bottom:6px;border-width:2px;}
+    .live-formula{font-size:23px;margin-top:8px;}
+    .range-grid{grid-template-columns:36px 1fr 46px;gap:6px 10px;font-size:13px;}
+    .range-grid output{font-size:15px;}
+    input[type=range]{height:56px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:32px;margin-top:-12.5px;border-radius:8px;}
+    input[type=range]::-moz-range-thumb{width:30px;height:32px;}
+    .stage .board-svg{width:100%;max-width:100%!important;height:auto;max-height:min(52vh,560px);margin-top:4px;}
+    .board-wrap{margin-top:10px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{min-width:104px;height:104px;font-size:31px;}
+    .comp-badge.small{font-size:23px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+    .textlink{min-height:48px;padding:8px 12px;font-size:13px;line-height:1.4;}
+
+    .eq-line{font-size:20px;gap:7px;}
+    .eq-slot{min-width:64px;min-height:56px;font-size:17px;border-radius:10px;}
+    .eq-tile{min-height:60px;font-size:17px;border-radius:12px;}
+    .chip-grid{gap:9px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;}
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;align-content:start;padding:24px 36px 8px;}
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.panel{width:100%;}
+    .stage .board-svg{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+  const $ = (s,r=document) => r.querySelector(s);
+  const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const VIEWS = {};
+
+const STATION = {
+  no:"22", key:"quadratic", storeKey:"math-inventor-quadratic-ops-v1",
+  brand:"一元二次站", color:"#35658F",
+  heading:'x<sup>2</sup> 出现了，<br>还能<em>解出来</em>吗？',
+  sub:"没有选择题，也没有填空。拼方程、拉正方形、补角配方、开平方、算判别式、拆因式、读和与积，把一元二次方程一步一步亲手解出来。",
+  levels:[
+    {id:"recognize", no:"01", title:"拼出一元二次", invention:"一般形式", mini:"x² 项必须在，a ≠ 0",
+     copy:{badge:"ax<sup>2</sup>", cls:"small", title:"你拼出了一般形式",
+       body:"x² 项、一次项、常数项按次数排好，右边写 0，就是 ax² + bx + c = 0。x² 项系数 a 不能是 0，否则它就不是二次方程了。",
+       take:"a ≠ 0，最高次数才真的是 2。"}},
+    {id:"sqrt", no:"02", title:"开平方，两个解", invention:"直接开平方", mini:"x² = 9 → x = ±3",
+     copy:{badge:"±3", cls:"small", title:"开平方，要留一个负号",
+       body:"3² = 9，(−3)² 也等于 9。边长拉到 3 是一个解，沿数轴拖到 −3 又是另一个解，所以 x = ±3。",
+       take:"正负两个数，平方后可能一样。"}},
+    {id:"fill", no:"03", title:"方块拼成正方形", invention:"配方法", mini:"x² + 6x + 9 = (x + 3)²",
+     copy:{badge:"(x+3)<sup>2</sup>", cls:"small", title:"补上缺角，左边成了正方形",
+       body:"x² 加上 6x，可以看成右边 3 条、下边 3 条。右下角还缺一个 3×3，补上 9，整块就成了边长 x+3 的正方形：(x+3)²。",
+       take:"补上“一次项系数一半的平方”，就能配成完全平方。"}},
+    {id:"solve", no:"04", title:"配方后解出来", invention:"配方求根", mini:"(x+1)²=4 → 1，−3",
+     copy:{badge:"1，−3", cls:"small", title:"开了平方，一次得到两个根",
+       body:"(x+1)² = 4，开平方得 x+1 = ±2。取正号 x=1，取负号 x=−3。配方把二次方程变成了两个一次方程。",
+       take:"开平方时，正负两种情况都要算。"}},
+    {id:"delta", no:"05", title:"判别式先探路", invention:"判别式", mini:"Δ = b² − 4ac 定根数",
+     copy:{badge:"Δ", cls:"small", title:"先看 Δ，再决定怎么解",
+       body:"Δ = b² − 4ac。这里 9 − 8 = 1，Δ > 0，所以有两个不相等的实根；Δ = 0 时两个根相等，Δ < 0 时没有实数根。",
+       take:"Δ 的正负，提前告诉你根的情况。"}},
+    {id:"factor", no:"06", title:"拆成两个括号", invention:"因式分解法", mini:"积为 0，各因式为 0",
+     copy:{badge:"(x−2)(x−3)", cls:"small", title:"两个括号相乘等于 0",
+       body:"x²−5x+6 拆成 (x−2)(x−3)。两个因式的积是 0，只要其中一个因式是 0 就行，所以 x=2 或 x=3。",
+       take:"乘积为 0，必有一个因式为 0。"}},
+    {id:"vieta", no:"07", title:"周长和面积里的两根", invention:"根与系数", mini:"和 7、积 12 → 3 和 4",
+     copy:{badge:"3×4", cls:"small", title:"不解方程，也能读出两根",
+       body:"长和宽是 3 和 4：和 7、积 12，正好是 x²−7x+12=0 的两根。两根之和等于 −b/a，两根之积等于 c/a。",
+       take:"两根的和与积，直接写在系数里。"}}
+  ]
+};
+
+/* 通用：HTML 元素拖动 */
+function htmlDrag(el, canStart, onDrop){
+  let drag = false, sx = 0, sy = 0;
+  el.addEventListener("pointerdown", e => {
+    if(!canStart()) return;
+    e.preventDefault();
+    drag = true; sx = e.clientX; sy = e.clientY;
+    el.classList.add("dragging");
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointermove", e => {
+    if(!drag) return;
+    el.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`;
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointerup", e => {
+    if(!drag) return;
+    drag = false;
+    el.classList.remove("dragging");
+    onDrop(e.clientX, e.clientY);
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointercancel", () => {
+    if(!drag) return;
+    drag = false;
+    el.classList.remove("dragging");
+    resetHTMLTile(el);
+  }, {signal:state.abort.signal});
+}
+function elRect(el){
+  const r = el.getBoundingClientRect();
+  return {left:r.left, top:r.top, right:r.right, bottom:r.bottom, cx:r.left+r.width/2, cy:r.top+r.height/2};
+}
+function pointInEl(x, y, el){
+  const r = elRect(el);
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+function resetHTMLTile(el){
+  el.style.transition = "transform .16s";
+  el.style.transform = "";
+  setTimeout(() => { el.style.transition = ""; }, 180);
+}
+
+/* ================= 第 1 关：拼出一般形式 ================= */
+VIEWS.recognize = function(d){
+  const V = d.variant
+    ? {eq:"x² − 5x + 6 = 0", bx:"−5x", c:"+6"}
+    : {eq:"x² − 3x + 2 = 0", bx:"−3x", c:"+2"};
+  const STEPS = [
+    {name:"放 x²", instruction:"把 <b>x²</b> 项拖进第一个位置，让二次项先站好。", go:"先从下面拖 x² 项进去。"},
+    {name:"放一次项", instruction:"把 <b>" + V.bx + "</b> 拖进第二个位置。", go:"再把一次项 " + V.bx + " 拖进去。"},
+    {name:"放常数", instruction:"把 <b>" + V.c + "</b> 拖进最后的位置，拼成一般形式。", go:"最后拖常数项 " + V.c + " 进去。"}
+  ];
+  let step = 0, filled = 0, busy = false;
+  return {
+    title:"按次数，把方程拼起来",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">一般形式：右边是 0，各项按次数排好</div>
+      <div class="eq-line" style="font-size:15px;margin:10px 0 12px;">
+        <span class="eq-slot" id="slotA">?</span><span>+</span>
+        <span class="eq-slot" id="slotB">?</span><span>+</span>
+        <span class="eq-slot" id="slotC">?</span><span>=</span><span>0</span>
+      </div>
+      <div class="chip-grid">
+        <div class="eq-tile" id="tileZero" data-slot="A" data-ok="0" data-term="0·x²">0·x²</div>
+        <div class="eq-tile" id="tileX2" data-slot="A" data-ok="1" data-term="x²">x²</div>
+        <div class="eq-tile" id="tileB" data-slot="B" data-ok="1" data-term="${V.bx}">${V.bx}</div>
+        <div class="eq-tile" id="tileC" data-slot="C" data-ok="1" data-term="${V.c}">${V.c}</div>
+      </div>
+      <div class="readout">
+        <span>已拼 <b class="bigv" id="recVal">0</b> / 3 项</span>
+        <span id="recHint">x² 项决定它是不是二次方程</span>
+      </div>
+      <div class="live-formula" id="recFormula">[ ? ] + [ ? ] + [ ? ] = 0</div>
+    </div>`,
+    lead:"先拖 x² 项，a 不能是 0。",
+    bind(dd, setStep){
+      function onDrop(tile, x, y){
+        if(dd.done || busy) return;
+        const slot = ["slotA","slotB","slotC"].map(id => document.getElementById(id))
+          .find(s => s && pointInEl(x, y, s));
+        if(!slot){
+          resetHTMLTile(tile);
+          setFeedback("把方程项拖进上面三个空位里，别丢在空白处。", "");
+          return;
+        }
+        const expect = ["slotA","slotB","slotC"][step];
+        if(slot.id !== expect){
+          resetHTMLTile(tile);
+          setFeedback(step === 0 ? "先放 x² 项，二次项要站第一个位置。"
+            : (step === 1 ? "现在轮到一次项了，先把 " + V.bx + " 放进去。" : "最后放常数项 " + V.c + "。"), "");
+          return;
+        }
+        if(tile.dataset.ok !== "1"){
+          resetHTMLTile(tile);
+          setFeedback("0·x² 的系数 a 是 0，x² 项就消失了，方程会变成一次方程。换 x²。", "warn");
+          return;
+        }
+        slot.textContent = tile.dataset.term;
+        slot.classList.add("filled");
+        tile.style.visibility = "hidden";
+        filled++;
+        $("#recVal").textContent = filled;
+        $("#recHint").textContent = filled === 3 ? "一般形式拼好了" : "还差 " + (3 - filled) + " 项";
+        if(step === 0) $("#recFormula").textContent = "x² + [ ? ] + [ ? ] = 0";
+        if(step === 1) $("#recFormula").textContent = "x² " + V.bx + " + [ ? ] = 0";
+        if(step === 2) $("#recFormula").textContent = V.eq;
+        if(step < 2){
+          busy = true;
+          setFeedback("<b>" + tile.dataset.term + "</b> 放对了，继续下一项。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false;
+            step++;
+            setStep(step, STEPS[step].go);
+          }, 650);
+        }else{
+          passLevel(dd, "x²、一次项、常数项按次数排好，右边是 0：" + V.eq + "。x² 项的系数 a 不为 0，它才是一元二次方程。");
+        }
+      }
+      $$(".eq-tile").forEach(tile => htmlDrag(tile, () => !dd.done && !busy, (x, y) => onDrop(tile, x, y)));
+    }
+  };
+};
+
+/* ================= 第 2 关：开平方 ================= */
+VIEWS.sqrt = function(d){
+  const V = d.variant ? {rhs:16, s:4, neg:-4} : {rhs:9, s:3, neg:-3};
+  const U = 22, ZERO = 160, BASE = 190, LINE = 218, NEGY = 250;
+  const STEPS = [
+    {name:"边长到 " + V.s, instruction:"拖黄点把正方形边长拉到 <b>" + V.s + "</b>，让面积变成 <b>" + V.rhs + "</b>。", go:"按住黄点往右拉，面积读数会跟着变。"},
+    {name:"拖出负根", instruction:"正数 " + V.s + " 是解；再把下面的红点拖到 <b>" + V.neg + "</b>，找出另一个解。", go:"把红点沿数轴往左拖到 " + V.neg + "。"}
+  ];
+  let s = 1, step = 0, busy = false, negX = 0;
+  return {
+    title:"边长几，面积才是 " + V.rhs + "？",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">正方形面积 = 边长 × 边长</div>
+      <svg class="board-svg" id="sqrtSvg" viewBox="0 0 320 276" preserveAspectRatio="xMidYMid meet" aria-label="拖动正方形边长并开平方">
+        <text x="160" y="24" text-anchor="middle" font-size="17" font-weight="900" fill="#25211B">x² = ${V.rhs}</text>
+        <rect id="sqrtSquare" x="${ZERO}" y="${BASE - U}" width="${U}" height="${U}" fill="rgba(53,101,143,.18)" stroke="#25211B" stroke-width="2"/>
+        <g id="sqrtGrid"></g>
+        <text id="sqrtAreaLab" x="${ZERO + U/2}" y="${BASE - U/2 + 5}" text-anchor="middle" font-size="12" font-weight="900" fill="#35658F">1</text>
+        <line x1="36" y1="${LINE}" x2="296" y2="${LINE}" stroke="#25211B" stroke-width="2"/>
+        <g id="sqrtTicks"></g>
+        <text id="sqrtPosLab" x="${ZERO + V.s*U}" y="${LINE - 12}" text-anchor="middle" font-size="12" font-weight="900" fill="#1D7F70" opacity="0">+${V.s}</text>
+        <text id="sqrtNegLab" x="${ZERO + V.neg*U}" y="${NEGY + 24}" text-anchor="middle" font-size="12" font-weight="900" fill="#D94F2B" opacity="0">${V.neg}</text>
+        <g id="sqrtHandle" class="svg-piece">
+          <circle cx="${ZERO + U}" cy="${BASE}" r="20" fill="transparent"/>
+          <circle id="sqrtDot" cx="${ZERO + U}" cy="${BASE}" r="8" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+        </g>
+        <g id="negRoot" class="svg-piece" style="opacity:.35">
+          <circle cx="${ZERO}" cy="${NEGY}" r="20" fill="transparent"/>
+          <circle id="negDot" cx="${ZERO}" cy="${NEGY}" r="8" fill="#D94F2B" stroke="#25211B" stroke-width="2"/>
+        </g>
+        <text x="160" y="${NEGY + 4}" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164" pointer-events="none">另一个解在数轴另一侧</text>
+      </svg>
+      <div class="duo-readout">
+        <span>正方形面积<b id="sqrtArea">1</b></span>
+        <span>方程的解<b id="sqrtRoot">x = ?</b></span>
+      </div>
+    </div>`,
+    lead:"先把边长拉到 " + V.s + "。",
+    bind(dd, setStep){
+      const svg = $("#sqrtSvg");
+      const shape = $("#sqrtSquare");
+      const dot = $("#sqrtDot");
+      const handle = $("#sqrtHandle");
+      const negRoot = $("#negRoot");
+      const negDot = $("#negDot");
+
+      let ticks = "";
+      for(let i = -5; i <= 5; i++){
+        const x = ZERO + i*U;
+        ticks += `<line x1="${x}" y1="${LINE-5}" x2="${x}" y2="${LINE+5}" stroke="#25211B" stroke-width="1.5"/>`;
+        ticks += `<text x="${x}" y="${LINE+18}" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">${i}</text>`;
+      }
+      $("#sqrtTicks").innerHTML = ticks;
+
+      function drawSquare(){
+        const w = s*U;
+        shape.setAttribute("x", ZERO);
+        shape.setAttribute("y", BASE - w);
+        shape.setAttribute("width", w);
+        shape.setAttribute("height", w);
+        dot.setAttribute("cx", ZERO + w);
+        dot.setAttribute("cy", BASE);
+        handle.querySelector("circle").setAttribute("cx", ZERO + w);
+        handle.querySelector("circle").setAttribute("cy", BASE);
+        let gl = "";
+        for(let i = 1; i < s; i++){
+          gl += `<line x1="${ZERO + i*U}" y1="${BASE - w}" x2="${ZERO + i*U}" y2="${BASE}" stroke="rgba(37,33,27,.16)" stroke-width="1"/>`;
+          gl += `<line x1="${ZERO}" y1="${BASE - i*U}" x2="${ZERO + w}" y2="${BASE - i*U}" stroke="rgba(37,33,27,.16)" stroke-width="1"/>`;
+        }
+        $("#sqrtGrid").innerHTML = gl;
+        const lab = $("#sqrtAreaLab");
+        lab.setAttribute("x", ZERO + w/2);
+        lab.setAttribute("y", BASE - w/2 + 5);
+        lab.textContent = s*s;
+        $("#sqrtArea").textContent = s*s;
+      }
+      drawSquare();
+
+      function finishSide(){
+        busy = true;
+        $("#sqrtRoot").textContent = "x = ±?";
+        $("#sqrtPosLab").setAttribute("opacity", "1");
+        setFeedback("<b>" + V.s + "×" + V.s + "=" + V.rhs + "</b>，正根找到了。再把红点拖到 " + V.neg + "。", "good");
+        setTimeout(() => {
+          if(dd.done) return;
+          busy = false;
+          step = 1;
+          negRoot.style.opacity = "1";
+          setStep(1, "正数 " + V.s + " 的平方是 " + V.rhs + "，负数 " + V.neg + " 的平方也是 " + V.rhs + "。把红点拖到 " + V.neg + "。");
+        }, 780);
+      }
+
+      handle.addEventListener("pointerdown", e => {
+        if(step !== 0 || dd.done || busy) return;
+        e.preventDefault();
+        handle.__drag = true;
+        handle.style.cursor = "grabbing";
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!handle.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const ns = clamp(Math.round((p.x - ZERO)/U), 1, 5);
+        if(ns !== s){ s = ns; drawSquare(); }
+        setFeedback("面积是 <b>" + s*s + "</b> 平方单位" + (s*s < V.rhs ? "，还差 " + (V.rhs - s*s) + "。" : (s*s > V.rhs ? "，多了 " + (s*s - V.rhs) + "。" : "，正好是 " + V.rhs + "！")), "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!handle.__drag) return;
+        handle.__drag = false;
+        handle.style.cursor = "grab";
+        if(step !== 0 || dd.done || busy) return;
+        if(s === V.s) finishSide();
+        else setFeedback("现在是 " + s + "×" + s + "=" + (s*s) + "，还差 <b>" + (V.rhs - s*s) + "</b>。继续往右拉。", "");
+      }, {signal:state.abort.signal});
+
+      negRoot.addEventListener("pointerdown", e => {
+        if(step !== 1 || dd.done || busy) return;
+        e.preventDefault();
+        negRoot.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!negRoot.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const nx = clamp(Math.round((p.x - ZERO)/U), -5, -1);
+        if(nx !== negX){ negX = nx; negDot.setAttribute("cx", ZERO + nx*U); }
+        setFeedback("拖到 <b>" + nx + "</b>，平方是 " + (nx*nx) + "。" + (nx === V.neg ? "就是它！" : "再调一调。"), "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!negRoot.__drag) return;
+        negRoot.__drag = false;
+        if(step !== 1 || dd.done || busy) return;
+        if(negX === V.neg){
+          $("#sqrtNegLab").setAttribute("opacity", "1");
+          $("#sqrtRoot").textContent = "x = ±" + V.s;
+          passLevel(dd, V.s + "²=" + V.rhs + "，" + V.neg + "² 也等于 " + V.rhs + "。所以 x = ±" + V.s + "，一元二次方程有两个解。");
+        }else{
+          setFeedback("红点停在 " + negX + "，平方是 " + (negX*negX) + "，还不是 " + V.rhs + "。继续拖到 " + V.neg + "。", "");
+        }
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+
+/* ================= 第 3 关：方块拼正方形（配方） ================= */
+VIEWS.fill = function(d){
+  const half = d.variant ? 2 : 3;
+  const U = 18, X0 = 20, Y0 = 36, XS = 72, T = half*U;
+  const R = {x:X0+XS, y:Y0, w:T, h:XS};
+  const B = {x:X0, y:Y0+XS, w:XS, h:T};
+  const C = {x:X0+XS, y:Y0+XS, w:T, h:T};
+  const STEPS = [
+    {name:"贴右边", instruction:"把 <b>" + half + " 条</b>长条拖到 x² 的右边，贴齐上边。", go:"先拖右边那一组长条。"},
+    {name:"贴下边", instruction:"再拖另一组 <b>" + half + " 条</b>到 x² 的下边。", go:"把第二组长条贴到下边。"},
+    {name:"补右下角", instruction:"右下角还缺一块 <b>" + half + "×" + half + "</b>，把它拖进缺口。", go:"把缺角方块拖进右下角。"}
+  ];
+  let step = 0, busy = false, placed = 0;
+  return {
+    title:"x<sup>2</sup> + " + (2*half) + "x，还差一个角",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">x² + ${2*half}x　补成一个完整正方形</div>
+      <svg class="board-svg" id="fillSvg" viewBox="0 0 320 270" preserveAspectRatio="xMidYMid meet" aria-label="拖方块补成完全平方">
+        <rect x="${X0}" y="${Y0}" width="${XS}" height="${XS}" fill="rgba(53,101,143,.18)" stroke="#25211B" stroke-width="2.5"/>
+        <text x="${X0+XS/2}" y="${Y0+XS/2+5}" text-anchor="middle" font-size="14" font-weight="900" fill="#35658F">x²</text>
+        <rect class="dash-slot" id="rightTarget" x="${R.x}" y="${R.y}" width="${R.w}" height="${R.h}"/>
+        <rect class="dash-slot" id="bottomTarget" x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}"/>
+        <rect class="dash-slot" id="cornerTarget" x="${C.x}" y="${C.y}" width="${C.w}" height="${C.h}"/>
+        <text x="${C.x+C.w/2}" y="${C.y+C.h/2+5}" text-anchor="middle" font-size="15" font-weight="900" fill="rgba(37,33,27,.35)">?</text>
+        <g id="rightBundle" class="svg-piece" transform="translate(206,18)">
+          <rect width="${T}" height="${XS}" fill="#CFE8DC" stroke="#25211B" stroke-width="2"/>
+          ${Array.from({length:half-1},(_,i)=>`<line x1="${(i+1)*U}" y1="0" x2="${(i+1)*U}" y2="${XS}" stroke="#25211B" stroke-width="1.2"/>`).join("")}
+          <text x="${T/2}" y="${XS/2+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#125E52">${half}x</text>
+        </g>
+        <g id="bottomBundle" class="svg-piece" transform="translate(206,100)">
+          <rect width="${XS}" height="${T}" fill="#CFE8DC" stroke="#25211B" stroke-width="2"/>
+          ${Array.from({length:half-1},(_,i)=>`<line x1="0" y1="${(i+1)*U}" x2="${XS}" y2="${(i+1)*U}" stroke="#25211B" stroke-width="1.2"/>`).join("")}
+          <text x="${XS/2}" y="${T/2+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#125E52">${half}x</text>
+        </g>
+        <g id="cornerTile" class="svg-piece" transform="translate(206,176)">
+          <rect width="${T}" height="${T}" fill="#F3D9A8" stroke="#25211B" stroke-width="2"/>
+          ${Array.from({length:half-1},(_,i)=>`<line x1="${(i+1)*U}" y1="0" x2="${(i+1)*U}" y2="${T}" stroke="#25211B" stroke-width="1"/><line x1="0" y1="${(i+1)*U}" x2="${T}" y2="${(i+1)*U}" stroke="#25211B" stroke-width="1"/>`).join("")}
+          <text x="${T/2}" y="${T/2+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#25211B">${half*half}</text>
+        </g>
+      </svg>
+      <div class="readout">
+        <span>已拼 <b class="bigv" id="fillVal">0</b> / 3 块</span>
+        <span id="fillSide">边长还差一个角</span>
+      </div>
+      <div class="live-formula" id="fillFormula">x² + ${2*half}x + ? = (x + ?)²</div>
+    </div>`,
+    lead:"先拖右边那一组长条。",
+    bind(dd, setStep){
+      const svg = $("#fillSvg");
+      const rightBundle = $("#rightBundle");
+      const bottomBundle = $("#bottomBundle");
+      const cornerTile = $("#cornerTile");
+      const ta = (pos) => ({x:pos.x, y:pos.y, w:pos.w, h:pos.h});
+
+      function advance(i, msg, formula){
+        busy = true;
+        placed++;
+        $("#fillVal").textContent = placed;
+        $("#fillFormula").textContent = formula;
+        setFeedback(msg, "good");
+        setTimeout(() => {
+          if(dd.done) return;
+          busy = false;
+          if(i < 2){
+            step++;
+            setStep(step, STEPS[step].go);
+          }else{
+            $("#fillSide").textContent = "边长 x + " + half;
+            passLevel(dd, "补上的 " + (half*half) + "，正好是 " + (2*half) + " 的一半 " + half + " 的平方：x² + " + (2*half) + "x + " + (half*half) + " = (x + " + half + ")²。");
+          }
+        }, 780);
+      }
+
+      makeDragger(svg, rightBundle, () => step === 0 && !dd.done && !busy, (tx, ty, px, py) => {
+        if(inRect(px, py, ta(R))){
+          setT(rightBundle, R.x, R.y);
+          advance(0, "右边贴齐了，再把另一组贴到下边。", "x² + " + (2*half) + "x + ? = (x + ?)²");
+        }else{
+          setT(rightBundle, 206, 18);
+          setFeedback("把长条贴到 x² 的右边，上边要对齐。", "");
+        }
+      });
+      makeDragger(svg, bottomBundle, () => step === 1 && !dd.done && !busy, (tx, ty, px, py) => {
+        if(inRect(px, py, ta(B))){
+          setT(bottomBundle, B.x, B.y);
+          advance(1, "两边都贴好了，右下角还缺一个小正方形。", "x² + " + (2*half) + "x + ? = (x + " + half + ")²");
+        }else{
+          setT(bottomBundle, 206, 100);
+          setFeedback("把第二组长条贴到 x² 的下边，左边对齐。", "");
+        }
+      });
+      makeDragger(svg, cornerTile, () => step === 2 && !dd.done && !busy, (tx, ty, px, py) => {
+        if(inRect(px, py, ta(C))){
+          setT(cornerTile, C.x, C.y);
+          advance(2, "正好补满！整块成了边长 x+" + half + " 的正方形。", "x² + " + (2*half) + "x + " + (half*half) + " = (x + " + half + ")²");
+        }else{
+          setT(cornerTile, 206, 176);
+          setFeedback("把这个 " + half + "×" + half + " 的方块拖进右下角缺口。", "");
+        }
+      });
+    }
+  };
+};
+
+/* ================= 第 4 关：配方后解出来 ================= */
+VIEWS.solve = function(d){
+  const V = d.variant ? {h:2, rhs:9, root:3, a:1, b:-5} : {h:1, rhs:4, root:2, a:1, b:-3};
+  const U = 26, ZERO = 200, LINE = 190, AY = 150, BY = 232;
+  const STEPS = [
+    {name:"开平方", instruction:"把面积方块拖进 <b>√</b> 门，看看 (x+" + V.h + ")²=" + V.rhs + " 开平方得几。", go:"先把面积方块拖进 √ 门。"},
+    {name:"放第一个根", instruction:"把上面那个解拖到数轴上的 <b>" + V.a + "</b>。", go:"把上面的解拖到 " + V.a + "。"},
+    {name:"放第二个根", instruction:"再把下面的解拖到 <b>" + V.b + "</b>。", go:"把下面的解拖到 " + V.b + "。"}
+  ];
+  let step = 0, busy = false, ax = 0, bx = 0;
+  return {
+    title:"(x + " + V.h + ")<sup>2</sup> = " + V.rhs + "，解出两个根",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">开平方，正负都要算</div>
+      <svg class="board-svg" id="solveSvg" viewBox="0 0 320 292" preserveAspectRatio="xMidYMid meet" aria-label="开平方并在数轴上放两个根">
+        <text x="160" y="24" text-anchor="middle" font-size="17" font-weight="900" fill="#25211B">(x + ${V.h})² = ${V.rhs}</text>
+        <g id="sqrtTile" class="svg-piece" transform="translate(28,44)">
+          <rect width="48" height="48" rx="8" fill="#F3D9A8" stroke="#25211B" stroke-width="2"/>
+          <text x="24" y="31" text-anchor="middle" font-size="16" font-weight="900" fill="#25211B">${V.rhs}</text>
+        </g>
+        <circle id="sqrtGate" cx="222" cy="68" r="30" fill="#FFFDF7" stroke="#35658F" stroke-width="2.5"/>
+        <text x="222" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="#35658F">√</text>
+        <text id="sqrtOut" x="222" y="124" text-anchor="middle" font-size="16" font-weight="900" fill="#1D7F70" opacity="0">±${V.root}</text>
+        <line x1="34" y1="${LINE}" x2="294" y2="${LINE}" stroke="#25211B" stroke-width="2"/>
+        ${[-6,-5,-4,-3,-2,-1,0,1,2,3].map(i=>`<line x1="${ZERO+i*U}" y1="${LINE-5}" x2="${ZERO+i*U}" y2="${LINE+5}" stroke="#25211B" stroke-width="1.2"/><text x="${ZERO+i*U}" y="${LINE+20}" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">${i}</text>`).join("")}
+        <g id="rootA" class="svg-piece" transform="translate(${ZERO},${AY})">
+          <circle r="20" fill="transparent"/><circle r="8" fill="#1D7F70" stroke="#25211B" stroke-width="2"/>
+          <text y="-14" text-anchor="middle" font-size="9" font-weight="900" fill="#125E52">1</text>
+        </g>
+        <g id="rootB" class="svg-piece" transform="translate(${ZERO},${BY})">
+          <circle r="20" fill="transparent"/><circle r="8" fill="#D94F2B" stroke="#25211B" stroke-width="2"/>
+          <text y="22" text-anchor="middle" font-size="9" font-weight="900" fill="#D94F2B">2</text>
+        </g>
+      </svg>
+      <div class="duo-readout">
+        <span>开平方<b id="solveEq">x + ${V.h} = ±?</b></span>
+        <span>两个根<b id="solveRoots">?，?</b></span>
+      </div>
+    </div>`,
+    lead:"先把面积方块拖进 √ 门。",
+    bind(dd, setStep){
+      const svg = $("#solveSvg");
+      const sqrtTile = $("#sqrtTile");
+      const rootA = $("#rootA");
+      const rootB = $("#rootB");
+
+      function placeRoot(which, val){
+        if(which === 0){
+          ax = val;
+          setT(rootA, ZERO + val*U, AY);
+          busy = true;
+          setFeedback("x + " + V.h + " = +" + V.root + "，所以 x = <b>" + val + "</b>。再放另一个根。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false;
+            step = 2;
+            setStep(2, STEPS[2].go);
+          }, 780);
+        }else{
+          bx = val;
+          setT(rootB, ZERO + val*U, BY);
+          $("#solveRoots").textContent = ax + "， " + val;
+          passLevel(dd, "x + " + V.h + " = ±" + V.root + "：取正号 x=" + ax + "，取负号 x=" + val + "。配方后开平方，一次得到两个根。");
+        }
+      }
+
+      makeDragger(svg, sqrtTile, () => step === 0 && !dd.done && !busy, (tx, ty, px, py) => {
+        if(dist(px, py, 222, 68) < 34){
+          sqrtTile.style.opacity = "0";
+          sqrtTile.style.pointerEvents = "none";
+          $("#sqrtOut").setAttribute("opacity", "1");
+          busy = true;
+          setFeedback("<b>" + V.rhs + " 的平方根是 ±" + V.root + "</b>，所以 x+" + V.h + "=±" + V.root + "。把两个解放到数轴上。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false;
+            step = 1;
+            $("#solveEq").textContent = "x + " + V.h + " = ±" + V.root;
+            setStep(1, STEPS[1].go);
+          }, 780);
+        }else{
+          setT(sqrtTile, 28, 44);
+          setFeedback("把写有 " + V.rhs + " 的方块拖进 √ 门。", "");
+        }
+      });
+
+      rootA.addEventListener("pointerdown", e => {
+        if(step !== 1 || dd.done || busy) return;
+        e.preventDefault(); rootA.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!rootA.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const v = clamp(Math.round((p.x - ZERO)/U), -6, 3);
+        setT(rootA, ZERO + v*U, AY);
+        setFeedback("现在在 <b>" + v + "</b>。" + (v === V.a ? "就是它！" : " x + " + V.h + " 要等于 +" + V.root + "。"), "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!rootA.__drag) return;
+        rootA.__drag = false;
+        if(step !== 1 || dd.done || busy) return;
+        const m = /translate\(([-\d.]+),/.exec(rootA.getAttribute("transform"));
+        const v = Math.round(((+m[1]) - ZERO)/U);
+        if(v === V.a) placeRoot(0, V.a);
+        else setFeedback("解 1 停在 " + v + "。x + " + V.h + " = +" + V.root + "，x 应该是 " + V.a + "。", "");
+      }, {signal:state.abort.signal});
+
+      rootB.addEventListener("pointerdown", e => {
+        if(step !== 2 || dd.done || busy) return;
+        e.preventDefault(); rootB.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!rootB.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const v = clamp(Math.round((p.x - ZERO)/U), -6, 3);
+        setT(rootB, ZERO + v*U, BY);
+        setFeedback("现在在 <b>" + v + "</b>。" + (v === V.b ? "就是它！" : " x + " + V.h + " 要等于 −" + V.root + "。"), "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!rootB.__drag) return;
+        rootB.__drag = false;
+        if(step !== 2 || dd.done || busy) return;
+        const m = /translate\(([-\d.]+),/.exec(rootB.getAttribute("transform"));
+        const v = Math.round(((+m[1]) - ZERO)/U);
+        if(v === V.b) placeRoot(1, V.b);
+        else setFeedback("解 2 停在 " + v + "。x + " + V.h + " = −" + V.root + "，x 应该是 " + V.b + "。", "");
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+
+/* ================= 第 5 关：判别式 ================= */
+VIEWS.delta = function(d){
+  const V = d.variant
+    ? {b:-4, c:4, b2:16, ac:16, delta:0, cls:"Eq"}
+    : {b:-3, c:2, b2:9, ac:8, delta:1, cls:"Gt"};
+  const STEPS = [
+    {name:"放 b²", instruction:"把 <b>b²=" + V.b2 + "</b> 的方块拖进左边秤盘。", go:"先拖 b² 方块到左盘。"},
+    {name:"放 4ac", instruction:"再把 <b>4ac=" + V.ac + "</b> 的方块拖进右边秤盘。", go:"再把 4ac 方块拖到右盘。"},
+    {name:"选根数", instruction:"Δ 算出来了，把 Δ 牌拖进对应的情况门。", go:"把 Δ 牌拖到对应的门。"}
+  ];
+  let step = 0, busy = false, leftDone = false, rightDone = false;
+  return {
+    title:"Δ = b<sup>2</sup> − 4ac，先看根的情况",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">一元二次方程：x² − ${Math.abs(V.b)}x + ${V.c} = 0</div>
+      <svg class="board-svg" id="deltaSvg" viewBox="0 0 320 306" preserveAspectRatio="xMidYMid meet" aria-label="用天平计算判别式">
+        <text x="160" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#7B7164">a=1　b=${V.b < 0 ? "−" + Math.abs(V.b) : V.b}　c=${V.c}</text>
+        <line x1="160" y1="42" x2="160" y2="74" stroke="#25211B" stroke-width="3"/>
+        <polygon points="160,74 148,88 172,88" fill="#25211B"/>
+        <line x1="70" y1="88" x2="250" y2="88" stroke="#25211B" stroke-width="3"/>
+        <rect id="leftPan" x="26" y="96" width="96" height="48" rx="8" fill="rgba(53,101,143,.08)" stroke="#35658F" stroke-width="1.8"/>
+        <rect id="rightPan" x="198" y="96" width="96" height="48" rx="8" fill="rgba(217,79,43,.07)" stroke="#D94F2B" stroke-width="1.8"/>
+        <text x="74" y="118" text-anchor="middle" font-size="13" font-weight="900" fill="#35658F">b²</text>
+        <text x="246" y="118" text-anchor="middle" font-size="13" font-weight="900" fill="#D94F2B">4ac</text>
+        <text id="leftVal" x="74" y="138" text-anchor="middle" font-size="10" font-weight="900" fill="#125E52" opacity="0">${V.b2}</text>
+        <text id="rightVal" x="246" y="138" text-anchor="middle" font-size="10" font-weight="900" fill="#D94F2B" opacity="0">${V.ac}</text>
+        <g id="deltaChip" class="svg-piece" style="opacity:0" transform="translate(132,152)">
+          <rect width="56" height="34" rx="8" fill="#FFF3D6" stroke="#25211B" stroke-width="2"/>
+          <text x="28" y="23" text-anchor="middle" font-size="14" font-weight="900" fill="#25211B">Δ=${V.delta}</text>
+        </g>
+        <g id="outcomeGt" class="svg-static">
+          <rect x="6" y="200" width="98" height="46" rx="8" fill="#fff" stroke="rgba(37,33,27,.3)" stroke-width="1.5"/>
+          <text x="55" y="219" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">Δ &gt; 0</text>
+          <text x="55" y="234" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">两个不等根</text>
+        </g>
+        <g id="outcomeEq" class="svg-static">
+          <rect x="111" y="200" width="98" height="46" rx="8" fill="#fff" stroke="rgba(37,33,27,.3)" stroke-width="1.5"/>
+          <text x="160" y="219" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">Δ = 0</text>
+          <text x="160" y="234" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">两个相等根</text>
+        </g>
+        <g id="outcomeLt" class="svg-static">
+          <rect x="216" y="200" width="98" height="46" rx="8" fill="#fff" stroke="rgba(37,33,27,.3)" stroke-width="1.5"/>
+          <text x="265" y="219" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">Δ &lt; 0</text>
+          <text x="265" y="234" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">没有实根</text>
+        </g>
+        <g id="b2Tile" class="svg-piece" transform="translate(24,250)">
+          <rect width="130" height="44" rx="9" fill="#E1EBF2" stroke="#35658F" stroke-width="2"/>
+          <text x="65" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#35658F">b² = ${V.b2}</text>
+        </g>
+        <g id="acTile" class="svg-piece" transform="translate(166,250)">
+          <rect width="130" height="44" rx="9" fill="#FBE8DE" stroke="#D94F2B" stroke-width="2"/>
+          <text x="65" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#D94F2B">4ac = ${V.ac}</text>
+        </g>
+      </svg>
+      <div class="readout">
+        <span>Δ = b² − 4ac</span>
+        <span>根的情况 <b class="bigv" id="deltaVal">?</b></span>
+      </div>
+    </div>`,
+    lead:"先拖 b² 方块到左盘。",
+    bind(dd, setStep){
+      const svg = $("#deltaSvg");
+      const leftPan = {x:26,y:96,w:96,h:48};
+      const rightPan = {x:198,y:96,w:96,h:48};
+      const b2Tile = $("#b2Tile");
+      const acTile = $("#acTile");
+      const deltaChip = $("#deltaChip");
+
+      makeDragger(svg, b2Tile, () => step === 0 && !dd.done && !busy, (tx, ty, px, py) => {
+        if(inRect(px, py, leftPan)){
+          leftDone = true;
+          b2Tile.style.opacity = "0";
+          b2Tile.style.pointerEvents = "none";
+          $("#leftVal").setAttribute("opacity", "1");
+          busy = true;
+          setFeedback("左盘有 b²=" + V.b2 + "。再把 4ac 放到右盘。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 1;
+            setStep(1, STEPS[1].go);
+          }, 700);
+        }else{
+          setT(b2Tile, 24, 250);
+          setFeedback("把 b² 方块拖进左边秤盘。", "");
+        }
+      }, () => {});
+
+      makeDragger(svg, acTile, () => step === 1 && !dd.done && !busy, (tx, ty, px, py) => {
+        if(inRect(px, py, rightPan)){
+          rightDone = true;
+          acTile.style.opacity = "0";
+          acTile.style.pointerEvents = "none";
+          $("#rightVal").setAttribute("opacity", "1");
+          deltaChip.style.opacity = "1";
+          busy = true;
+          setFeedback("<b>" + V.b2 + " − " + V.ac + " = Δ</b>，Δ=" + V.delta + "。把 Δ 牌拖到对应的情况门。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 2;
+            setStep(2, STEPS[2].go);
+          }, 780);
+        }else{
+          setT(acTile, 166, 250);
+          setFeedback("把 4ac 方块拖进右边秤盘。", "");
+        }
+      }, () => {});
+
+      makeDragger(svg, deltaChip, () => step === 2 && !dd.done && !busy && leftDone && rightDone, (tx, ty, px, py) => {
+        const zones = [
+          {id:"outcomeGt", r:{x:6,y:200,w:98,h:46}},
+          {id:"outcomeEq", r:{x:111,y:200,w:98,h:46}},
+          {id:"outcomeLt", r:{x:216,y:200,w:98,h:46}}
+        ];
+        const hit = zones.find(z => inRect(px, py, z.r));
+        if(hit && hit.id === "outcome" + V.cls){
+          setT(deltaChip, hit.r.x + 21, hit.r.y + 6);
+          $("#deltaVal").textContent = V.delta === 1 ? "2 个" : (V.delta === 0 ? "1 个" : "0 个");
+          passLevel(dd, "Δ = " + V.b2 + " − " + V.ac + " = " + V.delta + "，" + (V.delta > 0 ? "大于 0，所以有两个不相等的实根。" : (V.delta === 0 ? "等于 0，所以两个根相等。" : "小于 0，所以没有实数根。")));
+        }else{
+          setT(deltaChip, 132, 152);
+          setFeedback(V.delta > 0 ? "Δ=1，大于 0，应该去“两个不等根”那扇门。" : (V.delta === 0 ? "Δ=0，两个根相等，应该去中间那扇门。" : "Δ<0，没有实数根，应该去右边那扇门。"), "");
+        }
+      });
+    }
+  };
+};
+
+/* ================= 第 6 关：因式分解 ================= */
+VIEWS.factor = function(d){
+  const V = d.variant ? {p:3, q:4, sum:7, prod:12} : {p:2, q:3, sum:5, prod:6};
+  const STEPS = [
+    {name:"第一个括号", instruction:"找两个数，积是 <b>" + V.prod + "</b>、和是 <b>−" + V.sum + "</b>。先把一个负数拖进第一个括号。", go:"先拖一个负数进第一个括号。"},
+    {name:"第二个括号", instruction:"把另一个负数拖进第二个括号，凑成两个因式。", go:"再把另一个负数拖进第二个括号。"},
+    {name:"盖上 = 0", instruction:"把 <b>= 0</b> 盖到乘积上，读出两个根。", go:"把 = 0 牌拖到乘积上。"}
+  ];
+  let step = 0, busy = false, v1 = null, v2 = null;
+  return {
+    title:"x<sup>2</sup> − " + V.sum + "x + " + V.prod + " = 0，拆成两个括号",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">积是 ${V.prod}，和是 −${V.sum}</div>
+      <div class="live-formula" id="facEq" style="color:#25211B;">x² − ${V.sum}x + ${V.prod} = 0</div>
+      <div class="eq-line" style="font-size:16px;margin:6px 0 10px;">
+        <span>( x</span><span class="eq-slot" id="facSlot1">?</span><span>)</span>
+        <span>( x</span><span class="eq-slot" id="facSlot2">?</span><span>)</span>
+        <span class="eq-slot" id="facProduct" style="min-width:48px;font-size:12px;">= 0</span>
+      </div>
+      <div class="chip-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="eq-tile" id="facNegP" data-val="${-V.p}" data-ok="1" style="font-size:14px;">−${V.p}</div>
+        <div class="eq-tile" id="facNegQ" data-val="${-V.q}" data-ok="1" style="font-size:14px;">−${V.q}</div>
+        <div class="eq-tile" id="facPosP" data-val="${V.p}" data-ok="0" style="font-size:14px;">+${V.p}</div>
+        <div class="eq-tile" id="facPosQ" data-val="${V.q}" data-ok="0" style="font-size:14px;">+${V.q}</div>
+      </div>
+      <div class="eq-tile" id="zeroStamp" style="margin-top:8px;width:100%;min-height:48px;font-size:13px;">把「= 0」盖上，读出两个根</div>
+      <div class="readout">
+        <span>两个因式</span>
+        <span id="facStage">还没拆开</span>
+      </div>
+    </div>`,
+    lead:"先拖一个负数进第一个括号。",
+    bind(dd, setStep){
+      function fillFactor(tile, x, y){
+        if(dd.done || busy) return;
+        const slot1 = $("#facSlot1");
+        const slot2 = $("#facSlot2");
+        const slot = pointInEl(x, y, slot1) ? slot1 : (pointInEl(x, y, slot2) ? slot2 : null);
+        if(!slot){
+          resetHTMLTile(tile);
+          setFeedback("把数字拖进括号里的空位。", "");
+          return;
+        }
+        if(tile.dataset.ok !== "1"){
+          resetHTMLTile(tile);
+          setFeedback("积是 +" + V.prod + "、和是 −" + V.sum + "，两个数都得是负数，正数不行。", "warn");
+          return;
+        }
+        const val = +tile.dataset.val;
+        if(step === 0 && slot.id !== "facSlot1"){
+          resetHTMLTile(tile);
+          setFeedback("先放第一个括号，别急。", "");
+          return;
+        }
+        if(step === 1 && slot.id !== "facSlot2"){
+          resetHTMLTile(tile);
+          setFeedback("第一个括号已经放好了，放第二个。", "");
+          return;
+        }
+        if(step === 1 && v1 === val){
+          resetHTMLTile(tile);
+          setFeedback("两个括号不能用同一个数，换另一个负数。", "");
+          return;
+        }
+        slot.textContent = "−" + Math.abs(val);
+        slot.classList.add("filled");
+        tile.style.visibility = "hidden";
+        if(step === 0){
+          v1 = val;
+          busy = true;
+          $("#facEq").textContent = "( x − " + Math.abs(val) + " )( x + ? ) = 0";
+          $("#facStage").textContent = "还差一个因式";
+          setFeedback("第一个因式是 (x−" + Math.abs(val) + ")。再放另一个负数。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 1;
+            setStep(1, STEPS[1].go);
+          }, 700);
+        }else{
+          v2 = val;
+          busy = true;
+          $("#facEq").textContent = "( x − " + Math.abs(v1) + " )( x − " + Math.abs(val) + " ) = 0";
+          $("#facStage").textContent = "把 = 0 盖上";
+          setFeedback("两个因式拆好了。乘积等于 0，说明什么？把「= 0」盖上去。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 2;
+            setStep(2, STEPS[2].go);
+          }, 700);
+        }
+      }
+      ["facNegP","facNegQ","facPosP","facPosQ"].forEach(id => {
+        const el = document.getElementById(id);
+        htmlDrag(el, () => !dd.done && !busy && step < 2, (x, y) => fillFactor(el, x, y));
+      });
+
+      const stamp = $("#zeroStamp");
+      htmlDrag(stamp, () => !dd.done && !busy && step === 2, (x, y) => {
+        if(pointInEl(x, y, $("#facProduct"))){
+          $("#facProduct").classList.add("filled");
+          $("#facProduct").textContent = "= 0";
+          resetHTMLTile(stamp);
+          const root1 = Math.abs(v1), root2 = Math.abs(v2);
+          $("#facStage").textContent = "x = " + root1 + " 或 x = " + root2;
+          passLevel(dd, "两个因式相乘等于 0，只要有一个因式为 0 就行：x=" + root1 + " 或 x=" + root2 + "。因式分解把二次方程拆成了两个一次方程。");
+        }else{
+          resetHTMLTile(stamp);
+          setFeedback("把「= 0」盖到两个括号的乘积上。", "");
+        }
+      });
+    }
+  };
+};
+
+/* ================= 第 7 关：根与系数 ================= */
+VIEWS.vieta = function(d){
+  const V = d.variant ? {w:3, h:5, sum:8, prod:15} : {w:3, h:4, sum:7, prod:12};
+  const X0 = 52, Y0 = 44, U = 22;
+  const STEPS = [
+    {name:"宽拉到 " + V.w, instruction:"周长是 " + (2*V.sum) + "，面积是 " + V.prod + "。先把宽拉到 <b>" + V.w + "</b>。", go:"按住右边黄点，把宽拉到 " + V.w + "。"},
+    {name:"高拉到 " + V.h, instruction:"再把高拉到 <b>" + V.h + "</b>，让周长和面积同时对上。", go:"按住下边黄点，把高拉到 " + V.h + "。"}
+  ];
+  let w = 2, h = 2, step = 0, busy = false;
+  return {
+    title:"x<sup>2</sup> − " + V.sum + "x + " + V.prod + " = 0 的两根",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="target-chip">目标：周长 ${2*V.sum} · 面积 ${V.prod}</div>
+      <svg class="board-svg" id="vietaSvg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" aria-label="拖长和宽，对应两根">
+        <text x="160" y="22" text-anchor="middle" font-size="15" font-weight="900" fill="#25211B">x² − ${V.sum}x + ${V.prod} = 0</text>
+        <rect id="vietRect" x="${X0}" y="${Y0}" width="${2*U}" height="${2*U}" fill="rgba(29,127,112,.16)" stroke="#25211B" stroke-width="2.5"/>
+        <g id="vietGrid"></g>
+        <text id="vietWLab" x="${X0+U}" y="${Y0-6}" text-anchor="middle" font-size="11" font-weight="900" fill="#25211B">宽 2</text>
+        <text id="vietHLab" x="${X0-8}" y="${Y0+U}" text-anchor="end" font-size="11" font-weight="900" fill="#25211B">高 2</text>
+        <g id="widthHandle" class="svg-piece">
+          <circle cx="${X0+2*U}" cy="${Y0+U}" r="20" fill="transparent"/>
+          <circle id="widthDot" cx="${X0+2*U}" cy="${Y0+U}" r="8" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+        </g>
+        <g id="heightHandle" class="svg-piece">
+          <circle cx="${X0+U}" cy="${Y0+2*U}" r="20" fill="transparent"/>
+          <circle id="heightDot" cx="${X0+U}" cy="${Y0+2*U}" r="8" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+        </g>
+      </svg>
+      <div class="duo-readout">
+        <span>和 宽+高<b id="vietSum">4</b></span>
+        <span>积 宽×高<b id="vietProd">4</b></span>
+      </div>
+      <div class="mini-caption" id="vietPerim">周长 8</div>
+    </div>`,
+    lead:"先把宽拉到 " + V.w + "。",
+    bind(dd, setStep){
+      const svg = $("#vietaSvg");
+      const rect = $("#vietRect");
+      const widthDot = $("#widthDot");
+      const heightDot = $("#heightDot");
+      const widthHandle = $("#widthHandle");
+      const heightHandle = $("#heightHandle");
+
+      function draw(){
+        rect.setAttribute("width", w*U);
+        rect.setAttribute("height", h*U);
+        let gl = "";
+        for(let i = 1; i < w; i++) gl += `<line x1="${X0+i*U}" y1="${Y0}" x2="${X0+i*U}" y2="${Y0+h*U}" stroke="rgba(37,33,27,.13)" stroke-width="1"/>`;
+        for(let i = 1; i < h; i++) gl += `<line x1="${X0}" y1="${Y0+i*U}" x2="${X0+w*U}" y2="${Y0+i*U}" stroke="rgba(37,33,27,.13)" stroke-width="1"/>`;
+        $("#vietGrid").innerHTML = gl;
+        widthDot.setAttribute("cx", X0 + w*U);
+        widthDot.setAttribute("cy", Y0 + h*U/2);
+        widthHandle.querySelector("circle").setAttribute("cx", X0 + w*U);
+        widthHandle.querySelector("circle").setAttribute("cy", Y0 + h*U/2);
+        heightDot.setAttribute("cx", X0 + w*U/2);
+        heightDot.setAttribute("cy", Y0 + h*U);
+        heightHandle.querySelector("circle").setAttribute("cx", X0 + w*U/2);
+        heightHandle.querySelector("circle").setAttribute("cy", Y0 + h*U);
+        $("#vietWLab").setAttribute("x", X0 + w*U/2);
+        $("#vietWLab").setAttribute("y", Y0 - 6);
+        $("#vietWLab").textContent = "宽 " + w;
+        $("#vietHLab").setAttribute("x", X0 - 8);
+        $("#vietHLab").setAttribute("y", Y0 + h*U/2);
+        $("#vietHLab").textContent = "高 " + h;
+        $("#vietSum").textContent = w + h;
+        $("#vietProd").textContent = w*h;
+        $("#vietPerim").textContent = "周长 " + 2*(w+h);
+      }
+      draw();
+
+      heightHandle.style.pointerEvents = "none";
+
+      widthHandle.addEventListener("pointerdown", e => {
+        if(step !== 0 || dd.done || busy) return;
+        e.preventDefault(); widthHandle.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!widthHandle.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const nw = clamp(Math.round((p.x - X0)/U), 1, 5);
+        if(nw !== w){ w = nw; draw(); }
+        setFeedback("宽 " + w + "、高 " + h + "：和 " + (w+h) + "，积 " + (w*h) + "。" + (w === V.w ? "宽对了！" : ""), "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!widthHandle.__drag) return;
+        widthHandle.__drag = false;
+        if(step !== 0 || dd.done || busy) return;
+        if(w === V.w){
+          busy = true;
+          setFeedback("宽 " + w + " 定了。再把高拉到 " + V.h + "。", "good");
+          setTimeout(() => {
+            if(dd.done) return;
+            busy = false; step = 1;
+            widthHandle.style.pointerEvents = "none";
+            heightHandle.style.pointerEvents = "auto";
+            setStep(1, STEPS[1].go);
+          }, 750);
+        }else{
+          setFeedback("宽现在是 " + w + "，目标是 " + V.w + "。继续拖。", "");
+        }
+      }, {signal:state.abort.signal});
+
+      heightHandle.addEventListener("pointerdown", e => {
+        if(step !== 1 || dd.done || busy) return;
+        e.preventDefault(); heightHandle.__drag = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!heightHandle.__drag || dd.done) return;
+        const p = pt(svg, e);
+        const nh = clamp(Math.round((p.y - Y0)/U), 1, 5);
+        if(nh !== h){ h = nh; draw(); }
+        setFeedback("宽 " + w + "、高 " + h + "：和 " + (w+h) + "，积 " + (w*h) + "。" + (w+h === V.sum && w*h === V.prod ? "周长和面积都对上了！" : ""), "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!heightHandle.__drag) return;
+        heightHandle.__drag = false;
+        if(step !== 1 || dd.done || busy) return;
+        if(h === V.h && w === V.w){
+          $("#vietSum").textContent = V.sum;
+          $("#vietProd").textContent = V.prod;
+          passLevel(dd, "长和宽是 " + V.w + " 和 " + V.h + "：和 " + V.sum + "、积 " + V.prod + "。它们正是 x² − " + V.sum + "x + " + V.prod + " = 0 的两根；两根之和 = −b/a，两根之积 = c/a。");
+        }else{
+          setFeedback("周长要 " + (2*V.sum) + "、面积要 " + V.prod + "。现在高是 " + h + "，再调一调。", "");
+        }
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+
+const ALT_COPY = {
+  recognize:{badge:"ax<sup>2</sup>", cls:"small", title:"换一组数，还是一般形式",
+    body:"x²−5x+6=0 同样按 x² 项、一次项、常数项排好，右边是 0。只要 x² 项系数 a 不为 0，它就是一元二次方程。",
+    take:"换数字不换规矩：a ≠ 0，最高次数才是 2。"},
+  sqrt:{badge:"±4", cls:"small", title:"面积换成 16，两个根也变大",
+    body:"4² = 16，(−4)² 也等于 16。边长拉到 4，再把另一个解拖到 −4，所以 x = ±4。",
+    take:"面积越大，正负两个根的绝对值一起变大。"},
+  fill:{badge:"(x+2)<sup>2</sup>", cls:"small", title:"这次补的是 2×2",
+    body:"x² 加 4x，就是右边 2 条、下边 2 条；右下角补上 2×2=4，整块变成边长 x+2 的正方形：(x+2)²。",
+    take:"一次项系数的一半是几，缺角就是几的平方。"},
+  solve:{badge:"1，−5", cls:"small", title:"配方后，还是两个根",
+    body:"(x+2)² = 9，开平方得 x+2 = ±3。取正号 x=1，取负号 x=−5。配方把二次方程变成了两个一次方程。",
+    take:"开平方，正负两种情况都要算。"},
+  delta:{badge:"Δ=0", cls:"small", title:"Δ 变成 0，两个根重合",
+    body:"b²−4ac = 16−16 = 0。Δ=0 时，方程有两个相等的实数根，抛物线只碰 x 轴一次。",
+    take:"Δ=0，两个根相等；Δ<0，没有实根。"},
+  factor:{badge:"(x−3)(x−4)", cls:"small", title:"换一对数，还是乘积为 0",
+    body:"x²−7x+12 拆成 (x−3)(x−4)。两个因式的积是 0，所以 x=3 或 x=4。",
+    take:"因式分解，把二次方程拆成两个一次方程。"},
+  vieta:{badge:"3×5", cls:"small", title:"周长和面积换了，两根也换了",
+    body:"长和宽是 3 和 5：和 8、积 15，正好是 x²−8x+15=0 的两根。两根之和 = −b/a，两根之积 = c/a。",
+    take:"不解方程，也能从系数读出和与积。"}
+};
+
+
+  const N = STATION.levels.length;
+
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const state = {completed:new Set(), current:null, data:{done:false,variant:0}, abort:null};
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STATION.storeKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => STATION.levels.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STATION.storeKey, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+
+  function setFeedback(html, cls){
+    const fb = $("#feedback");
+    if(!fb) return;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+    fb.innerHTML = html;
+  }
+
+  function passLevel(d, msg){
+    if(d.done) return;
+    d.done = true;
+    if(state.current){
+      state.completed.add(state.current);
+      saveProgress();
+      const tc = $(".tb-count");
+      if(tc) tc.textContent = state.completed.size + "/" + N;
+    }
+    setFeedback("<b>达标！</b>" + msg, "good");
+    $$(".step-pill").forEach(p => { p.classList.remove("on"); p.classList.add("done"); });
+    const stage = $(".stage");
+    if(stage) stage.classList.add("stage-pass");
+    const btn = $("#mainBtn");
+    if(btn){ btn.disabled = false; btn.textContent = "完成这一关 →"; }
+    requestAnimationFrame(() => {
+      const fb = $("#feedback");
+      if(fb) fb.scrollIntoView({block:"nearest"});
+    });
+  }
+
+  /* ---------- 拖拽与热区 ---------- */
+  function pt(svg,e){
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function setT(el,x,y){ el.setAttribute("transform", `translate(${x},${y})`); }
+  function getT(el){
+    const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(el.getAttribute("transform")||"");
+    return m ? {x:+m[1], y:+m[2]} : {x:0, y:0};
+  }
+  function inRect(x,y,r){ return x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h; }
+  function dist(ax,ay,bx,by){ return Math.hypot(ax-bx, ay-by); }
+  function makeDragger(svg, el, isActive, onDrop, onMove){
+    let drag = false, ox = 0, oy = 0, px = 0, py = 0;
+    el.addEventListener("pointerdown", e => {
+      if(!isActive() || drag) return;
+      e.preventDefault();
+      const p = pt(svg,e);
+      const t = getT(el);
+      ox = t.x; oy = t.y; px = p.x; py = p.y; drag = true;
+      el.style.cursor = "grabbing";
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointermove", e => {
+      if(!drag) return;
+      const p = pt(svg,e);
+      const nx = ox + (p.x-px), ny = oy + (p.y-py);
+      setT(el, nx, ny);
+      if(onMove) onMove(nx, ny);
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointerup", e => {
+      if(!drag) return;
+      drag = false;
+      el.style.cursor = "grab";
+      const p = pt(svg,e);
+      onDrop(ox + (p.x-px), oy + (p.y-py), p.x, p.y);
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointercancel", () => { drag = false; el.style.cursor = "grab"; }, {signal:state.abort.signal});
+  }
+  function padDraggables(){
+    const NS = "http://www.w3.org/2000/svg";
+    function placePad(g){
+      if(!g.isConnected) return;
+      let r = null;
+      for(const c of g.children){ if(c.dataset && c.dataset.hitpad){ r = c; break; } }
+      if(r) r.remove();
+      let bb; try{ bb = g.getBBox(); }catch(e){ return; }
+      if(!isFinite(bb.width) || !isFinite(bb.height)) return;
+      let scale = 1;
+      try{
+        const svg = g.ownerSVGElement;
+        const m = svg && svg.getScreenCTM();
+        if(m) scale = Math.max(.1, Math.min(Math.hypot(m.a,m.b), Math.hypot(m.c,m.d)));
+      }catch(e){}
+      const minU = (window.innerWidth >= 431 ? 48 : 46) / scale;
+      const w = Math.max(minU, bb.width || 0), h = Math.max(minU, bb.height || 0);
+      if(!r){
+        r = document.createElementNS(NS, "rect");
+        r.dataset.hitpad = "1";
+        r.setAttribute("fill", "#fff"); r.setAttribute("fill-opacity", "0");
+      }
+      r.setAttribute("x", bb.x + bb.width/2 - w/2);
+      r.setAttribute("y", bb.y + bb.height/2 - h/2);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      g.appendChild(r);
+    }
+    $$("#app svg").forEach(svg => $$("g", svg).forEach(g => {
+      if(g.dataset.hitpad) return;
+      const cs = getComputedStyle(g);
+      if(!/grab|grabbing|resize|move/.test(cs.cursor)) return;
+      const p = g.parentElement;
+      if(p && p.tagName.toLowerCase() === "g" && getComputedStyle(p).cursor === cs.cursor) return;
+      g.dataset.hitpad = "1";
+      placePad(g);
+    }));
+    if(!padDraggables.timer){
+      padDraggables.timer = setInterval(() => {
+        $$("#app svg g[data-hitpad]").forEach(placePad);
+      }, 150);
+    }
+  }
+
+
+
+  /* ---------------- 首页 ---------------- */
+  function renderHome(){
+    if(state.abort) state.abort.abort();
+    state.current = null;
+    const colors = ["#1D7F70","#D94F2B","#35658F","#74548C","#D99A12","#4C7A43","#1D7F70"];
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">M</span> 数学发明家 / ${STATION.brand}</div>
+          <span class="brand-tag">分层操作版 · ${N} 关</span>
+        </div>
+        <h1>${STATION.heading}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / N * 100}%"></div></div>
+          <span class="progress-label">已做出来 ${state.completed.size} / ${N}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 动手做</span><span class="ar">→</span>
+          <span><b>2</b> 看读数</span><span class="ar">→</span>
+          <span><b>3</b> 做达标</span>
+        </div>
+        <div class="map">
+          ${STATION.levels.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id)?"done":""} ${i===N-1?"wide":""}" data-id="${lv.id}" style="--sc:${colors[i%colors.length]}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id)?"":"hollow"}">${state.completed.has(lv.id)?CHECK_ICON:""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">动手：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>`).join("")}
+        </div>
+        <div class="home-foot">
+          <span>${N} 关 · 不扣进度</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function openLevel(id, opts){
+    state.current = id;
+    const variant = opts && typeof opts.variant === "number" ? opts.variant : 0;
+    state.data = {done:false, variant};
+    renderLevel();
+  }
+
+  function nextLevelId(id){
+    const i = STATION.levels.findIndex(l => l.id === id);
+    return (i >= 0 && i < STATION.levels.length - 1) ? STATION.levels[i + 1].id : null;
+  }
+
+  function completeLevel(id){
+    state.completed.add(id);
+    saveProgress();
+    const lv = STATION.levels.find(l => l.id === id);
+    const variant = state.data.variant || 0;
+    renderHome();
+    const alt = variant && typeof ALT_COPY !== "undefined" ? ALT_COPY[id] : null;
+    showCompletion(lv, variant, alt || lv.copy);
+  }
+
+  function showCompletion(lv, variant, copy){
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === N;
+    const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
+    const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
+    const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
+          <div class="comp-badge ${copy.cls||""}">${copy.badge}</div>
+          <h2>${copy.title}</h2>
+          <p class="comp-body">${copy.body}</p>
+          <div class="takeaway"><span>这说明什么</span><p>${copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+          <button class="btn" id="compReplay">换个数字再来一次</button>
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => { modalRoot.innerHTML = ""; if(next) openLevel(next); else renderHome(); });
+    $("#compReplay").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      openLevel(lv.id, {variant: (variant ? 0 : 1)});
+    });
+  }
+
+  /* ---------------- 关卡框架 ---------------- */
+  function renderLevel(){
+    const lv = STATION.levels.find(l => l.id === state.current);
+    if(!lv) { renderHome(); return; }
+    if(state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const d = state.data;
+    const view = VIEWS[lv.id](d);
+    const hasSteps = view.steps && view.steps.length;
+    app.innerHTML = `
+      <div class="level screen-enter" style="--accent:${STATION.color}">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>第 ${STATION.no} 站 · 分层操作 · 第 ${lv.no} / ${String(N).padStart(2,"0")} 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/${N}</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.title}</span>
+              <span class="ops-chip">${hasSteps ? view.steps.length + " 个动作" : "动手操作"}</span>
+            </div>
+            <h2>${view.title}</h2>
+            <p id="missionText">${hasSteps ? view.steps[0].instruction : view.sub}</p>
+            ${hasSteps ? `<div class="step-strip" id="stepStrip">${view.steps.map((s,i)=>`
+              <span class="step-pill ${i===0?"on":""}" data-step="${i}"><b>${i+1}</b>${s.name}</span>${i<view.steps.length-1?'<span class="step-arrow">›</span>':""}
+            `).join("")}</div>` : ""}
+          </div>
+          <div class="stage">${view.stage}</div>
+          <div class="feedback" id="feedback">${view.lead}</div>
+        </div>
+        <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
+      </div>`;
+    const setStep = (idx, fb) => {
+      d.step = idx;
+      $$(".step-pill").forEach((p,i) => {
+        p.classList.toggle("done", i < idx);
+        p.classList.toggle("on", i === idx);
+      });
+      const mt = $("#missionText");
+      if(mt && hasSteps && view.steps[idx]) mt.innerHTML = view.steps[idx].instruction;
+      if(fb) setFeedback(fb, "");
+    };
+    $("#backBtn").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    view.bind(d, setStep);
+    padDraggables();
+    const btn = $("#mainBtn");
+    btn.onclick = () => { if(d.done) completeLevel(lv.id); };
+  }
+
+  window.__ops = { state, STATION, openLevel, renderHome, nextLevelId, VIEWS };
+
+  state.completed = loadProgress();
+  renderHome();
+})();
+</script>
+
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage) return;
+    const wide = window.innerWidth >= 960;
+    const maxH = Math.min(sc.clientHeight * (wide ? 0.72 : 0.58), 640);
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const availH = Math.max(240, sc.clientHeight - 24);
+    svgs.forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if(!vb || !vb.width || !vb.height) return;
+      const ratio = vb.width / vb.height;
+      let w = Math.min(availW, maxH * ratio);
+      let h = w / ratio;
+      for(let i = 0; i < 2; i++){
+        svg.style.width = w.toFixed(1) + "px";
+        svg.style.height = h.toFixed(1) + "px";
+        svg.style.maxHeight = "none";
+        const over = stage.scrollHeight - availH;
+        if(over <= 2 || h <= 220) break;
+        h = Math.max(220, h - over - 12);
+        w = h * ratio;
+      }
+    });
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

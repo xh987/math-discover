@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第19站 二次根式 · 分层操作版</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#D99A12; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:var(--purple);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  /* 首页 */
+  .home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);}
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--purple);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:31px;line-height:1.12;letter-spacing:-.02em;margin:12px 0 6px;font-weight:900;
+  }
+  .home h1 em{color:var(--purple);font-style:normal;}
+  .home-sub{font-size:12px;line-height:1.58;color:#4C453A;margin:0;max-width:320px;}
+  .home-progress{margin-top:11px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--purple);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+  .station{
+    position:relative;min-height:86px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--purple));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 9px 7px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:72px;}
+  .station:nth-child(even){transform:translateY(11px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(13px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#F5F1F8;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--purple));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--purple);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--purple));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  /* 关卡 */
+  .level{height:100%;display:flex;flex-direction:column;--accent:var(--purple);}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:11px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .ops-chip{
+    font-size:9px;letter-spacing:.06em;font-weight:800;color:#5A3E70;
+    background:#F0E9F5;border:1.5px solid #D6C5E2;border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:21px;line-height:1.22;margin:3px 0 3px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:11.6px;line-height:1.52;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .step-strip{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:nowrap;overflow:hidden;}
+  .step-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(37,33,27,.25);
+    border-radius:999px;padding:2px 7px 2px 3px;font-size:9px;font-weight:800;color:var(--muted);
+    background:#fff;transition:all .18s;white-space:nowrap;
+  }
+  .step-pill b{
+    width:14px;height:14px;border-radius:50%;background:rgba(37,33,27,.12);
+    display:flex;align-items:center;justify-content:center;font-size:8px;flex:none;
+  }
+  .step-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .step-pill.on b{background:rgba(255,255,255,.3);color:#fff;}
+  .step-pill.done{background:#E5F1EA;border-color:#BFDCCF;color:#125E52;}
+  .step-pill.done b{background:var(--teal);color:#fff;}
+  .step-arrow{color:rgba(37,33,27,.28);font-size:10px;font-weight:900;flex:none;}
+  .stage{margin-top:8px;}
+  .stage-pass .panel{border-color:var(--purple);box-shadow:3px 3px 0 var(--purple);background:#F8F5FB;}
+  .feedback{
+    margin-top:9px;min-height:46px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:7px 10px;font-size:11.5px;line-height:1.5;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  /* 通用面板与读数 */
+  .panel{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:9px 10px;
+  }
+  .panel.tight{padding:8px 10px;}
+  .panel-title{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted);text-align:center;margin-bottom:5px;}
+  .mini-caption{font-size:9px;color:var(--muted);text-align:center;margin-top:5px;line-height:1.4;}
+  .readout{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:7px;padding-top:6px;border-top:1.5px dashed rgba(37,33,27,.25);
+    font-size:11px;font-weight:800;color:#4A4338;line-height:1.3;
+  }
+  .readout .bigv{font-size:21px;line-height:1;color:var(--accent);margin-right:2px;font-variant-numeric:tabular-nums;}
+  .duo-readout{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;padding-top:6px;
+    border-top:1.5px dashed rgba(37,33,27,.25);text-align:center;
+  }
+  .duo-readout span{font-size:9.5px;font-weight:800;color:#4A4338;line-height:1.2;}
+  .duo-readout b{display:block;font-size:19px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .target-chip{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    border:1.5px solid var(--ink);background:#FFF3D6;border-radius:999px;
+    padding:3px 9px;font-size:10px;font-weight:800;margin:0 auto 2px;width:max-content;max-width:100%;
+  }
+  .live-formula{
+    text-align:center;font-size:18px;font-weight:900;letter-spacing:.02em;margin-top:6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .textlink{
+    display:block;margin:4px auto 0;border:none;background:none;padding:2px 8px;
+    font-size:9.5px;font-weight:800;color:var(--muted);text-decoration:underline;
+    text-underline-offset:3px;cursor:pointer;
+  }
+  .board-svg{
+    display:block;width:100%;max-width:278px;height:auto;margin:2px auto 0;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .board-svg.compact{max-width:242px;}
+  .board-svg.mid{max-width:260px;}
+
+  /* 芯片与投放区 */
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;align-items:center;}
+  .chip{
+    min-width:54px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:10px;background:var(--card);
+    box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:15px;cursor:grab;touch-action:none;
+    user-select:none;-webkit-user-select:none;padding:4px 9px;
+  }
+  .chip:active{cursor:grabbing;}
+  .chip.gone{opacity:.15;box-shadow:none;pointer-events:none;cursor:default;}
+  .slot{
+    min-height:52px;border:2px dashed rgba(37,33,27,.45);border-radius:10px;background:rgba(255,255,255,.5);
+    display:flex;align-items:center;justify-content:center;font-weight:900;gap:6px;
+  }
+  .slot.over{background:#EEE6F4;border-color:var(--purple);}
+  .bigbox{
+    min-height:88px;border:2px solid var(--ink);border-radius:11px;background:rgba(255,255,255,.6);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;
+    font-size:9.5px;font-weight:800;color:var(--muted);text-align:center;
+  }
+  .bigbox b{font-size:21px;color:var(--ink);font-family:"Songti SC",serif;}
+  .bigbox.over{border-color:var(--purple);background:#F0E9F5;}
+  .box-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px;}
+
+  /* 根号盒 */
+  .rootbox{
+    min-height:82px;border:2px solid var(--ink);border-radius:12px;background:#fff;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:34px;font-family:"Songti SC","STSong",serif;font-weight:900;
+  }
+  .rootbox .slot{min-width:120px;min-height:56px;font-size:20px;font-family:inherit;color:var(--muted);}
+  .rootbox .slot.over{background:#EEE6F4;}
+  .factchip{
+    min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:9px;background:#FFF3D6;box-shadow:0 2px 0 var(--ink);
+    font-size:18px;font-weight:900;cursor:grab;touch-action:none;user-select:none;padding:0 6px;
+    font-family:"PingFang SC",sans-serif;
+  }
+  .accepted{min-height:34px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;margin-top:6px;}
+  .accepted .chip{min-width:44px;min-height:36px;box-shadow:none;font-size:12px;cursor:default;padding:2px 6px;}
+
+  /* 面积方格 */
+  .sq-line{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:6px;}
+  .area-sq{
+    display:grid;border:2.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;
+    touch-action:none;user-select:none;cursor:grab;box-shadow:0 3px 0 var(--ink);
+  }
+  .area-sq .acell{aspect-ratio:1;border-right:1px solid rgba(37,33,27,.14);border-bottom:1px solid rgba(37,33,27,.14);background:#fff;transition:background .15s;}
+  .area-sq .acell.lit{background:rgba(116,84,140,.28);}
+  .side-target{
+    min-width:58px;min-height:56px;border:2px dashed rgba(37,33,27,.45);border-radius:9px;
+    display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--muted);
+    text-align:center;padding:4px;
+  }
+  .side-target.over{background:#EEE6F4;border-color:var(--purple);}
+  .side-target b{font-size:19px;color:var(--purple);display:block;}
+
+  /* 分式 */
+  .fpanel{
+    border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 12px 10px;margin-top:6px;
+  }
+  .fpanel.over{outline:3px solid var(--purple);}
+  .frow{display:flex;gap:8px;justify-content:center;align-items:center;min-height:48px;font-size:22px;font-weight:900;}
+  .fbar{height:2.5px;background:var(--ink);margin:5px 4px;border-radius:2px;}
+  .fprod{
+    min-height:48px;border:2px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;margin-top:7px;gap:6px;
+    color:var(--muted);
+  }
+  .fprod.over{background:#EEE6F4;border-color:var(--purple);}
+  .merge-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px;align-items:center;}
+
+  /* 完成弹层 */
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:18px 18px 15px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    min-width:80px;height:80px;margin:9px auto 8px;padding:0 10px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:24px;font-weight:900;
+    line-height:1;font-family:"PingFang SC","Hiragino Sans GB","Songti SC",serif;white-space:nowrap;
+  }
+  .comp-badge.small{font-size:17px;letter-spacing:.02em;}
+  .completion h2{font-size:22px;margin:0 0 6px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:11.5px;line-height:1.6;color:#4A4338;margin:0 0 10px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:8px 10px;text-align:left;margin-bottom:11px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:7px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .ops-chip{font-size:12px;padding:3px 12px;}
+    .mission h2{font-size:clamp(26px,2.5vw,34px);margin:5px 0 6px;}
+    .mission p{font-size:15px;line-height:1.62;}
+    .step-strip{gap:7px;margin-top:10px;flex-wrap:wrap;overflow:visible;}
+    .step-pill{font-size:12px;padding:3px 12px 3px 5px;gap:6px;}
+    .step-pill b{width:21px;height:21px;font-size:11px;}
+    .step-arrow{font-size:14px;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .panel{padding:14px 18px;border-radius:16px;}
+    .panel-title{font-size:12px;margin-bottom:8px;}
+    .mini-caption{font-size:12px;margin-top:7px;}
+    .readout{margin-top:10px;padding-top:9px;font-size:14px;gap:14px;}
+    .readout .bigv{font-size:27px;}
+    .duo-readout span{font-size:12.5px;}
+    .duo-readout b{font-size:26px;}
+    .target-chip{font-size:13px;padding:5px 14px;margin-bottom:6px;border-width:2px;}
+    .live-formula{font-size:23px;margin-top:8px;}
+    .range-grid{grid-template-columns:36px 1fr 46px;gap:6px 10px;font-size:13px;}
+    .range-grid output{font-size:15px;}
+    input[type=range]{height:56px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:32px;margin-top:-12.5px;border-radius:8px;}
+    input[type=range]::-moz-range-thumb{width:30px;height:32px;}
+    .stage .board-svg{width:100%;max-width:100%!important;height:auto;max-height:min(52vh,560px);margin-top:4px;}
+    .board-wrap{margin-top:10px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{min-width:104px;height:104px;font-size:31px;}
+    .comp-badge.small{font-size:23px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+    .textlink{min-height:48px;padding:8px 12px;font-size:13px;line-height:1.4;}
+
+    .chip{min-width:64px;min-height:56px;font-size:16px;padding:0 14px;border-radius:12px;}
+    .chip-row{gap:10px;margin-top:9px;}
+    .rootbox{min-height:108px;gap:10px;font-size:28px;border-radius:14px;}
+    .rootbox .slot{min-width:150px;min-height:76px;font-size:26px;}
+    .bigbox{min-height:108px;border-radius:14px;}
+    .bigbox b{font-size:28px;}
+    .box-row{gap:12px;margin-top:10px;}
+    .slot{min-height:64px;font-size:15px;border-radius:12px;}
+    .factchip{min-width:56px;min-height:56px;font-size:18px;}
+    .side-target{min-width:76px;min-height:72px;font-size:13px;border-radius:10px;}
+    .side-target b{font-size:24px;}
+    .sq-line{gap:14px;margin-top:9px;}
+    .fpanel{padding:11px 16px 13px;border-radius:14px;}
+    .frow{gap:8px;min-height:56px;font-size:26px;}
+    .fprod{min-height:60px;font-size:15px;border-radius:10px;}
+    .merge-row{gap:12px;margin-top:10px;}
+    .accepted{min-height:44px;gap:8px;margin-top:9px;}
+    .accepted .chip{min-width:54px;min-height:48px;font-size:14px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;}
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;align-content:start;padding:24px 36px 8px;}
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.panel{width:100%;}
+    .stage .board-svg{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+
+  const $ = (s,r=document) => r.querySelector(s);
+  const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+  function padDraggables(){
+    const NS = "http://www.w3.org/2000/svg";
+    function placePad(g){
+      if(!g.isConnected) return;
+      let r = null;
+      for(const c of g.children){ if(c.dataset && c.dataset.hitpad){ r = c; break; } }
+      if(r) r.remove();
+      let bb; try{ bb = g.getBBox(); }catch(e){ return; }
+      if(!isFinite(bb.width) || !isFinite(bb.height)) return;
+      const w = Math.max(46, bb.width || 0), h = Math.max(46, bb.height || 0);
+      if(!r){
+        r = document.createElementNS(NS, "rect");
+        r.dataset.hitpad = "1";
+        r.setAttribute("fill", "#fff"); r.setAttribute("fill-opacity", "0");
+      }
+      r.setAttribute("x", bb.x + bb.width/2 - w/2);
+      r.setAttribute("y", bb.y + bb.height/2 - h/2);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      g.appendChild(r);
+    }
+    $$("#app svg").forEach(svg => $$("g", svg).forEach(g => {
+      if(g.dataset.hitpad) return;
+      const cs = getComputedStyle(g);
+      if(!/grab|grabbing|resize|move/.test(cs.cursor)) return;
+      const p = g.parentElement;
+      if(p && p.tagName.toLowerCase() === "g" && getComputedStyle(p).cursor === cs.cursor) return;
+      g.dataset.hitpad = "1";
+      placePad(g);
+    }));
+    if(!padDraggables.timer){
+      padDraggables.timer = setInterval(() => {
+        $$("#app svg g[data-hitpad]").forEach(placePad);
+      }, 150);
+    }
+  }
+
+  const STORE_KEY = "math-inventor-station-19-ops-v1";
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const STATION = {
+    no:"19",
+    levels:[
+      {id:"meaning", no:"01", title:"根号下的底线", invention:"二次根式的意义", mini:"被开方数必须 ≥ 0",
+       copy:{badge:"≥0", cls:"small", title:"你划出了根号的底线",
+         body:"被开方数必须大于或等于 0。负数没有平方根，所以 √(−4) 在实数范围内没有意义；0 和正数都可以。",
+         take:"根号下，只能站非负数。"}},
+      {id:"sq", no:"02", title:"开方再平方", invention:"(√a)²=a", mini:"边长放回去，面积就回来",
+       copy:{badge:"(√a)²=a", cls:"small", title:"平方把开方抵消了",
+         body:"面积 9 的正方形，边长是 √9=3。把边长 3 放回平方，3×3=9，又回到了原来的面积。",
+         take:"先开方再平方，回到原来的数。"}},
+      {id:"abs", no:"03", title:"先平方，再开方", invention:"√(a²)=|a|", mini:"负号在平方里就没了",
+       copy:{badge:"|a|", cls:"small", title:"开方出来的，一定是非负数",
+         body:"(−3)²=9，再开方 √9=3，不是 −3。因为开方结果必须非负，所以 √(a²)=|a|。",
+         take:"先平方再开方，要加绝对值。"}},
+      {id:"mul", no:"04", title:"两个根号并一个", invention:"√a·√b=√(ab)", mini:"两条边拼成长方形",
+       copy:{badge:"√6", cls:"small", title:"根号相乘，可以并进一个根号",
+         body:"长 √3、宽 √2 的长方形，面积是 √2·√3=√6。两条边的根号相乘，等于把被开方数相乘。",
+         take:"根号相乘，根号里也相乘。"}},
+      {id:"div", no:"05", title:"能装几个小根号", invention:"√a÷√b=√(a/b)", mini:"量一量大根号里装几段",
+       copy:{badge:"√4=2", cls:"small", title:"根号相除，根号里也相除",
+         body:"√12 里面正好装下 2 段 √3，所以 √12÷√3=2。写成根号就是 √(12÷3)=√4=2。",
+         take:"根号相除，根号里也相除。"}},
+      {id:"simp", no:"06", title:"先搬出平方因数", invention:"最简二次根式", mini:"化简以后，同类才能合并",
+       copy:{badge:"5√3", cls:"small", title:"先化简，再合并",
+         body:"√12 里的 4 是平方数，搬出来变成 2√3。这样 2√3 和 3√3 就是同类，合并成 5√3。",
+         take:"先化简，再把同类的根式合并。"}},
+      {id:"ration", no:"07", title:"分母不许带根号", invention:"分母有理化", mini:"上下同乘，把根号请上去",
+       copy:{badge:"√2/2", cls:"small", title:"上下同乘，分母就干净了",
+         body:"1/√2 上下同乘 √2，分母变成 √2·√2=2，分子变成 √2，结果是 √2/2。大小没变，写法更规范。",
+         take:"分母有根号，上下同乘它。"}}
+    ]
+  };
+  const N = STATION.levels.length;
+  const state = {completed:new Set(), current:null, data:{}, abort:null, variant:0};
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => STATION.levels.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  function setFeedback(html, cls){
+    const fb = $("#feedback");
+    if(!fb) return;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+    fb.innerHTML = html;
+  }
+  function passLevel(d, msg){
+    if(d.done) return;
+    d.done = true;
+    if(state.current){
+      state.completed.add(state.current);
+      saveProgress();
+      const tc = $(".tb-count");
+      if(tc) tc.textContent = state.completed.size + "/" + N;
+    }
+    setFeedback("<b>达标！</b>" + msg, "good");
+    $$(".step-pill").forEach(p => { p.classList.remove("on"); p.classList.add("done"); });
+    const stage = $(".stage");
+    if(stage) stage.classList.add("stage-pass");
+    const btn = $("#mainBtn");
+    if(btn){ btn.disabled = false; btn.textContent = "完成这一关 →"; }
+    requestAnimationFrame(() => {
+      const fb = $("#feedback");
+      if(fb) fb.scrollIntoView({block:"nearest"});
+    });
+  }
+  function resetLevel(){
+    state.data = {done:false};
+    renderLevel();
+  }
+
+  function renderHome(){
+    if(state.abort) state.abort.abort();
+    state.current = null;
+    const colors = ["#35658F","#1D7F70","#D94F2B","#74548C","#4C7A43","#35658F","#D99A12"];
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">M</span> 数学发明家 / 二次根式站</div>
+          <span class="brand-tag">分层操作版 · 7 关</span>
+        </div>
+        <h1>根号<em>能装下</em><br>什么数？</h1>
+        <p class="home-sub">没有选择题，也没有填空。把数拖进根号、拼面积、用根号尺量、搬出平方因数，把二次根式一步一步做出来。</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / N * 100}%"></div></div>
+          <span class="progress-label">已做出来 ${state.completed.size} / ${N}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 动手做</span><span class="ar">→</span>
+          <span><b>2</b> 看读数</span><span class="ar">→</span>
+          <span><b>3</b> 做达标</span>
+        </div>
+        <div class="map">
+          ${STATION.levels.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id)?"done":""} ${i===6?"wide":""}" data-id="${lv.id}" style="--sc:${colors[i]}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id)?"":"hollow"}">${state.completed.has(lv.id)?CHECK_ICON:""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">动手：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>`).join("")}
+        </div>
+        <div class="home-foot">
+          <span>7 关 · 深入版 · 不扣进度</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function openLevel(id){
+    state.current = id;
+    state.variant = 0;
+    state.data = {done:false};
+    renderLevel();
+  }
+  function nextLevelId(id){
+    const i = STATION.levels.findIndex(l => l.id === id);
+    return (i >= 0 && i < STATION.levels.length - 1) ? STATION.levels[i + 1].id : null;
+  }
+  function completeLevel(id){
+    state.completed.add(id);
+    saveProgress();
+    const lv = STATION.levels.find(l => l.id === id);
+    renderHome();
+    showCompletion(lv);
+  }
+  function showCompletion(lv){
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === N;
+    const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
+    const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
+    const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
+          <div class="comp-badge ${lv.copy.cls}">${lv.copy.badge}</div>
+          <h2>${lv.copy.title}</h2>
+          <p class="comp-body">${lv.copy.body}</p>
+          <div class="takeaway"><span>这说明什么</span><p>${lv.copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+          <button class="btn" id="compRetry">换个数字再来一次</button>
+          ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => { modalRoot.innerHTML = ""; if(next) openLevel(next); else renderHome(); });
+    $("#compRetry").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      state.current = lv.id;
+      state.variant = (state.variant || 0) + 1;
+      state.data = {done:false};
+      renderLevel();
+    });
+    const hb = $("#compHome"); if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+  const VIEWS = {};
+  function renderLevel(){
+    const lv = STATION.levels.find(l => l.id === state.current);
+    if(!lv) { renderHome(); return; }
+    if(state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const d = state.data;
+    const view = VIEWS[lv.id](d);
+    const hasSteps = view.steps && view.steps.length;
+    app.innerHTML = `
+      <div class="level screen-enter">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>第 ${STATION.no} 站 · 分层操作 · 第 ${lv.no} / ${String(N).padStart(2,"0")} 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/${N}</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.title}</span>
+              <span class="ops-chip">${hasSteps ? view.steps.length + " 个动作" : "动手操作"}</span>
+            </div>
+            <h2>${view.title}</h2>
+            <p id="missionText">${hasSteps ? view.steps[0].instruction : view.sub}</p>
+            ${hasSteps ? `<div class="step-strip" id="stepStrip">${view.steps.map((s,i)=>`
+              <span class="step-pill ${i===0?"on":""}" data-step="${i}"><b>${i+1}</b>${s.name}</span>${i<view.steps.length-1?'<span class="step-arrow">›</span>':""}
+            `).join("")}</div>` : ""}
+          </div>
+          <div class="stage">${view.stage}</div>
+          <div class="feedback" id="feedback">${view.lead}</div>
+        </div>
+        <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
+      </div>`;
+    const setStep = (idx, fb) => {
+      d.step = idx;
+      $$(".step-pill").forEach((p,i) => {
+        p.classList.toggle("done", i < idx);
+        p.classList.toggle("on", i === idx);
+      });
+      const mt = $("#missionText");
+      if(mt && hasSteps && view.steps[idx]) mt.innerHTML = view.steps[idx].instruction;
+      if(fb) setFeedback(fb, "");
+    };
+    $("#backBtn").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    view.bind(d, setStep);
+    padDraggables();
+    const btn = $("#mainBtn");
+    btn.onclick = () => { if(d.done) completeLevel(lv.id); };
+  }
+
+  const toSvg = (svg,e) => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  };
+
+  /* 通用 HTML 芯片拖拽 */
+  function chipDrag(chip, opts){
+    const selector = opts.selector || "[data-drop]";
+    chip.addEventListener("pointerdown", e => {
+      if(chip.classList.contains("gone")) return;
+      if(opts.canStart && !opts.canStart()){ e.preventDefault(); return; }
+      e.preventDefault();
+      const r = chip.getBoundingClientRect();
+      const offx = e.clientX - r.left, offy = e.clientY - r.top;
+      const prev = {position:chip.style.position,left:chip.style.left,top:chip.style.top,width:chip.style.width,height:chip.style.height,z:chip.style.zIndex,pe:chip.style.pointerEvents};
+      const ph = document.createElement("i");
+      ph.style.cssText = `display:block;width:${r.width}px;height:${r.height}px;flex:0 0 auto;visibility:hidden;`;
+      chip.parentNode.insertBefore(ph, chip);
+      chip.style.position = "fixed"; chip.style.left = r.left+"px"; chip.style.top = r.top+"px";
+      chip.style.width = r.width+"px"; chip.style.height = r.height+"px";
+      chip.style.zIndex = 80; chip.style.pointerEvents = "none";
+      let over = null;
+      const restore = () => {
+        chip.style.position = prev.position; chip.style.left = prev.left; chip.style.top = prev.top;
+        chip.style.width = prev.width; chip.style.height = prev.height;
+        chip.style.zIndex = prev.z; chip.style.pointerEvents = prev.pe;
+      };
+      const move = ev => {
+        chip.style.left = (ev.clientX - offx)+"px";
+        chip.style.top = (ev.clientY - offy)+"px";
+        const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(selector);
+        if(el !== over){
+          if(over) over.classList.remove("over");
+          over = el;
+          if(over) over.classList.add("over");
+        }
+      };
+      const up = ev => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        if(over) over.classList.remove("over");
+        const raw = document.elementFromPoint(ev.clientX, ev.clientY);
+        const el = raw?.closest(selector);
+        opts.onDrop(el, restore, chip);
+        ph.remove();
+      };
+      window.addEventListener("pointermove", move, {signal:state.abort.signal});
+      window.addEventListener("pointerup", up, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => { ph.remove(); restore(); }, {signal:state.abort.signal});
+    }, {signal:state.abort.signal});
+  }
+
+  function svgDragger(svg, g, targetG, onSnap, isBlocked){
+    let dragging=false, sx=0, sy=0, ox=0, oy=0;
+    const tx0 = (+targetG.getAttribute("x")) - (+g.getAttribute("data-x"));
+    const ty0 = (+targetG.getAttribute("y")) - (+g.getAttribute("data-y"));
+    g.addEventListener("pointerdown",e=>{
+      if(dragging || g.dataset.done) return;
+      if(isBlocked && isBlocked()){ e.preventDefault(); return; }
+      e.preventDefault(); dragging=true;
+      const p=toSvg(svg,e); sx=p.x; sy=p.y; ox=+(g.dataset.tx||0); oy=+(g.dataset.ty||0);
+      g.style.cursor="grabbing";
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointermove",e=>{
+      if(!dragging) return;
+      const p=toSvg(svg,e);
+      const dx=ox+(p.x-sx), dy=oy+(p.y-sy);
+      g.dataset.tx=dx; g.dataset.ty=dy;
+      g.setAttribute("transform",`translate(${dx},${dy})`);
+      if(Math.hypot(dx-tx0, dy-ty0)<24){
+        dragging=false;
+        g.dataset.tx=tx0; g.dataset.ty=ty0; g.dataset.done="1";
+        g.setAttribute("transform",`translate(${tx0},${ty0})`);
+        g.style.cursor="default";
+        onSnap();
+      }
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointerup",()=>{ dragging=false; g.style.cursor="grab"; }, {signal:state.abort.signal});
+    window.addEventListener("pointercancel",()=>{ dragging=false; g.style.cursor="grab"; }, {signal:state.abort.signal});
+  }
+
+  /* ================= 第 1 关：根号下的底线（2 个动作） ================= */
+  VIEWS.meaning = function(d){
+    const V=state.variant%2;
+    const POS=V?16:9, NEG=V?-9:-4;
+    const ITEMS=[{t:String(NEG),neg:true},{t:String(POS)},{t:"0"}];
+    const STEPS=[
+      {name:"放非负数", instruction:"把 <b>正数</b> 或 <b>0</b> 拖进根号下面；负数会被弹回来。",
+       go:"先把一个非负数拖进根号下的空位。"},
+      {name:"再放一个", instruction:"再把另一个非负数放进去，凑齐两个。",
+       go:"把剩下的那个非负数也拖进去。"}
+    ];
+    return {
+      title:"根号下，谁能站得住？",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">被开方数必须大于或等于 0</div>
+        <div class="rootbox">√ <div class="slot" id="rootSlot" data-drop="root">?</div></div>
+        <div class="accepted" id="rootAccepted"></div>
+        <div class="chip-row">
+          ${ITEMS.map((it,i)=>`<div class="chip hit" id="mChip${i}" data-neg="${it.neg?"1":"0"}" data-val="${it.t}">${it.t.replace("-","−")}</div>`).join("")}
+        </div>
+        <div class="readout">
+          <span>已放进根号 <b class="bigv" id="mCount">0</b> / 2</span>
+          <span id="mStage">负数会被弹回来</span>
+        </div>
+        <div class="mini-caption">√${POS} 有意义，√(${String(NEG).replace("-","−")}) 在实数范围内没有意义</div>
+      </div>`,
+      lead:"先挑一个非负数，拖进根号下面。",
+      bind(dd,setStep){
+        const accepted=new Set();
+        ITEMS.forEach((it,i)=>{
+          const chip=$("#mChip"+i);
+          chipDrag(chip, {
+            selector:"[data-drop='root']",
+            onDrop(el,restore){
+              if(it.neg){
+                restore();
+                setFeedback("负数没有平方根。根号下只能站非负数，换一个试试。","warn");
+                return;
+              }
+              if(!el){ restore(); setFeedback("把数拖进根号下面的空位里。",""); return; }
+              if(accepted.has(it.t)){ restore(); setFeedback("这个数已经放进去了，换另一个。",""); return; }
+              accepted.add(it.t);
+              chip.classList.add("gone");
+              restore();
+              const mini=document.createElement("div");
+              mini.className="chip";
+              mini.textContent=`√${it.t.replace("-","−")} = ${it.t==="0"?"0":Math.sqrt(+it.t)}`;
+              $("#rootAccepted").appendChild(mini);
+              $("#mCount").textContent=accepted.size;
+              if(accepted.size===1){
+                setStep(1, STEPS[1].instruction);
+                setFeedback(`<b>√${it.t}=${it.t==="0"?"0":Math.sqrt(+it.t)}</b>，这个可以。再把另一个非负数放进去。`,"good");
+              }else{
+                $("#mStage").textContent="两个都站住了";
+                passLevel(dd, `${POS} 和 0 都能开平方，负数不行。被开方数必须大于或等于 0，这是根号的底线。`);
+              }
+            }
+          });
+        });
+      }
+    };
+  };
+
+  /* ================= 第 2 关：(√a)²=a（2 个动作） ================= */
+  VIEWS.sq = function(d){
+    const V=state.variant%2;
+    const A=V?16:9, SIDE=Math.sqrt(A);
+    const STEPS=[
+      {name:"放回边长", instruction:`先把边长 <b>√${A}</b> 拖到正方形的底边，读出它到底是多少。`,
+       go:"把 √"+A+" 拖到正方形下面的虚线框。"},
+      {name:"整体平方", instruction:`再把整个正方形拖进「平方」框，看看面积回到多少。`,
+       go:"把正方形拖进右下的平方框。"}
+    ];
+    const cells=Array.from({length:A},()=>'<span class="acell"></span>').join("");
+    return {
+      title:"边长放回去，面积就回来",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">面积 ${A} 的正方形</div>
+        <div class="sq-line">
+          <div class="area-sq" id="areaSquare" style="grid-template-columns:repeat(${SIDE},1fr);width:${SIDE*27}px" aria-label="面积 ${A} 的正方形">${cells}</div>
+          <div class="side-target" id="sideTarget" data-drop="side">底边<br>放边长</div>
+        </div>
+        <div class="chip-row">
+          <div class="chip hit" id="sideChip">√${A}</div>
+          <div class="bigbox" id="sqBox" data-drop="sq" style="min-width:112px;min-height:64px;">平方 ²</div>
+        </div>
+        <div class="readout">
+          <span>边长 = <b id="sqSide">?</b></span>
+          <span>(√${A})² = <b class="bigv" id="sqArea">?</b></span>
+        </div>
+        <div class="mini-caption">开方找回边长，平方又把它送回面积</div>
+      </div>`,
+      lead:"先把 √"+A+" 拖到正方形的底边上。",
+      bind(dd,setStep){
+        let sideDone=false, squared=false;
+        function lit(){
+          $$("#areaSquare .acell").forEach(c=>c.classList.add("lit"));
+        }
+        chipDrag($("#sideChip"), {
+          selector:"[data-drop='side']",
+          onDrop(el,restore){
+            if(sideDone){ restore(); return; }
+            if(!el){ restore(); setFeedback("把边长拖到正方形下面的虚线框里。",""); return; }
+            sideDone=true;
+            $("#sideChip").classList.add("gone");
+            restore();
+            $("#sideTarget").innerHTML=`边长<b>${SIDE}</b>`;
+            $("#sqSide").textContent=SIDE;
+            lit();
+            setStep(1, STEPS[1].instruction);
+            setFeedback(`<b>√${A}=${SIDE}</b>。边长找回来了，再把整个正方形拖进平方框。`,"good");
+          }
+        });
+        chipDrag($("#areaSquare"), {
+          selector:"[data-drop='sq']",
+          canStart(){ if(!sideDone){ setFeedback("先把边长拖到底边，再来平方。",""); return false; } return true; },
+          onDrop(el,restore){
+            if(squared){ restore(); return; }
+            if(!el){ restore(); setFeedback("把正方形拖进写着「平方」的框里。",""); return; }
+            squared=true;
+            $("#sqBox").innerHTML=`面积<b>${A}</b>`;
+            $("#sqArea").textContent=A;
+            passLevel(dd, `√${A}=${SIDE}，再平方：${SIDE}×${SIDE}=${A}。先开方再平方，正好回到原来的数。`);
+          }
+        });
+      }
+    };
+  };
+
+  /* ================= 第 3 关：√(a²)=|a|（2 个动作） ================= */
+  VIEWS.abs = function(d){
+    const V=state.variant%2;
+    const n=V?4:3;
+    const STEPS=[
+      {name:"先平方", instruction:`把 <b>−${n}</b> 拖进「平方」框，看看它变成几。`,
+       go:"把负数拖进平方框。"},
+      {name:"再开方", instruction:`把平方得到的数，再拖进「开方」框。`,
+       go:"把结果拖进开方框。"}
+    ];
+    return {
+      title:"负号，在平方里就不见了",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">(−${n})² → ? → √?</div>
+        <div class="chip-row" id="absTray">
+          <div class="chip hit" id="absNum">−${n}</div>
+        </div>
+        <div class="box-row">
+          <div class="bigbox" id="absSq" data-drop="sq">① 平方<b>?</b></div>
+          <div class="bigbox" id="absRt" data-drop="rt">② 开方<b>?</b></div>
+        </div>
+        <div class="readout">
+          <span>√((−${n})²) =</span>
+          <span><b class="bigv" id="absVal">?</b></span>
+        </div>
+        <div class="mini-caption">开方出来的结果，必须是非负数</div>
+      </div>`,
+      lead:"先把 −"+n+" 拖进平方框。",
+      bind(dd,setStep){
+        let step=0;
+        chipDrag($("#absNum"), {
+          selector:"[data-drop]",
+          onDrop(el,restore){
+            if(!el){ restore(); return; }
+            if(step===0 && el.id==="absSq"){
+              step=1;
+              $("#absNum").classList.add("gone");
+              restore();
+              $("#absSq").innerHTML=`① 平方<b>${n*n}</b>`;
+              const res=document.createElement("div");
+              res.className="chip hit"; res.id="absRes"; res.textContent=String(n*n);
+              $("#absTray").appendChild(res);
+              chipDrag(res, {
+                selector:"[data-drop='rt']",
+                onDrop(el2,restore2){
+                  if(!el2){ restore2(); setFeedback("把平方得到的结果拖进开方框。",""); return; }
+                  res.classList.add("gone");
+                  restore2();
+                  $("#absRt").innerHTML=`② 开方<b>${n}</b>`;
+                  $("#absVal").textContent=n;
+                  passLevel(dd, `(−${n})²=${n*n}，再开方 √${n*n}=${n}，不是 −${n}。所以 √(a²)=|a|，开方结果一定非负。`);
+                }
+              });
+              setStep(1, STEPS[1].instruction);
+              setFeedback(`(−${n})²=<b>${n*n}</b>。负号没了，再把它拖进开方框。`,"good");
+            }else if(step===0 && el.id==="absRt"){
+              restore();
+              setFeedback("先平方，再开方。先把 −"+n+" 拖进平方框。","warn");
+            }else{
+              restore();
+            }
+          }
+        });
+      }
+    };
+  };
+
+  /* ================= 第 4 关：根号相乘（2 个动作） ================= */
+  VIEWS.mul = function(d){
+    const V=state.variant%2;
+    const A=2, B=V?5:3;
+    const U=60, W=Math.sqrt(B)*U, H=Math.sqrt(A)*U;
+    const X0=80, Y0=48;
+    const STEPS=[
+      {name:"拖横条", instruction:`把 <b>√${B}</b> 横条拖到长方形的下边。`,
+       go:"把横条拖到长方形下面。"},
+      {name:"拖竖条", instruction:`再把 <b>√${A}</b> 竖条拖到左边，拼成长方形。`,
+       go:"把竖条拖到长方形左边。"}
+    ];
+    return {
+      title:"两条边，拼出一个面积",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">长 √${B} · 宽 √${A}</div>
+        <svg class="board-svg mid" id="mulSvg" viewBox="0 0 320 238" preserveAspectRatio="xMidYMid meet" aria-label="根号相乘的面积模型">
+          <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="rgba(116,84,140,.10)" stroke="#74548C" stroke-width="1.8" stroke-dasharray="5 5"/>
+          <rect id="mulTgtH" x="${X0}" y="${Y0+H}" width="${W}" height="14" fill="transparent"/>
+          <rect id="mulTgtV" x="${X0}" y="${Y0}" width="14" height="${H}" fill="transparent"/>
+          <g id="mulH" class="hit" style="cursor:grab" transform="translate(50,196)" data-x="50" data-y="196" data-tx="0" data-ty="0">
+            <rect width="${W}" height="14" rx="4" fill="rgba(217,79,43,.30)" stroke="#25211B" stroke-width="2"/>
+            <text x="${W/2}" y="11" text-anchor="middle" font-size="10" font-weight="900">√${B}</text>
+          </g>
+          <g id="mulV" class="hit" style="cursor:grab" transform="translate(252,36)" data-x="252" data-y="36" data-tx="0" data-ty="0">
+            <rect width="14" height="${H}" rx="4" fill="rgba(29,127,112,.28)" stroke="#25211B" stroke-width="2"/>
+            <text x="7" y="${H/2}" text-anchor="middle" font-size="10" font-weight="900" transform="rotate(-90 7 ${H/2})">√${A}</text>
+          </g>
+          <text id="mulArea" x="${X0+W/2}" y="${Y0+H/2+6}" text-anchor="middle" font-size="18" font-weight="900" fill="#74548C" opacity="0">√${A*B}</text>
+        </svg>
+        <div class="readout">
+          <span>√${A} · √${B} =</span>
+          <span><b class="bigv" id="mulVal">?</b></span>
+        </div>
+        <div class="mini-caption">根号相乘，根号里的数也相乘</div>
+      </div>`,
+      lead:"先把横条拖到长方形的下边。",
+      bind(dd,setStep){
+        let n=0;
+        function next(){
+          n++;
+          if(n===1){ setStep(1, STEPS[1].instruction); setFeedback("横条放好了。再把竖条拖到左边。","good"); }
+          else{
+            $("#mulArea").setAttribute("opacity","1");
+            $("#mulVal").textContent="√"+A*B;
+            passLevel(dd, `长 √${B}、宽 √${A}，面积是 √${A}·√${B}=√${A*B}。根号相乘，把被开方数相乘再开方。`);
+          }
+        }
+        svgDragger($("#mulSvg"), $("#mulH"), $("#mulTgtH"), next, ()=>n!==0);
+        svgDragger($("#mulSvg"), $("#mulV"), $("#mulTgtV"), next, ()=>n!==1);
+      }
+    };
+  };
+
+  /* ================= 第 5 关：根号相除（2–3 个动作） ================= */
+  VIEWS.div = function(d){
+    const V=state.variant%2;
+    const A=V?18:12, B=V?2:3;
+    const U=V?40:50, DIV=Math.sqrt(B)*U, BIG=Math.sqrt(A)*U;
+    const COUNT=V?3:2;
+    const STEPS=Array.from({length:COUNT},(_,i)=>({
+      name:`装第 ${i+1} 段`,
+      instruction:i===0?`把 <b>√${B}</b> 短条拖进 √${A} 大条里，一段一段量。`:`再把下一段 √${B} 拖进去，看看能装几段。`,
+      go:`把 √${B} 短条拖进大条里。`
+    }));
+    const X0=50, Y0=64, H=22;
+    let placed=0, busy=false;
+    return {
+      title:`√${A} 里，能装几个 √${B}？`,
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">大条 √${A} · 小条 √${B}</div>
+        <svg class="board-svg mid" id="divSvg" viewBox="0 0 320 236" preserveAspectRatio="xMidYMid meet" aria-label="根号相除的条形模型">
+          <rect x="${X0}" y="${Y0}" width="${BIG}" height="${H}" rx="4" fill="rgba(116,84,140,.14)" stroke="#74548C" stroke-width="2"/>
+          <text x="${X0+BIG/2}" y="${Y0-8}" text-anchor="middle" font-size="11" font-weight="900" fill="#74548C">√${A}</text>
+          ${Array.from({length:COUNT+1},(_,i)=>`<line x1="${X0+i*DIV}" y1="${Y0}" x2="${X0+i*DIV}" y2="${Y0+H}" stroke="rgba(37,33,27,.25)" stroke-width="1" stroke-dasharray="3 3"/>`).join("")}
+          ${Array.from({length:COUNT},(_,i)=>`<rect id="divTgt${i}" x="${X0+i*DIV}" y="${Y0}" width="${DIV}" height="${H}" fill="transparent"/>`).join("")}
+          ${Array.from({length:COUNT},(_,i)=>`
+            <g id="divCopy${i}" class="hit" style="cursor:grab" transform="translate(${X0+i*(DIV+14)},168)" data-x="${X0+i*(DIV+14)}" data-y="168" data-tx="0" data-ty="0">
+              <rect width="${DIV}" height="${H}" rx="4" fill="rgba(29,127,112,.30)" stroke="#25211B" stroke-width="2"/>
+              <text x="${DIV/2}" y="${H/2+5}" text-anchor="middle" font-size="10" font-weight="900">√${B}</text>
+            </g>`).join("")}
+          <text id="divResult" x="${X0+BIG/2}" y="${Y0+H+26}" text-anchor="middle" font-size="14" font-weight="900" fill="#74548C" opacity="0">√${A} ÷ √${B} = ${COUNT}</text>
+        </svg>
+        <div class="readout">
+          <span>已装 <b id="divCount">0</b> / ${COUNT} 段</span>
+          <span><b class="bigv" id="divVal">?</b></span>
+        </div>
+        <div class="mini-caption">装了几段，商就是几</div>
+      </div>`,
+      lead:`把第一段 √${B} 拖进大条里。`,
+      bind(dd,setStep){
+        function done(){
+          placed++;
+          $("#divCount").textContent=placed;
+          if(placed===COUNT){
+            $("#divResult").setAttribute("opacity","1");
+            $("#divVal").textContent=COUNT;
+            passLevel(dd, `√${A} 里正好装下 ${COUNT} 段 √${B}，所以 √${A}÷√${B}=${COUNT}。也就是 √(${A}÷${B})=√${A/B}=${COUNT}。`);
+          }else{
+            setFeedback(`装好了 ${placed} 段，还剩 ${COUNT-placed} 段。`,"good");
+            setStep(placed, STEPS[placed].instruction);
+          }
+        }
+        for(let i=0;i<COUNT;i++){
+          svgDragger($("#divSvg"), $("#divCopy"+i), $("#divTgt"+i), done, ()=>i!==placed);
+        }
+      }
+    };
+  };
+
+  /* ================= 第 6 关：最简与合并（2 个动作） ================= */
+  VIEWS.simp = function(d){
+    const V=state.variant%2;
+    const SQ=V?9:4, LEFT=V?2:3, A=V?18:12, OUT=V?3:2;
+    const CHIP1=`${OUT}√${LEFT}`, CHIP2=`3√${LEFT}`, SUM=`5√${LEFT}`;
+    const STEPS=[
+      {name:"搬出平方", instruction:`√${A} 里藏着平方数 <b>${SQ}</b>。把 ${SQ} 拖到「搬出去」的筐里。`,
+       go:"把平方因数拖出根号。"},
+      {name:"合并同类", instruction:`现在有两块同类根式：${CHIP1} 和 ${CHIP2}。把一块拖到另一块上合并。`,
+       go:"把两块同类根式拖到一起。"}
+    ];
+    return {
+      title:"先化简，再合并",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="rootbox" id="simpRoot">√<span class="factchip" id="simpFactor">${SQ}</span><span style="font-size:22px">·${A/SQ}</span></div>
+        <div class="slot" id="simpBin" data-drop="out" style="margin-top:7px;font-size:11px;">把平方因数搬到这里</div>
+        <div class="merge-row" id="simpMerge" style="opacity:.35;pointer-events:none;">
+          <div class="chip hit" id="simpChip1">${CHIP1}</div>
+          <div class="chip" id="simpChip2">＋ ${CHIP2}</div>
+        </div>
+        <div class="readout">
+          <span id="simpStage">先搬出平方因数</span>
+          <span>结果 <b class="bigv" id="simpVal">?</b></span>
+        </div>
+        <div class="mini-caption">同类二次根式，才能合并</div>
+      </div>`,
+      lead:"把根号里的平方因数 "+SQ+" 拖出来。",
+      bind(dd,setStep){
+        let factored=false;
+        chipDrag($("#simpFactor"), {
+          selector:"[data-drop='out']",
+          onDrop(el,restore){
+            if(!el){ restore(); setFeedback("把平方因数拖进下面的筐里。",""); return; }
+            $("#simpFactor").classList.add("gone");
+            restore();
+            factored=true;
+            $("#simpRoot").innerHTML=`${OUT}√${A/SQ}`;
+            $("#simpStage").textContent="化简成 "+CHIP1;
+            setStep(1, STEPS[1].instruction);
+            $("#simpMerge").style.opacity="1";
+            $("#simpMerge").style.pointerEvents="auto";
+            setFeedback(`√${A}=${CHIP1}。现在它和 ${CHIP2} 是同类，拖到一起合并。`,"good");
+          }
+        });
+        chipDrag($("#simpChip1"), {
+          selector:"#simpChip2",
+          canStart(){ if(factored) return true; setFeedback("先把平方因数搬出去，再来合并。",""); return false; },
+          onDrop(el,restore){
+            if(!el){ restore(); setFeedback("把 "+CHIP1+" 拖到 "+CHIP2+" 上。",""); return; }
+            $("#simpChip1").classList.add("gone");
+            restore();
+            $("#simpChip2").textContent="＋ "+CHIP2+" = "+SUM;
+            $("#simpChip2").style.fontSize="13px";
+            $("#simpStage").textContent=`${CHIP1} + ${CHIP2} = ${SUM}`;
+            $("#simpVal").textContent=SUM;
+            passLevel(dd, `√${A}=${CHIP1}；${OUT}√${LEFT}+3√${LEFT}=${SUM}。先化简，同类的二次根式才能合并。`);
+          }
+        });
+      }
+    };
+  };
+
+  /* ================= 第 7 关：分母有理化（2 个动作） ================= */
+  VIEWS.ration = function(d){
+    const V=state.variant%2;
+    const R=V?3:2;
+    const STEPS=[
+      {name:"上下同乘", instruction:`把 <b>√${R}</b> 拖到分数上，分子分母同时乘它。`,
+       go:"把 √"+R+" 拖到分数中间。"},
+      {name:"合并分母", instruction:`分母现在有 √${R}·√${R}。把它拖进合并框，变成 ${R}。`,
+       go:"把分母的乘积拖进合并框。"}
+    ];
+    return {
+      title:`1/√${R}，怎样写才规范？`,
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="fpanel" id="ratFrac" data-drop="frac">
+          <div class="frow" id="ratNum">1</div>
+          <div class="fbar"></div>
+          <div class="frow" id="ratDen">√${R}</div>
+        </div>
+        <div class="chip-row"><div class="chip hit" id="ratChip">√${R}</div></div>
+        <div class="bigbox" id="ratBox" data-drop="merge" style="min-height:56px;margin-top:8px;">合并 √${R}·√${R}</div>
+        <div class="readout">
+          <span id="ratStage">先上下同乘</span>
+          <span><b class="bigv" id="ratVal">1/√${R}</b></span>
+        </div>
+        <div class="mini-caption">大小没变，只是把根号请到分子上</div>
+      </div>`,
+      lead:"把 √"+R+" 拖到分数上，上下同时乘。",
+      bind(dd,setStep){
+        let mult=false, merged=false;
+        chipDrag($("#ratChip"), {
+          selector:"[data-drop='frac']",
+          onDrop(el,restore){
+            if(!el){ restore(); setFeedback("把 √"+R+" 拖到分数上。",""); return; }
+            mult=true;
+            $("#ratChip").classList.add("gone");
+            restore();
+            $("#ratNum").textContent=`√${R}`;
+            $("#ratDen").textContent=`√${R}·√${R}`;
+            $("#ratStage").textContent="分母是 √"+R+"·√"+R;
+            setStep(1, STEPS[1].instruction);
+            const prod=document.createElement("div");
+            prod.className="chip hit"; prod.id="ratProd"; prod.textContent=`√${R}·√${R}`;
+            prod.style.margin="8px auto 0";
+            $("#ratBox").before(prod);
+            chipDrag(prod, {
+              selector:"[data-drop='merge']",
+              onDrop(el2,restore2){
+                if(!el2){ restore2(); setFeedback("把分母的乘积拖进合并框。",""); return; }
+                merged=true;
+                prod.classList.add("gone");
+                restore2();
+                $("#ratBox").innerHTML=`合并<b>${R}</b>`;
+                $("#ratDen").textContent=R;
+                $("#ratVal").textContent=`√${R}/${R}`;
+                $("#ratStage").textContent=`√${R}/${R}`;
+                passLevel(dd, `1/√${R} 上下同乘 √${R}，分母变成 ${R}，分子变成 √${R}，结果是 √${R}/${R}。分母有理化，大小不变。`);
+              }
+            });
+            setFeedback(`分子分母都乘了 √${R}。再把分母的 √${R}·√${R} 合并成 ${R}。`,"good");
+          }
+        });
+      }
+    };
+  };
+
+  /* ---------------- 启动 ---------------- */
+  state.completed = loadProgress();
+  renderHome();
+})();
+</script>
+
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage) return;
+    const wide = window.innerWidth >= 960;
+    const maxH = Math.min(sc.clientHeight * (wide ? 0.72 : 0.58), 640);
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const availH = Math.max(240, sc.clientHeight - 24);
+    svgs.forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if(!vb || !vb.width || !vb.height) return;
+      const ratio = vb.width / vb.height;
+      let w = Math.min(availW, maxH * ratio);
+      let h = w / ratio;
+      for(let i = 0; i < 2; i++){
+        svg.style.width = w.toFixed(1) + "px";
+        svg.style.height = h.toFixed(1) + "px";
+        svg.style.maxHeight = "none";
+        const over = stage.scrollHeight - availH;
+        if(over <= 2 || h <= 220) break;
+        h = Math.max(220, h - over - 12);
+        w = h * ratio;
+      }
+    });
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

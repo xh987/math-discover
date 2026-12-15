@@ -1,0 +1,56 @@
+{
+  "levels": {
+    "count": {
+      "mis": {"type":"paint","sels":[".cell[data-i='0']",".cell[data-i='1']"]},
+      "actions": [
+        {"type":"paint","sels":[".cell[data-i='0']",".cell[data-i='1']",".cell[data-i='2']",".cell[data-i='3']",".cell[data-i='4']",".cell[data-i='5']",".cell[data-i='6']",".cell[data-i='7']",".cell[data-i='8']"],"wait":300},
+        {"type":"wait","ms":1000},
+        {"type":"paint","sels":[".cell[data-i='0']",".cell[data-i='1']",".cell[data-i='2']",".cell[data-i='3']",".cell[data-i='4']",".cell[data-i='5']",".cell[data-i='6']",".cell[data-i='7']",".cell[data-i='8']",".cell[data-i='9']",".cell[data-i='10']",".cell[data-i='11']",".cell[data-i='12']",".cell[data-i='13']",".cell[data-i='14']",".cell[data-i='15']"],"wait":300},
+        {"type":"wait","ms":1000},
+        {"type":"paint","sels":[".cell[data-i='0']",".cell[data-i='1']",".cell[data-i='2']",".cell[data-i='3']",".cell[data-i='4']",".cell[data-i='5']",".cell[data-i='6']",".cell[data-i='7']",".cell[data-i='8']",".cell[data-i='9']",".cell[data-i='10']",".cell[data-i='11']",".cell[data-i='12']",".cell[data-i='13']",".cell[data-i='14']",".cell[data-i='15']",".cell[data-i='16']",".cell[data-i='17']",".cell[data-i='18']",".cell[data-i='19']",".cell[data-i='20']",".cell[data-i='21']",".cell[data-i='22']",".cell[data-i='23']",".cell[data-i='24']"],"wait":300}
+      ]
+    },
+    "stretch": {
+      "mis": {"type":"drag","fromSel":"#hA","to":[184,200],"wait":400},
+      "actions": [
+        {"type":"drag","fromSel":"#hA","to":[228,200],"wait":300},
+        {"type":"wait","ms":900},
+        {"type":"drag","fromSel":"#hB","to":[140,134],"wait":300}
+      ]
+    },
+    "assemble": {
+      "actions": [
+        {"type":"drag","fromSel":"#pA","to":[198,68],"wait":400},
+        {"type":"drag","fromSel":"#pB","to":[214,180],"wait":400}
+      ]
+    },
+    "solve": {
+      "actions": [
+        {"type":"drag","fromSel":"#svHandle","to":[150,90],"wait":300},
+        {"type":"wait","ms":1000},
+        {"type":"drag","fromSel":"#svHandle","to":[150,10],"wait":300}
+      ]
+    },
+    "inverse": {
+      "actions": [
+        {"type":"drag","from":[234,189],"to":[252,270],"wait":350},
+        {"type":"drag","from":[100,201],"to":[60,190],"wait":350},
+        {"type":"drag","from":[194,111],"to":[252,190],"wait":350}
+      ]
+    },
+    "triples": {
+      "actions": [
+        {"type":"range","sel":"#trRange","value":2,"wait":350},
+        {"type":"wait","ms":900},
+        {"type":"range","sel":"#trRange","value":3,"wait":350}
+      ]
+    },
+    "apply": {
+      "actions": [
+        {"type":"drag","fromSel":"#apBaseH","to":[192,270],"wait":300},
+        {"type":"wait","ms":1000},
+        {"type":"drag","fromSel":"#apTopH","to":[60,138],"wait":300}
+      ]
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "levels": {
+    "sides": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#sideLHandle",
+          "to": [
+            139,
+            138
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#sideRHandle",
+          "to": [
+            139,
+            138
+          ],
+          "wait": 1200
+        }
+      ],
+      "mis": {
+        "type": "drag",
+        "fromSel": "#sideLHandle",
+        "to": [
+          40,
+          80
+        ],
+        "wait": 600
+      }
+    },
+    "angles": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#angTok",
+          "to": [
+            160,
+            258
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#angTok",
+          "to": [
+            160,
+            258
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#angTok",
+          "to": [
+            160,
+            258
+          ],
+          "wait": 1200
+        }
+      ]
+    },
+    "exterior": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#extTok",
+          "to": [
+            192,
+            35
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#extTok",
+          "to": [
+            197,
+            73
+          ],
+          "wait": 1200
+        }
+      ]
+    },
+    "lines": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#lineP",
+          "to": [
+            100,
+            200
+          ],
+          "wait": 950
+        },
+        {
+          "type": "drag",
+          "fromSel": "#lineP",
+          "to": [
+            165,
+            200
+          ],
+          "wait": 950
+        },
+        {
+          "type": "drag",
+          "fromSel": "#lineP",
+          "to": [
+            141,
+            200
+          ],
+          "wait": 1200
+        }
+      ]
+    },
+    "stable": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#stabB",
+          "to": [
+            210,
+            70
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#stabBraceTok",
+          "to": [
+            160,
+            130
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#stabB",
+          "to": [
+            200,
+            70
+          ],
+          "wait": 1200
+        }
+      ]
+    },
+    "poly": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#polyTok",
+          "to": [
+            204.7,
+            179.5
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#polyTok",
+          "to": [
+            115.3,
+            179.5
+          ],
+          "wait": 1200
+        }
+      ]
+    },
+    "iso": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#isoAxisHandle",
+          "to": [
+            160,
+            44
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "from": [
+            200,
+            140
+          ],
+          "to": [
+            10,
+            140
+          ],
+          "wait": 1200
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "levels": {
+    "cong": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": null,
+          "to": [
+            198,
+            106
+          ],
+          "from": [
+            80,
+            206
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "arc",
+          "center": [
+            198,
+            106
+          ],
+          "r": 67,
+          "from": 17.4,
+          "to": 107.4,
+          "svgSel": "#congSvg",
+          "wait": 1200
+        }
+      ]
+    },
+    "sss": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#sssTok",
+          "toSel": "#sssTarget",
+          "wait": 850
+        },
+        {
+          "type": "drag",
+          "fromSel": "#sssTok",
+          "toSel": "#sssTarget",
+          "wait": 850
+        },
+        {
+          "type": "drag",
+          "fromSel": "#sssTok",
+          "toSel": "#sssTarget",
+          "wait": 1300
+        }
+      ],
+      "mis": {
+        "type": "drag",
+        "fromSel": "#sssTok",
+        "to": [
+          60,
+          140
+        ],
+        "wait": 600
+      }
+    },
+    "sas": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#sasTokS",
+          "toSel": "#sasTargetS",
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#sasTokA",
+          "toSel": "#sasTargetA",
+          "wait": 1300
+        }
+      ]
+    },
+    "apply": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#applyTok1",
+          "to": [
+            64,
+            140
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#applyTok2",
+          "to": [
+            256,
+            140
+          ],
+          "wait": 1300
+        }
+      ]
+    },
+    "axis": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#axisHandle",
+          "to": [
+            160,
+            46
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "from": [
+            195,
+            135
+          ],
+          "to": [
+            25,
+            135
+          ],
+          "wait": 1300
+        }
+      ]
+    },
+    "bisector": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#bisHandle",
+          "to": [
+            160,
+            62
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#bisP",
+          "to": [
+            160,
+            150
+          ],
+          "wait": 1300
+        }
+      ]
+    },
+    "path": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#pathTok",
+          "to": [
+            78,
+            298
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#pathP",
+          "to": [
+            180,
+            188
+          ],
+          "wait": 1300
+        }
+      ]
+    }
+  }
+}

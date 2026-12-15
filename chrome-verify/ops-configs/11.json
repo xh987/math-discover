@@ -1,0 +1,61 @@
+{
+  "levels": {
+    "move": {
+      "mis": {"type":"drag","fromSel":"#chipA","to":[160,40],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#chipA","to":[256,206],"wait":900},
+        {"type":"drag","fromSel":"#chipB","to":[256,206],"wait":900}
+      ],
+      "notes": "同号相加：两个负数箭头依次进槽"
+    },
+    "cancel": {
+      "mis": {"type":"drag","fromSel":"#redStack","to":[255,140],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#redStack","to":[92,110],"wait":900},
+        {"type":"drag","fromSel":"#resultCard","to":[255,95],"wait":900}
+      ],
+      "notes": "异号相加：正负抵消后拖结果"
+    },
+    "subFlip": {
+      "mis": {"type":"drag","fromSel":"#subCard","to":[260,60],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#subCard","to":[172,194],"wait":900},
+        {"type":"drag","fromSel":"#subCard","to":[259,198],"wait":900}
+      ],
+      "notes": "减法转加法：翻牌再走一步"
+    },
+    "mulSign": {
+      "mis": {"type":"drag","fromSel":".minus11[data-i='1']","to":[160,120],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":".minus11[data-i='1']","toSel":".minus11[data-i='0']","wait":900},
+        {"type":"drag","fromSel":"#mulResult","to":[256,182],"wait":900}
+      ],
+      "notes": "乘法符号：两个负号配对后拖结果"
+    },
+    "divFlip": {
+      "mis": {"type":"drag","fromSel":"#fracCard","to":[160,120],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#fracCard","to":[95,181],"wait":900},
+        {"type":"drag","fromSel":"#fracCard","to":[248,181],"wait":900}
+      ],
+      "notes": "除法转乘法：分数翻倒数再算"
+    },
+    "order": {
+      "mis": {"type":"drag","fromSel":"#frame","to":[50,60],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#frame","to":[184,56],"wait":900},
+        {"type":"drag","fromSel":"#prodCard","to":[36,56],"wait":900}
+      ],
+      "notes": "运算顺序：先框乘法，再合并"
+    },
+    "bracket": {
+      "mis": {"type":"drag","fromSel":"#fracA","to":[160,150],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#fracA","to":[129,58],"wait":900},
+        {"type":"drag","fromSel":"#fracB","to":[227,58],"wait":900},
+        {"type":"drag","fromSel":"#multCard","to":[160,60],"wait":900}
+      ],
+      "notes": "括号先算：两块通分后乘进去"
+    }
+  }
+}

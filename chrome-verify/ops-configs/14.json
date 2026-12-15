@@ -1,0 +1,158 @@
+{
+  "levels": {
+    "lang": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#langPiece",
+          "toSel": "#slot0",
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#langPiece",
+          "toSel": "#slot1",
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#langPiece",
+          "toSel": "#slot2",
+          "wait": 1100
+        }
+      ],
+      "mis": {
+        "type": "drag",
+        "fromSel": "#langPiece",
+        "toSel": "#slot2",
+        "wait": 600
+      }
+    },
+    "angle": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#angHandle",
+          "to": [
+            227.68201948942345,
+            41.340058773898974
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#angHandle",
+          "to": [
+            160,
+            20
+          ],
+          "wait": 1100
+        }
+      ]
+    },
+    "pair": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#pairHandle",
+          "to": [
+            150,
+            30
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#pairHandle",
+          "to": [
+            30,
+            150
+          ],
+          "wait": 1100
+        }
+      ]
+    },
+    "cross": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#crossTok1",
+          "toSel": "#crossTarget3",
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#crossTok2",
+          "toSel": "#crossTarget2",
+          "wait": 1100
+        }
+      ]
+    },
+    "perp": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#perpP",
+          "to": [
+            160,
+            70
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#perpQ",
+          "to": [
+            240,
+            210
+          ],
+          "wait": 1100
+        }
+      ]
+    },
+    "parallel": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#paraHandle",
+          "to": [
+            304,
+            92
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#paraBadge",
+          "to": [
+            220,
+            152
+          ],
+          "wait": 1100
+        }
+      ]
+    },
+    "parallel2": {
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#p2Tok1",
+          "to": [
+            168.1,
+            186.5
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#p2Tok2",
+          "to": [
+            223.8,
+            186.5
+          ],
+          "wait": 1100
+        }
+      ]
+    }
+  }
+}

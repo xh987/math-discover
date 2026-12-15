@@ -1,0 +1,196 @@
+{
+  "levels": {
+    "mult": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#chip3",
+        "to": [
+          250,
+          230
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#chip3",
+          "to": [
+            41,
+            70
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "3颗一组拖进4个盘子"
+    },
+    "table": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#tHandleH",
+        "to": [
+          200,
+          190
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#tHandleW",
+          "to": [
+            250,
+            82
+          ],
+          "wait": 1400
+        },
+        {
+          "type": "drag",
+          "fromSel": "#tHandleH",
+          "to": [
+            154,
+            200
+          ],
+          "wait": 1000
+        }
+      ],
+      "notes": "先拉宽到8，再拉高到7"
+    },
+    "divide": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#chip0",
+        "to": [
+          64,
+          225
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#chip0",
+          "to": [
+            64,
+            72
+          ],
+          "wait": 700
+        },
+        {
+          "type": "drag",
+          "fromSel": "#chip1",
+          "to": [
+            160,
+            72
+          ],
+          "wait": 700
+        },
+        {
+          "type": "drag",
+          "fromSel": "#chip2",
+          "to": [
+            256,
+            72
+          ],
+          "wait": 800
+        }
+      ],
+      "notes": "三组4颗分别进三个篮子"
+    },
+    "remainder": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#grp0",
+        "to": [
+          120,
+          120
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#grp0",
+          "to": [
+            248,
+            41
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#singleCandy",
+          "to": [
+            63,
+            207
+          ],
+          "wait": 700
+        }
+      ],
+      "notes": "装3袋后把剩的1颗拖进余数盒"
+    },
+    "check": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#jumper",
+        "to": [
+          0,
+          90
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#jumper",
+          "to": [
+            91,
+            90
+          ],
+          "wait": 1500
+        },
+        {
+          "type": "drag",
+          "fromSel": "#jumper",
+          "to": [
+            298,
+            90
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "数轴从0跳到6，再跳到24"
+    },
+    "apply": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#apChip0",
+        "to": [
+          160,
+          220
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#apChip0",
+          "to": [
+            32,
+            53
+          ],
+          "wait": 700
+        },
+        {
+          "type": "drag",
+          "fromSel": "#apChip1",
+          "to": [
+            148,
+            53
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "五组4个分别装进5个盘子"
+    }
+  }
+}

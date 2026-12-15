@@ -1,0 +1,352 @@
+{
+  "levels": {
+    "tenths": {
+      "mis": {
+        "type": "paint",
+        "sels": [
+          "#tenthBar .tseg[data-i='0']"
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "paint",
+          "sels": [
+            "#tenthBar .tseg[data-i='0']"
+          ],
+          "wait": 1050
+        },
+        {
+          "type": "paint",
+          "sels": [
+            "#tenthBar .tseg[data-i='1']",
+            "#tenthBar .tseg[data-i='2']",
+            "#tenthBar .tseg[data-i='3']",
+            "#tenthBar .tseg[data-i='4']"
+          ],
+          "wait": 1100
+        },
+        {
+          "type": "paint",
+          "sels": [
+            "#tenthBar .tseg[data-i='5']",
+            "#tenthBar .tseg[data-i='6']",
+            "#tenthBar .tseg[data-i='7']",
+            "#tenthBar .tseg[data-i='8']",
+            "#tenthBar .tseg[data-i='9']"
+          ],
+          "wait": 1400
+        }
+      ]
+    },
+    "hundredths": {
+      "mis": {
+        "type": "paint",
+        "sels": [
+          "#hundredGrid .hcell[data-i='0']",
+          "#hundredGrid .hcell[data-i='1']",
+          "#hundredGrid .hcell[data-i='2']",
+          "#hundredGrid .hcell[data-i='3']",
+          "#hundredGrid .hcell[data-i='4']"
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "paint",
+          "sels": [
+            "#hundredGrid .hcell[data-i='0']",
+            "#hundredGrid .hcell[data-i='1']",
+            "#hundredGrid .hcell[data-i='2']",
+            "#hundredGrid .hcell[data-i='3']",
+            "#hundredGrid .hcell[data-i='4']",
+            "#hundredGrid .hcell[data-i='5']",
+            "#hundredGrid .hcell[data-i='6']",
+            "#hundredGrid .hcell[data-i='7']",
+            "#hundredGrid .hcell[data-i='8']",
+            "#hundredGrid .hcell[data-i='9']"
+          ],
+          "wait": 1050
+        },
+        {
+          "type": "paint",
+          "sels": [
+            "#hundredGrid .hcell[data-i='10']",
+            "#hundredGrid .hcell[data-i='11']",
+            "#hundredGrid .hcell[data-i='12']",
+            "#hundredGrid .hcell[data-i='13']",
+            "#hundredGrid .hcell[data-i='14']",
+            "#hundredGrid .hcell[data-i='15']",
+            "#hundredGrid .hcell[data-i='16']",
+            "#hundredGrid .hcell[data-i='17']",
+            "#hundredGrid .hcell[data-i='18']",
+            "#hundredGrid .hcell[data-i='19']",
+            "#hundredGrid .hcell[data-i='20']",
+            "#hundredGrid .hcell[data-i='21']",
+            "#hundredGrid .hcell[data-i='22']",
+            "#hundredGrid .hcell[data-i='23']",
+            "#hundredGrid .hcell[data-i='24']"
+          ],
+          "wait": 1100
+        },
+        {
+          "type": "paint",
+          "sels": [
+            "#hundredGrid .hcell[data-i='25']",
+            "#hundredGrid .hcell[data-i='26']",
+            "#hundredGrid .hcell[data-i='27']",
+            "#hundredGrid .hcell[data-i='28']",
+            "#hundredGrid .hcell[data-i='29']",
+            "#hundredGrid .hcell[data-i='30']",
+            "#hundredGrid .hcell[data-i='31']",
+            "#hundredGrid .hcell[data-i='32']",
+            "#hundredGrid .hcell[data-i='33']",
+            "#hundredGrid .hcell[data-i='34']",
+            "#hundredGrid .hcell[data-i='35']",
+            "#hundredGrid .hcell[data-i='36']",
+            "#hundredGrid .hcell[data-i='37']",
+            "#hundredGrid .hcell[data-i='38']",
+            "#hundredGrid .hcell[data-i='39']",
+            "#hundredGrid .hcell[data-i='40']",
+            "#hundredGrid .hcell[data-i='41']",
+            "#hundredGrid .hcell[data-i='42']",
+            "#hundredGrid .hcell[data-i='43']",
+            "#hundredGrid .hcell[data-i='44']",
+            "#hundredGrid .hcell[data-i='45']",
+            "#hundredGrid .hcell[data-i='46']",
+            "#hundredGrid .hcell[data-i='47']",
+            "#hundredGrid .hcell[data-i='48']",
+            "#hundredGrid .hcell[data-i='49']",
+            "#hundredGrid .hcell[data-i='50']",
+            "#hundredGrid .hcell[data-i='51']",
+            "#hundredGrid .hcell[data-i='52']",
+            "#hundredGrid .hcell[data-i='53']",
+            "#hundredGrid .hcell[data-i='54']",
+            "#hundredGrid .hcell[data-i='55']",
+            "#hundredGrid .hcell[data-i='56']",
+            "#hundredGrid .hcell[data-i='57']",
+            "#hundredGrid .hcell[data-i='58']",
+            "#hundredGrid .hcell[data-i='59']",
+            "#hundredGrid .hcell[data-i='60']",
+            "#hundredGrid .hcell[data-i='61']",
+            "#hundredGrid .hcell[data-i='62']",
+            "#hundredGrid .hcell[data-i='63']",
+            "#hundredGrid .hcell[data-i='64']",
+            "#hundredGrid .hcell[data-i='65']",
+            "#hundredGrid .hcell[data-i='66']",
+            "#hundredGrid .hcell[data-i='67']",
+            "#hundredGrid .hcell[data-i='68']",
+            "#hundredGrid .hcell[data-i='69']",
+            "#hundredGrid .hcell[data-i='70']",
+            "#hundredGrid .hcell[data-i='71']",
+            "#hundredGrid .hcell[data-i='72']",
+            "#hundredGrid .hcell[data-i='73']",
+            "#hundredGrid .hcell[data-i='74']",
+            "#hundredGrid .hcell[data-i='75']",
+            "#hundredGrid .hcell[data-i='76']",
+            "#hundredGrid .hcell[data-i='77']",
+            "#hundredGrid .hcell[data-i='78']",
+            "#hundredGrid .hcell[data-i='79']",
+            "#hundredGrid .hcell[data-i='80']",
+            "#hundredGrid .hcell[data-i='81']",
+            "#hundredGrid .hcell[data-i='82']",
+            "#hundredGrid .hcell[data-i='83']",
+            "#hundredGrid .hcell[data-i='84']",
+            "#hundredGrid .hcell[data-i='85']",
+            "#hundredGrid .hcell[data-i='86']",
+            "#hundredGrid .hcell[data-i='87']",
+            "#hundredGrid .hcell[data-i='88']",
+            "#hundredGrid .hcell[data-i='89']",
+            "#hundredGrid .hcell[data-i='90']",
+            "#hundredGrid .hcell[data-i='91']",
+            "#hundredGrid .hcell[data-i='92']",
+            "#hundredGrid .hcell[data-i='93']",
+            "#hundredGrid .hcell[data-i='94']",
+            "#hundredGrid .hcell[data-i='95']",
+            "#hundredGrid .hcell[data-i='96']",
+            "#hundredGrid .hcell[data-i='97']",
+            "#hundredGrid .hcell[data-i='98']",
+            "#hundredGrid .hcell[data-i='99']"
+          ],
+          "wait": 1600
+        }
+      ]
+    },
+    "read": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#d6",
+        "to": [
+          223,
+          62
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#d3",
+          "to": [
+            97,
+            62
+          ],
+          "wait": 500
+        },
+        {
+          "type": "drag",
+          "fromSel": "#d6",
+          "to": [
+            223,
+            62
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#v03",
+          "to": [
+            160,
+            282
+          ],
+          "wait": 800
+        }
+      ]
+    },
+    "toDecimal": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#frCard",
+        "to": [
+          270,
+          220
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#frCard",
+          "to": [
+            214,
+            69
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#decMarker",
+          "to": [
+            223,
+            214
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "toFraction": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#den100",
+        "to": [
+          240,
+          105
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#tfCard",
+          "to": [
+            163,
+            60
+          ],
+          "wait": 500
+        },
+        {
+          "type": "drag",
+          "fromSel": "#den10",
+          "to": [
+            240,
+            105
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#div2",
+          "to": [
+            174,
+            282
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "compare": {
+      "mis": {
+        "type": "range",
+        "sel": "#subRange",
+        "value": 12,
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#subRange",
+          "value": 25,
+          "wait": 700
+        },
+        {
+          "type": "drag",
+          "fromSel": "#bigFlag",
+          "to": [
+            232,
+            90
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "mixed": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#quarterPiece",
+        "to": [
+          160,
+          178
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#halfPiece",
+          "to": [
+            160,
+            178
+          ],
+          "wait": 500
+        },
+        {
+          "type": "drag",
+          "fromSel": "#quarterPiece",
+          "to": [
+            160,
+            178
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#name34",
+          "to": [
+            160,
+            178
+          ],
+          "wait": 900
+        }
+      ]
+    }
+  }
+}

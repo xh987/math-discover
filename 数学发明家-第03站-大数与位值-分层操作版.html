@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 分层操作版</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#D99A12; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:var(--blue);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  .home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.14em;font-weight:800;color:var(--muted);min-width:0;}
+  .brand-mark{
+    width:22px;height:22px;flex:none;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--blue);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;flex:none;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:33px;line-height:1.12;letter-spacing:-.02em;margin:11px 0 6px;font-weight:900;
+  }
+  .home h1 em{color:var(--blue);font-style:normal;}
+  .home-sub{font-size:11.5px;line-height:1.55;color:#4C453A;margin:0;max-width:320px;}
+  .home-progress{margin-top:10px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--blue);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+  .station{
+    position:relative;min-height:80px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--blue));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:7px 9px 6px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:66px;}
+  .station:nth-child(even){transform:translateY(10px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(12px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#F1F8F3;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--blue));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:14.5px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--blue));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  .level{height:100%;display:flex;flex-direction:column;--accent:var(--blue);}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 16px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.13em;font-weight:800;color:var(--accent);}
+  .ops-chip{
+    font-size:9px;letter-spacing:.05em;font-weight:800;color:#125E52;
+    background:#E5F1EA;border:1.5px solid #BFDCCF;border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:21px;line-height:1.2;margin:3px 0 3px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:11.5px;line-height:1.5;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .step-strip{display:flex;align-items:center;gap:3px;margin-top:6px;flex-wrap:nowrap;overflow:hidden;}
+  .step-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(37,33,27,.25);
+    border-radius:999px;padding:2px 6px 2px 3px;font-size:9px;font-weight:800;color:var(--muted);
+    background:#fff;transition:all .18s;white-space:nowrap;
+  }
+  .step-pill b{
+    width:14px;height:14px;border-radius:50%;background:rgba(37,33,27,.12);
+    display:flex;align-items:center;justify-content:center;font-size:8px;flex:none;
+  }
+  .step-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .step-pill.on b{background:rgba(255,255,255,.3);color:#fff;}
+  .step-pill.done{background:#E5F1EA;border-color:#BFDCCF;color:#125E52;}
+  .step-pill.done b{background:var(--teal);color:#fff;}
+  .step-arrow{color:rgba(37,33,27,.28);font-size:10px;font-weight:900;flex:none;}
+  .stage{margin-top:7px;}
+  .stage-pass .panel{border-color:var(--teal);box-shadow:3px 3px 0 var(--teal);background:#F5FBF8;}
+  .feedback{
+    margin-top:8px;min-height:46px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:7px 10px;font-size:11.5px;line-height:1.48;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:8px 16px 12px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  .panel{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 10px;
+  }
+  .panel.tight{padding:7px 9px 8px;}
+  .panel-title{font-size:9px;letter-spacing:.11em;font-weight:800;color:var(--muted);text-align:center;margin-bottom:4px;}
+  .mini-caption{font-size:9px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.4;}
+  .board-svg{
+    display:block;width:100%;max-width:300px;height:auto;margin:1px auto 0;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .board-svg.wide{max-width:312px;}
+  .readout{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:6px;padding-top:5px;border-top:1.5px dashed rgba(37,33,27,.25);
+    font-size:11px;font-weight:800;color:#4A4338;line-height:1.25;
+  }
+  .readout .bigv{font-size:21px;line-height:1;color:var(--accent);margin-right:2px;font-variant-numeric:tabular-nums;}
+  .duo-readout{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;padding-top:5px;
+    border-top:1.5px dashed rgba(37,33,27,.25);text-align:center;
+  }
+  .duo-readout span{font-size:9.5px;font-weight:800;color:#4A4338;line-height:1.2;}
+  .duo-readout b{display:block;font-size:19px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .target-chip{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    border:1.5px solid var(--ink);background:#FFF3D6;border-radius:999px;
+    padding:2px 9px;font-size:10px;font-weight:800;margin:0 auto 1px;width:max-content;max-width:100%;
+  }
+  .live-formula{
+    text-align:center;font-size:18px;font-weight:900;letter-spacing:.02em;margin-top:5px;
+    font-variant-numeric:tabular-nums;
+  }
+  .textlink{
+    display:block;margin:3px auto 0;border:none;background:none;padding:2px 8px;
+    font-size:9.5px;font-weight:800;color:var(--muted);text-decoration:underline;
+    text-underline-offset:3px;cursor:pointer;
+  }
+
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:18px 17px 15px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    min-width:82px;height:82px;margin:9px auto 8px;padding:0 10px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:24px;font-weight:900;
+    line-height:1;font-family:"Songti SC","STSong",serif;white-space:nowrap;
+  }
+  .comp-badge.small{font-size:17px;letter-spacing:.02em;}
+  .completion h2{font-size:22px;margin:0 0 6px;line-height:1.25;font-family:"Songti SC","STSong",serif;font-weight:900;}
+  .completion .comp-body{font-size:11.5px;line-height:1.6;color:#4A4338;margin:0 0 10px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:7px 9px;text-align:left;margin-bottom:12px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .ops-chip{font-size:12px;padding:3px 12px;}
+    .mission h2{font-size:clamp(26px,2.5vw,34px);margin:5px 0 6px;}
+    .mission p{font-size:15px;line-height:1.62;}
+    .step-strip{gap:7px;margin-top:10px;flex-wrap:wrap;overflow:visible;}
+    .step-pill{font-size:12px;padding:3px 12px 3px 5px;gap:6px;}
+    .step-pill b{width:21px;height:21px;font-size:11px;}
+    .step-arrow{font-size:14px;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .panel{padding:14px 18px;border-radius:16px;}
+    .panel-title{font-size:12px;margin-bottom:8px;}
+    .mini-caption{font-size:12px;margin-top:7px;}
+    .readout{margin-top:10px;padding-top:9px;font-size:14px;gap:14px;}
+    .readout .bigv{font-size:27px;}
+    .duo-readout span{font-size:12.5px;}
+    .duo-readout b{font-size:26px;}
+    .target-chip{font-size:13px;padding:5px 14px;margin-bottom:6px;border-width:2px;}
+    .live-formula{font-size:23px!important;margin-top:8px;}
+    .textlink{min-height:48px;padding:8px 12px;font-size:13px;line-height:1.4;}
+    .range-grid{grid-template-columns:36px 1fr 46px;gap:6px 10px;font-size:13px;}
+    .range-grid output{font-size:15px;}
+    input[type=range]{height:56px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:32px;margin-top:-12.5px;border-radius:8px;}
+    input[type=range]::-moz-range-thumb{width:30px;height:32px;}
+    .stage .board-svg{width:100%;max-width:100%!important;height:auto;max-height:min(52vh,560px);margin-top:4px;}
+
+    .overlay{padding:24px;}
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{min-width:104px;height:104px;font-size:31px;}
+    .comp-badge.small{font-size:23px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.panel{width:100%;}
+    .stage .board-svg{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+
+  const $ = (s,r=document) => r.querySelector(s);
+  const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+  function svgPoint(svg, e){
+    const p = svg.createSVGPoint();
+    p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function dist(a,b,c,d){ return Math.hypot(a-c, b-d); }
+  function padDraggables(){
+    const NS = "http://www.w3.org/2000/svg";
+    function placePad(g){
+      if(!g.isConnected) return;
+      let r = null;
+      for(const c of g.children){ if(c.dataset && c.dataset.hitpad){ r = c; break; } }
+      if(r) r.remove();
+      let bb; try{ bb = g.getBBox(); }catch(e){ return; }
+      if(!isFinite(bb.width) || !isFinite(bb.height)) return;
+      const w = Math.max(46, bb.width || 0), h = Math.max(46, bb.height || 0);
+      if(!r){
+        r = document.createElementNS(NS, "rect");
+        r.dataset.hitpad = "1";
+        r.setAttribute("fill", "#fff"); r.setAttribute("fill-opacity", "0");
+      }
+      r.setAttribute("x", bb.x + bb.width/2 - w/2);
+      r.setAttribute("y", bb.y + bb.height/2 - h/2);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      g.appendChild(r);
+    }
+    $$("#app svg").forEach(svg => $$("g", svg).forEach(g => {
+      if(g.dataset.hitpad) return;
+      const cs = getComputedStyle(g);
+      if(!/grab|grabbing|resize|move/.test(cs.cursor)) return;
+      const p = g.parentElement;
+      if(p && p.tagName.toLowerCase() === "g" && getComputedStyle(p).cursor === cs.cursor) return;
+      g.dataset.hitpad = "1";
+      placePad(g);
+    }));
+    if(!padDraggables.timer){
+      padDraggables.timer = setInterval(() => {
+        $$("#app svg g[data-hitpad]").forEach(placePad);
+      }, 150);
+    }
+  }
+const STATION = {
+  no:"03", short:"大数与位值", storeKey:"math-inventor-s03-ops-v2",
+  accent:"#74548C",
+  colors:["#35658F","#1D7F70","#D94F2B","#74548C","#4C7A43","#D99A12","#35658F"],
+  h1:'一万，<br>到底<em>有多大</em>？',
+  sub:"没有选择题，也没有填空。拨数位、插分级线、拖数字占位、比位数，把十进制、位值和 0 的作用亲手做出来。",
+  levels:[
+    {id:"carry999", no:"01", title:"999 再加 1", invention:"满十进一", mini:"一路进位，变成 1000",
+     copy:{badge:"1000", cls:"small", title:"你造出了十进制",
+       body:"个位 9 加 1 满十，进到十位；十位也满十，再进百位；百位满十，进千位。999 加 1，就变成了 1000。",
+       take:"满十进一，一位一位往上长。"}},
+    {id:"place352", no:"02", title:"数字站在哪一位", invention:"位值", mini:"3 在百位，就是 300",
+     copy:{badge:"352", cls:"small", title:"你分清了位值",
+       body:"同样是数字 3，站在百位就表示 300，站在个位只表示 3。位置决定它有多大。352 里的 3，就是 3 个百。",
+       take:"同一个数字，位置不同，大小不同。"}},
+    {id:"zero3005", no:"03", title:"0 占住空位", invention:"0 占位", mini:"三千零五，写作 3005",
+     copy:{badge:"3005", cls:"small", title:"你用 0 占住了空位",
+       body:"三千零五，百位和十位都是空的。你用两个 0 站住位置，写成 3005；少一个 0，就变成别的数了。",
+       take:"空位不能空着，要用 0 占位。"}},
+    {id:"compare", no:"04", title:"比一比大小", invention:"先比位数", mini:"999 和 1000，谁大",
+     copy:{badge:"999<1000", cls:"small", title:"你找到了比大小的顺序",
+       body:"先看位数，四位数比三位数大；位数相同，再从最高位一位一位比。999 < 1000，4567 < 4657，3800 > 3080。",
+       take:"先比位数，再比最高位。"}},
+    {id:"group", no:"05", title:"每四位一级", invention:"分级", mini:"250000，改写成 25 万",
+     copy:{badge:"25 万", cls:"small", title:"你发明了分级",
+       body:"从右往左每四位插一根分级线，250000 就分成 25 和 0000。个级全是 0，可以省略，写成 25 万。",
+       take:"每四位一级，个级是 0 就省略成“万”。"}},
+    {id:"read4080", no:"06", title:"读法与 0", invention:"读零规则", mini:"四千零八十，写作 4080",
+     copy:{badge:"4080", cls:"small", title:"0 的位置决定怎么读",
+       body:"四千零八十：千位 4，百位 0，十位 8，个位 0。百位的 0 要读“零”，末尾的 0 不读，所以写作 4080。",
+       take:"中间的空位读零，末尾的 0 不读。"}},
+    {id:"tenThousand", no:"07", title:"十个一千", invention:"万位", mini:"10×1000，满十进万",
+     copy:{badge:"1 万", cls:"small", title:"十个一千，就是一万元",
+       body:"一千一千地数，满十千就进到万位。10 × 1000 = 10000，也就是 1 万。",
+       take:"十个一千是一万，满十进一。"}}
+  ]
+};
+document.title = "数学发明家 · 第03站 大数与位值 · 分层操作版";
+const LEVEL_VIEWS = {};
+/* ================= 第 1 关：999 + 1 ================= */
+LEVEL_VIEWS.carry999 = function(d){
+  const STEPS = [
+    {name:"个位加 1", instruction:"把“1”拖进<b>个位</b>，看看 9 加 1 会怎样。"},
+    {name:"十位进 1", instruction:"个位满十了。把“进 1”拖进<b>十位</b>。"},
+    {name:"百位进 1", instruction:"十位也满了。最后把“进 1”拖进<b>百位</b>。"}
+  ];
+  const COLS = [{k:"q",label:"千",x:14},{k:"b",label:"百",x:84},{k:"s",label:"十",x:154},{k:"g",label:"个",x:224}];
+  let digits = {q:0,b:9,s:9,g:9};
+  return {
+    title:"999 加 1，一路进位",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">数位表 · 从个位开始加</div>
+      <svg class="board-svg wide" id="c999Svg" viewBox="0 0 320 248" preserveAspectRatio="xMidYMid meet" aria-label="在数位表上完成连续进位">
+        ${COLS.map(c=>`<g>
+          <rect x="${c.x}" y="26" width="64" height="76" rx="7" fill="#fff" stroke="rgba(37,33,27,.4)" stroke-width="2"/>
+          <text x="${c.x+32}" y="20" text-anchor="middle" font-size="10" font-weight="800" fill="#7B7164">${c.label}位</text>
+          <text id="c999${c.k}" x="${c.x+32}" y="80" text-anchor="middle" font-size="32" font-weight="900" fill="#25211B">${digits[c.k]}</text>
+        </g>`).join("")}
+        <g id="cube1" style="cursor:grab">
+          <rect x="26" y="180" width="40" height="40" rx="7" fill="#CFE8DC" stroke="#25211B" stroke-width="2"/>
+          <text x="46" y="207" text-anchor="middle" font-size="18" font-weight="900" fill="#125E52">1</text>
+          <text x="46" y="236" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">加 1</text>
+        </g>
+        <g id="carryChip" opacity="0" style="cursor:grab">
+          <rect x="154" y="128" width="42" height="34" rx="8" fill="#FBE3B8" stroke="#25211B" stroke-width="2"/>
+          <text x="175" y="150" text-anchor="middle" font-size="12" font-weight="900" fill="#8A6512">进 1</text>
+        </g>
+        <text id="c999Formula" x="160" y="170" text-anchor="middle" font-size="14" font-weight="900" fill="#35658F">999 + 1 = ?</text>
+      </svg>
+      <div class="readout">
+        <span id="c999Stage">个位 9 + 1</span>
+        <span>结果是 <b class="bigv" id="c999Val">999</b></span>
+      </div>
+      <div class="mini-caption">个位满十进十位，十位满十进百位</div>
+    </div>`,
+    lead:"先把“1”拖进个位。",
+    bind(dd, setStep){
+      const svg = $("#c999Svg");
+      let step = 0, busy = false, drag = null, chipCX = 175;
+
+      function draw(){
+        ["q","b","s","g"].forEach(k => {
+          const el = $("#c999"+k);
+          el.textContent = digits[k] === 10 ? "10" : digits[k];
+          el.setAttribute("fill", digits[k] === 10 ? "#D94F2B" : "#25211B");
+        });
+        const val = (digits.q===10?1:digits.q)*1000 + (digits.b===10?0:digits.b)*100 + (digits.s===10?0:digits.s)*10 + (digits.g===10?0:digits.g);
+        $("#c999Val").textContent = digits.q===10 ? "1000" : val;
+      }
+      function placeChip(cx){
+        chipCX = cx;
+        $("#carryChip rect").setAttribute("x", cx-21);
+        $("#carryChip text").setAttribute("x", cx);
+      }
+      $("#cube1").addEventListener("pointerdown", e => {
+        if(dd.done || busy || step !== 0) return;
+        e.preventDefault();
+        const p = svgPoint(svg,e);
+        drag = {kind:"cube", el:$("#cube1"), sx:p.x, sy:p.y, dx:0, dy:0};
+      }, {signal:state.abort.signal});
+      $("#carryChip").addEventListener("pointerdown", e => {
+        if(dd.done || busy || step === 0 || step === 3) return;
+        e.preventDefault();
+        const p = svgPoint(svg,e);
+        drag = {kind:"chip", el:$("#carryChip"), sx:p.x, sy:p.y, dx:0, dy:0};
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!drag || dd.done) return;
+        const p = svgPoint(svg,e);
+        drag.dx = p.x - drag.sx; drag.dy = p.y - drag.sy;
+        drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+      }, {signal:state.abort.signal});
+
+      function finishDrop(){
+        if(drag.kind === "cube"){
+          const cx = 46 + drag.dx, cy = 200 + drag.dy;
+          if(dist(cx,cy,256,64) < 46){
+            digits.g = 10; draw();
+            $("#cube1").style.display = "none";
+            busy = true;
+            setFeedback("<b>个位 9 + 1 = 10</b>，满十了！", "good");
+            setTimeout(() => {
+              if(dd.done) return;
+              digits.g = 0; draw();
+              $("#carryChip").setAttribute("opacity","1");
+              placeChip(172);
+              busy = false; step = 1;
+              setStep(1, STEPS[1].instruction);
+              setFeedback("个位留 0，把“进 1”拖进十位。", "");
+            }, 700);
+          }else{
+            $("#cube1").setAttribute("transform","translate(0,0)");
+            setFeedback("把“1”拖进最右边的个位框。", "");
+          }
+        }else{
+          const cx = chipCX + drag.dx, cy = 145 + drag.dy;
+          const targetX = step === 1 ? 186 : 116;
+          const targetName = step === 1 ? "十位" : "百位";
+          if(dist(cx,cy,targetX,64) < 44){
+            if(step === 1){
+              digits.s = 10; draw(); busy = true;
+              setFeedback("<b>十位 9 + 1 = 10</b>，又满十了！", "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                digits.s = 0; draw();
+                placeChip(116);
+                $("#carryChip").setAttribute("transform","translate(0,0)");
+                busy = false; step = 2;
+                setStep(2, STEPS[2].instruction);
+                setFeedback("十位留 0，把“进 1”拖进百位。", "");
+              }, 700);
+            }else{
+              digits.b = 10; draw(); busy = true;
+              setFeedback("<b>百位 9 + 1 = 10</b>，最后进到千位！", "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                digits.b = 0; digits.q = 1; draw();
+                $("#carryChip").style.display = "none";
+                $("#c999Formula").textContent = "999 + 1 = 1000";
+                $("#c999Stage").textContent = "千位写 1";
+                $("#c999Val").textContent = "1000";
+                passLevel(dd, "999+1=1000：个位、十位、百位接连满十，一路进到千位。");
+              }, 800);
+            }
+          }else{
+            drag.el.setAttribute("transform","translate(0,0)");
+            setFeedback(`把“进 1”拖进${targetName}框。`, "");
+          }
+        }
+        drag = null;
+      }
+      window.addEventListener("pointerup", () => { if(drag && !dd.done) finishDrop(); }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => {
+        if(drag) drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+      draw();
+    }
+  };
+};
+
+/* ================= 第 2 关：352 位值 ================= */
+LEVEL_VIEWS.place352 = function(d){
+  const STEPS = [
+    {name:"3 进百位", instruction:"把数字 <b>3</b> 拖进<b>百位</b>，看看它表示多少。"},
+    {name:"5 进十位", instruction:"把 <b>5</b> 拖进<b>十位</b>。"},
+    {name:"2 进个位", instruction:"把 <b>2</b> 拖进<b>个位</b>，拼出 352。"}
+  ];
+  const slots = [{l:"百",x:40,d:"3",v:300},{l:"十",x:130,d:"5",v:50},{l:"个",x:220,d:"2",v:2}];
+  const tiles = [{d:"3",x:40},{d:"5",x:130},{d:"2",x:220}];
+  return {
+    title:"同一个数字，位置不同",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">把数字拖进数位表</div>
+      <svg class="board-svg wide" id="p352Svg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" aria-label="把数字拖进百十个位">
+        ${slots.map(s=>`<g>
+          <rect x="${s.x}" y="34" width="70" height="76" rx="8" fill="#fff" stroke="rgba(37,33,27,.4)" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="${s.x+35}" y="26" text-anchor="middle" font-size="10" font-weight="800" fill="#7B7164">${s.l}位</text>
+          <text id="slot${s.l}" x="${s.x+35}" y="86" text-anchor="middle" font-size="34" font-weight="900" fill="#35658F" opacity="0">${s.d}</text>
+          <text id="val${s.l}" x="${s.x+35}" y="128" text-anchor="middle" font-size="10" font-weight="800" fill="#1D7F70" opacity="0">${s.v===300?"= 300":s.v===50?"= 50":"= 2"}</text>
+        </g>`).join("")}
+        <text id="p352Sum" x="160" y="156" text-anchor="middle" font-size="13" font-weight="900" fill="#35658F">300 + 50 + 2 = ?</text>
+        ${tiles.map((t,i)=>`<g id="tile352${i}" style="cursor:grab">
+          <rect x="${t.x}" y="172" width="70" height="52" rx="9" fill="#FBE3B8" stroke="#25211B" stroke-width="2"/>
+          <text x="${t.x+35}" y="208" text-anchor="middle" font-size="24" font-weight="900" fill="#25211B">${t.d}</text>
+        </g>`).join("")}
+      </svg>
+      <div class="readout">
+        <span>已放 <b class="bigv" id="p352N">0</b> 位</span>
+        <span>读作 <b id="p352Val">?</b></span>
+      </div>
+      <div class="mini-caption">百位的 3 表示 300，个位的 3 只表示 3</div>
+    </div>`,
+    lead:"先把 3 拖进百位。",
+    bind(dd, setStep){
+      const svg = $("#p352Svg");
+      let step = 0, placed = 0, busy = false, drag = null;
+      tiles.forEach((t,i) => {
+        const el = $("#tile352"+i);
+        el.addEventListener("pointerdown", e => {
+          if(dd.done || busy || el.style.display === "none") return;
+          if(i !== step){
+            setFeedback(`现在先放“${tiles[step].d}”，把它拖进${slots[step].l}位。`, "");
+            return;
+          }
+          e.preventDefault();
+          const p = svgPoint(svg,e);
+          drag = {el, t, i, sx:p.x, sy:p.y, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+      });
+      window.addEventListener("pointermove", e => {
+        if(!drag || dd.done) return;
+        const p = svgPoint(svg,e);
+        drag.dx = p.x - drag.sx; drag.dy = p.y - drag.sy;
+        drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!drag || dd.done) return;
+        const s = slots[drag.i];
+        const cx = drag.t.x + 35 + drag.dx, cy = 198 + drag.dy;
+        if(dist(cx,cy,s.x+35,72) < 44){
+          drag.el.style.display = "none";
+          $("#slot"+s.l).setAttribute("opacity","1");
+          $("#val"+s.l).setAttribute("opacity","1");
+          placed++;
+          $("#p352N").textContent = placed;
+          const partial = placed === 1 ? "3 个百 = 300" : placed === 2 ? "300 + 50" : "300 + 50 + 2 = 352";
+          $("#p352Val").textContent = placed === 3 ? "352" : partial;
+          if(placed === 3){
+            $("#p352Sum").textContent = "300 + 50 + 2 = 352";
+            setFeedback("<b>352</b>：3 个百、5 个十、2 个一。", "good");
+            passLevel(dd, "352 里的 3 在百位，表示 300；5 在十位表示 50；2 在个位表示 2。");
+          }else{
+            step = placed;
+            setStep(step, STEPS[step].instruction);
+            setFeedback(placed === 1 ? "<b>3 在百位，就是 300</b>。继续放 5。" : "再放 2 到个位。", "good");
+          }
+        }else{
+          setFeedback(`把“${s.d}”拖进${s.l}位框。`, "");
+        }
+        drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => {
+        if(drag) drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+/* ================= 第 3 关：三千零五 → 3005 ================= */
+LEVEL_VIEWS.zero3005 = function(d){
+  const STEPS = [
+    {name:"3 进千位", instruction:"把 <b>3</b> 拖进千位。"},
+    {name:"两个 0 占位", instruction:"把两个 <b>0</b> 分别拖进百位和十位，把空位占住。"},
+    {name:"5 进个位", instruction:"最后把 <b>5</b> 拖进个位。"}
+  ];
+  const slots = [{l:"千",x:15},{l:"百",x:88},{l:"十",x:161},{l:"个",x:234}];
+  const tiles = [{d:"3",x:15},{d:"0",x:88},{d:"0",x:161},{d:"5",x:234}];
+  return {
+    title:"三千零五，怎么写",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">读作：三千零五</div>
+      <svg class="board-svg wide" id="z3005Svg" viewBox="0 0 320 238" preserveAspectRatio="xMidYMid meet" aria-label="用两个零占住空位">
+        ${slots.map(s=>`<g>
+          <rect x="${s.x}" y="32" width="66" height="76" rx="7" fill="#fff" stroke="rgba(37,33,27,.4)" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="${s.x+33}" y="24" text-anchor="middle" font-size="10" font-weight="800" fill="#7B7164">${s.l}位</text>
+          <text id="zSlot${s.l}" x="${s.x+33}" y="84" text-anchor="middle" font-size="33" font-weight="900" fill="#35658F" opacity="0"></text>
+        </g>`).join("")}
+        <text id="zNow" x="160" y="138" text-anchor="middle" font-size="16" font-weight="900" fill="#35658F">写作：?</text>
+        ${tiles.map((t,i)=>`<g id="zTile${i}" style="cursor:grab">
+          <rect x="${t.x}" y="158" width="66" height="54" rx="9" fill="#FBE3B8" stroke="#25211B" stroke-width="2"/>
+          <text x="${t.x+33}" y="196" text-anchor="middle" font-size="24" font-weight="900" fill="#25211B">${t.d}</text>
+        </g>`).join("")}
+      </svg>
+      <div class="readout">
+        <span>已占 <b class="bigv" id="zN">0</b> / 4 位</span>
+        <span>空位要有 0</span>
+      </div>
+      <div class="mini-caption">三千零五 = 3000 + 5，中间两个空位</div>
+    </div>`,
+    lead:"先把 3 拖进千位。",
+    bind(dd, setStep){
+      const svg = $("#z3005Svg");
+      let step = 0, zeros = 0, placed = 0, busy = false, drag = null;
+      const cur = {千:"",百:"",十:"",个:""};
+
+      function update(){
+        const s = ["千","百","十","个"].map(k=>cur[k] || "_").join("");
+        $("#zNow").textContent = "写作：" + (placed === 4 ? "3005" : s);
+        $("#zN").textContent = placed;
+      }
+      tiles.forEach((t,i) => {
+        const el = $("#zTile"+i);
+        el.addEventListener("pointerdown", e => {
+          if(dd.done || busy || el.style.display === "none") return;
+          if(i === 0 && step !== 0){ setFeedback("先把千位的 3 放好。", ""); return; }
+          if(i === 3 && step !== 2){ setFeedback("最后再放个位的 5。", ""); return; }
+          if((i === 1 || i === 2) && step !== 1){ setFeedback("先把 3 放进千位。", ""); return; }
+          e.preventDefault();
+          const p = svgPoint(svg,e);
+          drag = {el, t, i, sx:p.x, sy:p.y, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+      });
+      window.addEventListener("pointermove", e => {
+        if(!drag || dd.done) return;
+        const p = svgPoint(svg,e);
+        drag.dx = p.x - drag.sx; drag.dy = p.y - drag.sy;
+        drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!drag || dd.done) return;
+        const cx = drag.t.x + 33 + drag.dx, cy = 185 + drag.dy;
+        let hit = null;
+        slots.forEach(s => { if(!cur[s.l] && dist(cx,cy,s.x+33,70) < 44) hit = s.l; });
+        let ok = false;
+        if(drag.i === 0) ok = hit === "千";
+        else if(drag.i === 3) ok = hit === "个";
+        else ok = (hit === "百" || hit === "十") && !cur[hit];
+        if(ok && hit){
+          drag.el.style.display = "none";
+          if(drag.i === 1 || drag.i === 2){
+            cur["百"] = "0"; cur["十"] = "0";
+            ["百","十"].forEach(k => {
+              const el = $("#zSlot"+k);
+              el.textContent = "0"; el.setAttribute("opacity","1");
+            });
+            $("#zTile1").style.display = "none";
+            $("#zTile2").style.display = "none";
+            placed = 3; zeros = 2;
+            update();
+            step = 2;
+            setStep(2, STEPS[2].instruction);
+            setFeedback("<b>两个 0 占住了百位和十位</b>。最后放 5。", "good");
+          }else{
+            cur[hit] = drag.t.d;
+            const el = $("#zSlot"+hit);
+            el.textContent = drag.t.d;
+            el.setAttribute("opacity","1");
+            placed++;
+            update();
+            if(placed === 1){
+              step = 1;
+              setStep(1, STEPS[1].instruction);
+              setFeedback("千位放好了。百位和十位是空的，用 0 占住。", "good");
+            }else{
+              $("#zNow").textContent = "写作：3005";
+              setFeedback("<b>三千零五写作 3005</b>：少一个 0 就变成别的数。", "good");
+              passLevel(dd, "三千零五写作 3005：百位和十位都用 0 占位，一个都不能省。");
+            }
+          }
+        }else{
+          setFeedback("按数位放：3 到千位，0 到百位或十位，5 到个位。", "");
+        }
+        drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => {
+        if(drag) drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+      update();
+    }
+  };
+};
+
+/* ================= 第 4 关：比大小 ================= */
+LEVEL_VIEWS.compare = function(d){
+  const STEPS = [
+    {name:"先比位数", instruction:"把 999 和 1000 拖进对应的位数筐：三位数、四位数。"},
+    {name:"再比百位", instruction:"4567 和 4657 都是四位数。把更大的那个拖进“大”框。"},
+    {name:"千位相同", instruction:"3800 和 3080，千位都是 3。把更大的拖进“大”框。"}
+  ];
+  const card = (id,x,y,text,fill) => `<g id="${id}" style="cursor:grab">
+      <rect x="${x}" y="${y}" width="96" height="54" rx="10" fill="${fill||"#EEF4FA"}" stroke="#25211B" stroke-width="2.5"/>
+      <text x="${x+48}" y="${y+35}" text-anchor="middle" font-size="19" font-weight="900" fill="#25211B">${text}</text>
+    </g>`;
+  return {
+    title:"位数多的一定大吗",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">先看位数，再看最高位</div>
+      <svg class="board-svg wide" id="cmpSvg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" aria-label="按位数和最高位比较两个数">
+        <g id="cmp0">
+          ${card("cmpCard0a",20,26,"999")}
+          ${card("cmpCard0b",200,26,"1000","#EAF2EE")}
+          <g><rect x="16" y="120" width="132" height="86" rx="10" fill="none" stroke="#1D7F70" stroke-width="2" stroke-dasharray="5 5"/>
+            <text x="82" y="146" text-anchor="middle" font-size="10" font-weight="800" fill="#1D7F70">三位数筐</text></g>
+          <g><rect x="172" y="120" width="132" height="86" rx="10" fill="none" stroke="#1D7F70" stroke-width="2" stroke-dasharray="5 5"/>
+            <text x="238" y="146" text-anchor="middle" font-size="10" font-weight="800" fill="#1D7F70">四位数筐</text></g>
+        </g>
+        <g id="cmp1" style="display:none">
+          ${card("cmpCard1a",20,26,"4567")}
+          ${card("cmpCard1b",200,26,"4657","#EAF2EE")}
+          <g><rect x="94" y="142" width="132" height="64" rx="10" fill="none" stroke="#D99A12" stroke-width="2" stroke-dasharray="5 5"/>
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="#8A6512">更大的数放这里</text></g>
+        </g>
+        <g id="cmp2" style="display:none">
+          ${card("cmpCard2a",20,26,"3800","#EAF2EE")}
+          ${card("cmpCard2b",200,26,"3080")}
+          <g><rect x="94" y="142" width="132" height="64" rx="10" fill="none" stroke="#D99A12" stroke-width="2" stroke-dasharray="5 5"/>
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="#8A6512">更大的数放这里</text></g>
+        </g>
+        <text id="cmpVal" x="160" y="226" text-anchor="middle" font-size="13" font-weight="900" fill="#35658F">999 ? 1000</text>
+      </svg>
+      <div class="readout">
+        <span id="cmpStage">999 和 1000</span>
+        <span>结果 <b id="cmpRes">?</b></span>
+      </div>
+    </div>`,
+    lead:"先把 999 拖进三位数筐。",
+    bind(dd, setStep){
+      const svg = $("#cmpSvg");
+      let phase = 0, in0 = 0, busy = false, drag = null;
+      const cards = [
+        {id:"cmpCard0a", phase:0, val:"999", num:999, x:68},
+        {id:"cmpCard0b", phase:0, val:"1000", num:1000, x:248},
+        {id:"cmpCard1a", phase:1, val:"4567", num:4567, x:68},
+        {id:"cmpCard1b", phase:1, val:"4657", num:4657, x:248},
+        {id:"cmpCard2a", phase:2, val:"3800", num:3800, x:68},
+        {id:"cmpCard2b", phase:2, val:"3080", num:3080, x:248}
+      ];
+      cards.forEach(c => {
+        const el = $("#"+c.id);
+        el.addEventListener("pointerdown", e => {
+          if(dd.done || busy || c.phase !== phase || el.style.display === "none" || el.dataset.placed) return;
+          e.preventDefault();
+          const p = svgPoint(svg,e);
+          drag = {el, c, sx:p.x, sy:p.y, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+      });
+      window.addEventListener("pointermove", e => {
+        if(!drag || dd.done) return;
+        const p = svgPoint(svg,e);
+        drag.dx = p.x - drag.sx; drag.dy = p.y - drag.sy;
+        drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!drag || dd.done) return;
+        const cx = drag.c.x + drag.dx, cy = 53 + drag.dy;
+        if(phase === 0){
+          const tray3 = dist(cx,cy,82,160) < 70;
+          const tray4 = dist(cx,cy,238,160) < 70;
+          if((drag.c.num === 999 && tray3) || (drag.c.num === 1000 && tray4)){
+            const pair = [cards[0], cards[1]];
+            pair.forEach(c => {
+              const el = $("#"+c.id);
+              el.dataset.placed = "1";
+              const tx = c.num === 999 ? 82 : 238;
+              el.setAttribute("transform", `translate(${tx-c.x},${163-53})`);
+            });
+            in0 = 2;
+            $("#cmpVal").textContent = "999 < 1000";
+            setFeedback("<b>999 < 1000</b>：四位数比三位数大。", "good");
+            $("#cmpRes").textContent = "1000 大";
+            setTimeout(() => {
+              if(dd.done) return;
+              $("#cmp0").style.display = "none";
+              $("#cmp1").style.display = "";
+              $("#cmpVal").textContent = "4567 ? 4657";
+              $("#cmpStage").textContent = "4567 和 4657";
+              phase = 1; setStep(1, STEPS[1].instruction);
+              setFeedback("千位都是 4，比百位：5 和 6。", "");
+            }, 750);
+          }else{
+            setFeedback("999 是三位数，1000 是四位数，别放反。", "");
+          }
+        }else if(phase === 1){
+          if(dist(cx,cy,160,174) < 64){
+            if(drag.c.val === "4657"){
+              drag.el.dataset.placed = "1";
+              drag.el.setAttribute("transform", `translate(${160-drag.c.x},${174-53})`);
+              $("#cmpVal").textContent = "4567 < 4657";
+              $("#cmpRes").textContent = "4657 大";
+              setFeedback("<b>4657 > 4567</b>：千位相同，百位 6 大于 5。", "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                $("#cmp1").style.display = "none";
+                $("#cmp2").style.display = "";
+                $("#cmpVal").textContent = "3800 ? 3080";
+                $("#cmpStage").textContent = "3800 和 3080";
+                phase = 2; setStep(2, STEPS[2].instruction);
+                setFeedback("千位都是 3，比百位：8 和 0。", "");
+              }, 750);
+            }else{
+              setFeedback("千位相同，比百位：4567 的百位是 5，4657 的百位是 6。", "");
+            }
+          }else{
+            setFeedback("把更大的数拖进“更大的数放这里”。", "");
+          }
+        }else{
+          if(dist(cx,cy,160,174) < 64){
+            if(drag.c.val === "3800"){
+              drag.el.dataset.placed = "1";
+              drag.el.setAttribute("transform", `translate(${160-drag.c.x},${174-53})`);
+              $("#cmpVal").textContent = "3800 > 3080";
+              $("#cmpRes").textContent = "3800 大";
+              setFeedback("<b>3800 > 3080</b>：百位 8 大于 0，后面不用再比。", "good");
+              passLevel(dd, "999<1000，先比位数；4567<4657、3800>3080，位数相同就从最高位一位一位比。");
+            }else{
+              setFeedback("千位都是 3，比百位：3800 的百位是 8，3080 的百位是 0。", "");
+            }
+          }else{
+            setFeedback("把更大的数拖进“更大的数放这里”。", "");
+          }
+        }
+        if(!drag.el.dataset.placed) drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => {
+        if(drag) drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+/* ================= 第 5 关：250000 → 25 万 ================= */
+LEVEL_VIEWS.group = function(d){
+  const STEPS = [
+    {name:"插分级线", instruction:"从右往左数 <b>4 位</b>，把分级线拖到万级和个级中间。"},
+    {name:"抹掉 4 个 0", instruction:"按住并扫过个级的 <b>4 个 0</b>，把它们省略掉。"}
+  ];
+  const DX = [20,68,116,164,212,260];
+  const DIG = ["2","5","0","0","0","0"];
+  const ZX = [138,186,234,282];
+  return {
+    title:"0 太多，分一级再读",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">250000 · 从右往左每四位一级</div>
+      <svg class="board-svg wide" id="grpSvg" viewBox="0 0 320 238" preserveAspectRatio="xMidYMid meet" aria-label="插入分级线并省略个级的零">
+        ${DX.map((x,i)=>`<g id="gcell${i}">
+          <rect x="${x}" y="42" width="44" height="70" rx="6" fill="#fff" stroke="rgba(37,33,27,.32)" stroke-width="1.6"/>
+          <text id="gd${i}" x="${x+22}" y="95" text-anchor="middle" font-size="${i<2?27:26}" font-weight="900" fill="#25211B">${DIG[i]}</text>
+        </g>`).join("")}
+        <line id="gradeLine" x1="112" y1="32" x2="112" y2="122" stroke="#35658F" stroke-width="3" stroke-dasharray="6 4" opacity="0"/>
+        <text id="gLevels" x="160" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="#7B7164" opacity="0">万级 25 ｜ 个级 0000</text>
+        <text id="gResult" x="160" y="160" text-anchor="middle" font-size="20" font-weight="900" fill="#1D7F70" opacity="0">= 25 万</text>
+        <g id="divider" style="cursor:grab">
+          <rect x="274" y="178" width="40" height="46" rx="8" fill="#EEF4FA" stroke="#25211B" stroke-width="2"/>
+          <text x="294" y="206" text-anchor="middle" font-size="10" font-weight="800" fill="#35658F">分级线</text>
+          <line x1="294" y1="166" x2="294" y2="178" stroke="#35658F" stroke-width="0"/>
+        </g>
+      </svg>
+      <div class="readout">
+        <span id="grpStage">250000</span>
+        <span>改写成 <b class="bigv" id="grpVal">?</b></span>
+      </div>
+    </div>`,
+    lead:"先把分级线拖到“25”和后面 4 个 0 中间。",
+    bind(dd, setStep){
+      const svg = $("#grpSvg");
+      let step = 0, lineX = 0, removed = 0, busy = false, drag = null;
+
+      $("#divider").addEventListener("pointerdown", e => {
+        if(dd.done || busy || step !== 0) return;
+        e.preventDefault();
+        const p = svgPoint(svg,e);
+        drag = {sx:p.x, sy:p.y, dx:0, dy:0};
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!drag || dd.done) return;
+        const p = svgPoint(svg,e);
+        drag.dx = p.x - drag.sx; drag.dy = p.y - drag.sy;
+        $("#divider").setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!drag || dd.done) return;
+        const cx = 294 + drag.dx, cy = 201 + drag.dy;
+        if(Math.abs(cx - 112) < 20 && cy > 20 && cy < 190){
+          $("#divider").setAttribute("transform", `translate(${112-294},0)`);
+          $("#divider").style.cursor = "default";
+          $("#gLevels").setAttribute("opacity","1");
+          $("#gradeLine").setAttribute("opacity","1");
+          $("#grpStage").textContent = "25 ｜ 0000";
+          step = 1;
+          setStep(1, STEPS[1].instruction);
+          setFeedback("<b>分成了 25 和 0000</b>。左边的 25 是万级。", "good");
+        }else{
+          $("#divider").setAttribute("transform","translate(0,0)");
+          setFeedback("数一数：个级有 4 位，把线插在 25 和 0000 之间。", "");
+        }
+        drag = null;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => {
+        $("#divider").setAttribute("transform","translate(0,0)"); drag = null;
+      }, {signal:state.abort.signal});
+
+      let sweeping = false;
+      function wipe(x,y){
+        if(step !== 1 || dd.done || removed >= 4) return;
+        for(let i=0;i<4;i++){
+          const el = $("#gd"+(i+2));
+          if(el.style.display === "none") continue;
+          if(dist(x,y,ZX[i],77) < 26){
+            el.style.display = "none";
+            $("#gcell"+(i+2)).style.display = "none";
+            removed++;
+            $("#grpStage").textContent = "25 ｜ " + "0".repeat(4-removed);
+            if(removed === 4){
+              $("#gResult").setAttribute("opacity","1");
+              $("#gLevels").textContent = "25 万（个级 0000 省略）";
+              $("#grpVal").textContent = "25 万";
+              setFeedback("<b>250000 = 25 万</b>：个级全是 0，可以省略。", "good");
+              passLevel(dd, "250000 = 25 万：从右往左每四位一级，个级全是 0 就省略，写成 25 万。");
+            }
+          }
+        }
+      }
+      svg.addEventListener("pointerdown", e => {
+        if(step !== 1 || dd.done) return;
+        e.preventDefault(); sweeping = true;
+        const p = svgPoint(svg,e); wipe(p.x,p.y);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!sweeping || dd.done) return;
+        const p = svgPoint(svg,e); wipe(p.x,p.y);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => { sweeping = false; }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => { sweeping = false; }, {signal:state.abort.signal});
+    }
+  };
+};
+
+/* ================= 第 6 关：四千零八十 → 4080 ================= */
+LEVEL_VIEWS.read4080 = function(d){
+  const STEPS = [
+    {name:"4 进千位", instruction:"把 <b>4</b> 拖进千位。"},
+    {name:"0 进百位", instruction:"百位是空的，要读“零”。把 <b>0</b> 拖进百位。"},
+    {name:"8 和 0 收尾", instruction:"把 <b>8</b> 拖进十位，剩下的 <b>0</b> 拖进个位。"}
+  ];
+  const slots = [{l:"千",x:15},{l:"百",x:88},{l:"十",x:161},{l:"个",x:234}];
+  const tiles = [{d:"4",x:15},{d:"0",x:88},{d:"8",x:161},{d:"0",x:234}];
+  return {
+    title:"四千零八十，怎么读",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">读作：四千零八十</div>
+      <svg class="board-svg wide" id="r4080Svg" viewBox="0 0 320 238" preserveAspectRatio="xMidYMid meet" aria-label="摆出四千零八十的数位">
+        ${slots.map(s=>`<g>
+          <rect x="${s.x}" y="32" width="66" height="76" rx="7" fill="#fff" stroke="rgba(37,33,27,.4)" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="${s.x+33}" y="24" text-anchor="middle" font-size="10" font-weight="800" fill="#7B7164">${s.l}位</text>
+          <text id="rSlot${s.l}" x="${s.x+33}" y="84" text-anchor="middle" font-size="33" font-weight="900" fill="#35658F" opacity="0"></text>
+        </g>`).join("")}
+        <text id="rNow" x="160" y="138" text-anchor="middle" font-size="14" font-weight="900" fill="#35658F">写作：?</text>
+        <text id="rRead" x="160" y="158" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7B7164">百位的 0 读零，末尾的 0 不读</text>
+        ${tiles.map((t,i)=>`<g id="rTile${i}" style="cursor:grab">
+          <rect x="${t.x}" y="172" width="66" height="50" rx="9" fill="#FBE3B8" stroke="#25211B" stroke-width="2"/>
+          <text x="${t.x+33}" y="207" text-anchor="middle" font-size="23" font-weight="900" fill="#25211B">${t.d}</text>
+        </g>`).join("")}
+      </svg>
+      <div class="readout">
+        <span>已放 <b class="bigv" id="rN">0</b> / 4 位</span>
+        <span id="rStage">先放千位</span>
+      </div>
+    </div>`,
+    lead:"先把 4 拖进千位。",
+    bind(dd, setStep){
+      const svg = $("#r4080Svg");
+      let step = 0, placed = 0, busy = false, drag = null;
+      const cur = {千:"",百:"",十:"",个:""};
+      function update(){
+        $("#rNow").textContent = "写作：" + ["千","百","十","个"].map(k=>cur[k]||"_").join("");
+        $("#rN").textContent = placed;
+      }
+      tiles.forEach((t,i) => {
+        const el = $("#rTile"+i);
+        el.addEventListener("pointerdown", e => {
+          if(dd.done || busy || el.style.display === "none") return;
+          if(i === 0 && step !== 0){ setFeedback("先放千位的 4。", ""); return; }
+          if(i === 1 && step !== 1){ setFeedback(step === 0 ? "先放千位的 4。" : "百位已经放好了。", ""); return; }
+          if((i === 2 || i === 3) && step !== 2){ setFeedback("先放千位和百位。", ""); return; }
+          e.preventDefault();
+          const p = svgPoint(svg,e);
+          drag = {el, t, i, sx:p.x, sy:p.y, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+      });
+      window.addEventListener("pointermove", e => {
+        if(!drag || dd.done) return;
+        const p = svgPoint(svg,e);
+        drag.dx = p.x - drag.sx; drag.dy = p.y - drag.sy;
+        drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!drag || dd.done) return;
+        const cx = drag.t.x + 33 + drag.dx, cy = 197 + drag.dy;
+        let hit = null;
+        slots.forEach(s => { if(!cur[s.l] && dist(cx,cy,s.x+33,70) < 44) hit = s.l; });
+        let ok = false;
+        if(drag.i === 0) ok = hit === "千";
+        else if(drag.i === 1) ok = hit === "百";
+        else if(drag.i === 2) ok = hit === "十";
+        else ok = hit === "个";
+        if(ok && hit){
+          drag.el.style.display = "none";
+          if(drag.i === 2){
+            cur["十"] = "8"; cur["个"] = "0";
+            const e10 = $("#rSlot十"), e0 = $("#rSlot个");
+            e10.textContent = "8"; e10.setAttribute("opacity","1");
+            e0.textContent = "0"; e0.setAttribute("opacity","1");
+            $("#rTile2").style.display = "none";
+            $("#rTile3").style.display = "none";
+            placed = 4; update();
+            $("#rNow").textContent = "写作：4080";
+            $("#rStage").textContent = "四千零八十";
+            setFeedback("<b>4080 读作四千零八十</b>：中间读零，末尾不读。", "good");
+            passLevel(dd, "四千零八十写作 4080：百位的 0 读“零”，个位末尾的 0 不读。");
+          }else{
+            cur[hit] = drag.t.d;
+            const el = $("#rSlot"+hit);
+            el.textContent = drag.t.d;
+            el.setAttribute("opacity","1");
+            placed++; update();
+            if(placed === 1){
+              step = 1; setStep(1, STEPS[1].instruction);
+              setFeedback("千位放好了。百位空着，要用 0 占住。", "good");
+            }else if(placed === 2){
+              step = 2; setStep(2, STEPS[2].instruction);
+              setFeedback("<b>百位的 0 要读“零”</b>。再把 8 和 0 放进十位、个位。", "good");
+            }else{
+              setFeedback("还差个位的 0。", "");
+            }
+          }
+        }else{
+          setFeedback("按数位放：4 千位、0 百位、8 十位、0 个位。", "");
+        }
+        drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => {
+        if(drag) drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+      update();
+    }
+  };
+};
+
+/* ================= 第 7 关：10 个一千 = 1 万 ================= */
+LEVEL_VIEWS.tenThousand = function(d){
+  const STEPS = [
+    {name:"先放 5 千", instruction:"把第一把 <b>5 个一千</b>拖进万位下面的框。"},
+    {name:"再放 5 千", instruction:"再拖一把 5 个一千，凑满 <b>10 个一千</b>。"}
+  ];
+  const cubeRow = (n,start) => Array.from({length:n},(_,i)=>`<rect x="${start+i*14}" y="160" width="11" height="26" rx="2" fill="#CFE8DC" stroke="#25211B" stroke-width="1.2"/>`).join("");
+  return {
+    title:"一千一千地数",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">1 个一千 = 1000</div>
+      <svg class="board-svg wide" id="tenKSvg" viewBox="0 0 320 232" preserveAspectRatio="xMidYMid meet" aria-label="把十个一千凑成一万">
+        <rect x="96" y="26" width="128" height="80" rx="11" fill="#F5F3FA" stroke="#74548C" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <text x="160" y="46" text-anchor="middle" font-size="10" font-weight="800" fill="#74548C">万位筐</text>
+        <text id="tkCount" x="160" y="84" text-anchor="middle" font-size="26" font-weight="900" fill="#74548C">0</text>
+        <text x="160" y="100" text-anchor="middle" font-size="8.5" font-weight="800" fill="#74548C">个一千</text>
+        <g id="tkChip0" style="cursor:grab">
+          <rect x="24" y="150" width="104" height="56" rx="9" fill="#EAF2EE" stroke="#25211B" stroke-width="2"/>
+          ${cubeRow(5,36)}
+          <text x="76" y="196" text-anchor="middle" font-size="9" font-weight="800" fill="#125E52">5 个一千</text>
+        </g>
+        <g id="tkChip1" style="cursor:grab">
+          <rect x="192" y="150" width="104" height="56" rx="9" fill="#EAF2EE" stroke="#25211B" stroke-width="2"/>
+          ${cubeRow(5,204)}
+          <text x="244" y="196" text-anchor="middle" font-size="9" font-weight="800" fill="#125E52">5 个一千</text>
+        </g>
+        <text id="tkFormula" x="160" y="130" text-anchor="middle" font-size="15" font-weight="900" fill="#35658F">10 × 1000 = ?</text>
+      </svg>
+      <div class="readout">
+        <span>已放入 <b class="bigv" id="tkN">0</b> 个一千</span>
+        <span id="tkStage">= 0</span>
+      </div>
+      <div class="mini-caption">千位满十，就进到万位</div>
+    </div>`,
+    lead:"先拖第一把 5 个一千进框。",
+    bind(dd, setStep){
+      const svg = $("#tenKSvg");
+      let n = 0, step = 0, busy = false, drag = null;
+      [0,1].forEach(i => {
+        const el = $("#tkChip"+i);
+        el.addEventListener("pointerdown", e => {
+          if(dd.done || busy || el.style.display === "none") return;
+          if(i === 1 && step === 0){ setFeedback("先放第一把 5 个一千。", ""); return; }
+          e.preventDefault();
+          const p = svgPoint(svg,e);
+          drag = {el, i, sx:p.x, sy:p.y, dx:0, dy:0};
+        }, {signal:state.abort.signal});
+      });
+      window.addEventListener("pointermove", e => {
+        if(!drag || dd.done) return;
+        const p = svgPoint(svg,e);
+        drag.dx = p.x - drag.sx; drag.dy = p.y - drag.sy;
+        drag.el.setAttribute("transform", `translate(${drag.dx},${drag.dy})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!drag || dd.done) return;
+        const base = drag.i === 0 ? 76 : 244;
+        const cx = base + drag.dx, cy = 178 + drag.dy;
+        if(dist(cx,cy,160,66) < 74){
+          drag.el.style.display = "none";
+          n += 5;
+          $("#tkN").textContent = n;
+          $("#tkCount").textContent = n;
+          $("#tkStage").textContent = "= " + n*1000;
+          $("#tkFormula").textContent = `${n} × 1000 = ${n*1000}`;
+          if(n === 5){
+            step = 1; setStep(1, STEPS[1].instruction);
+            setFeedback("5 个一千是 5000。再拖一把，凑满 10 个。", "good");
+          }else if(n === 10){
+            $("#tkCount").textContent = "1 万";
+            $("#tkStage").textContent = "= 10000";
+            $("#tkFormula").textContent = "10 × 1000 = 10000 = 1 万";
+            setFeedback("<b>10 个一千 = 10000 = 1 万</b>。千位满十，进到万位。", "good");
+            passLevel(dd, "10×1000=10000：一千一千地数，满十千就进到万位，也就是 1 万。");
+          }
+        }else{
+          setFeedback("把这一把 5 个一千拖进上面的万位筐。", "");
+        }
+        drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => {
+        if(drag) drag.el.setAttribute("transform","translate(0,0)");
+        drag = null;
+      }, {signal:state.abort.signal});
+    }
+  };
+};
+  const LEVELS = STATION.levels;
+  const N = LEVELS.length;
+  const STORE_KEY = STATION.storeKey;
+
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const state = {completed:new Set(), current:null, data:{}, abort:null};
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => LEVELS.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+
+  function setFeedback(html, cls){
+    const fb = $("#feedback");
+    if(!fb) return;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+    fb.innerHTML = html;
+  }
+
+  function passLevel(d, msg){
+    if(d.done) return;
+    d.done = true;
+    if(state.current){
+      state.completed.add(state.current);
+      saveProgress();
+      const tc = $(".tb-count");
+      if(tc) tc.textContent = state.completed.size + "/" + N;
+    }
+    setFeedback("<b>达标！</b>" + msg, "good");
+    $$(".step-pill").forEach(p => { p.classList.remove("on"); p.classList.add("done"); });
+    const stage = $(".stage");
+    if(stage) stage.classList.add("stage-pass");
+    const btn = $("#mainBtn");
+    if(btn){ btn.disabled = false; btn.textContent = "完成这一关 →"; }
+    requestAnimationFrame(() => {
+      const fb = $("#feedback");
+      if(fb) fb.scrollIntoView({block:"nearest"});
+    });
+  }
+
+  function resetLevel(){
+    state.data = {done:false};
+    renderLevel();
+  }
+
+  /* ---------------- 首页 ---------------- */
+  function renderHome(){
+    if(state.abort) state.abort.abort();
+    if(state.data) state.data.done = true;
+    state.current = null;
+    const colors = STATION.colors;
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark" style="background:${STATION.accent}">M</span> 数学发明家 / ${STATION.short}</div>
+          <span class="brand-tag">分层操作版 · ${N} 关</span>
+        </div>
+        <h1>${STATION.h1}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / N * 100}%;background:${STATION.accent}"></div></div>
+          <span class="progress-label">已做出来 ${state.completed.size} / ${N}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 动手拖</span><span class="ar">→</span>
+          <span><b>2</b> 看读数</span><span class="ar">→</span>
+          <span><b>3</b> 做达标</span>
+        </div>
+        <div class="map">
+          ${LEVELS.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id)?"done":""} ${(N%2===1 && i===N-1)?"wide":""}" data-id="${lv.id}" style="--sc:${colors[i%colors.length]}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id)?"":"hollow"}">${state.completed.has(lv.id)?CHECK_ICON:""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">动手：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>`).join("")}
+        </div>
+        <div class="home-foot">
+          <span>${N} 关 · 零选择零填空 · 不扣进度</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function openLevel(id){
+    if(state.data) state.data.done = true;
+    state.current = id;
+    state.data = {done:false};
+    renderLevel();
+  }
+
+  function nextLevelId(id){
+    const i = LEVELS.findIndex(l => l.id === id);
+    return (i >= 0 && i < LEVELS.length - 1) ? LEVELS[i + 1].id : null;
+  }
+
+  function completeLevel(id){
+    state.completed.add(id);
+    saveProgress();
+    const lv = LEVELS.find(l => l.id === id);
+    renderHome();
+    showCompletion(lv);
+  }
+
+  function showCompletion(lv){
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === N;
+    const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
+    const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
+    const idx = LEVELS.findIndex(l => l.id === lv.id);
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
+          <div class="comp-badge ${lv.copy.cls||""}">${lv.copy.badge}</div>
+          <h2>${lv.copy.title}</h2>
+          <p class="comp-body">${lv.copy.body}</p>
+          <div class="takeaway"><span>一句话带走</span><p>${lv.copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+          ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => { modalRoot.innerHTML = ""; if(next) openLevel(next); else renderHome(); });
+    const hb = $("#compHome"); if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+  /* ---------------- 关卡框架 ---------------- */
+  function renderLevel(){
+    const lv = LEVELS.find(l => l.id === state.current);
+    if(!lv) { renderHome(); return; }
+    if(state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const d = state.data;
+    const view = LEVEL_VIEWS[lv.id](d);
+    const hasSteps = view.steps && view.steps.length;
+    app.innerHTML = `
+      <div class="level screen-enter" style="--accent:${lv.accent || STATION.accent}">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>第 ${STATION.no} 站 · 分层操作 · 第 ${lv.no} / ${String(N).padStart(2,"0")} 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/${N}</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.title}</span>
+              <span class="ops-chip">${hasSteps ? view.steps.length + " 个动作" : "动手操作"}</span>
+            </div>
+            <h2>${view.title}</h2>
+            <p id="missionText">${hasSteps ? view.steps[0].instruction : view.sub}</p>
+            ${hasSteps ? `<div class="step-strip" id="stepStrip">${view.steps.map((s,i)=>`
+              <span class="step-pill ${i===0?"on":""}" data-step="${i}"><b>${i+1}</b>${s.name}</span>${i<view.steps.length-1?'<span class="step-arrow">›</span>':""}
+            `).join("")}</div>` : ""}
+          </div>
+          <div class="stage">${view.stage}</div>
+          <div class="feedback" id="feedback">${view.lead}</div>
+        </div>
+        <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
+      </div>`;
+    const setStep = (idx, fb) => {
+      d.step = idx;
+      $$(".step-pill").forEach((p,i) => {
+        p.classList.toggle("done", i < idx);
+        p.classList.toggle("on", i === idx);
+      });
+      const mt = $("#missionText");
+      if(mt && hasSteps && view.steps[idx]) mt.innerHTML = view.steps[idx].instruction;
+      if(fb) setFeedback(fb, "");
+    };
+    $("#backBtn").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    view.bind(d, setStep);
+    padDraggables();
+    const btn = $("#mainBtn");
+    btn.onclick = () => { if(d.done) completeLevel(lv.id); };
+  }
+  state.completed = loadProgress();
+  renderHome();
+})();
+</script>
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage) return;
+    const wide = window.innerWidth >= 960;
+    const maxH = Math.min(sc.clientHeight * (wide ? 0.72 : 0.58), 640);
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const availH = Math.max(240, sc.clientHeight - 24);
+    svgs.forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if(!vb || !vb.width || !vb.height) return;
+      const ratio = vb.width / vb.height;
+      let w = Math.min(availW, maxH * ratio);
+      let h = w / ratio;
+      for(let i = 0; i < 2; i++){
+        svg.style.width = w.toFixed(1) + "px";
+        svg.style.height = h.toFixed(1) + "px";
+        svg.style.maxHeight = "none";
+        const over = stage.scrollHeight - availH;
+        if(over <= 2 || h <= 220) break;
+        h = Math.max(220, h - over - 12);
+        w = h * ratio;
+      }
+    });
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

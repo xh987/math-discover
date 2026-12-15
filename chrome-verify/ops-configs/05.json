@@ -1,0 +1,59 @@
+{
+  "levels": {
+    "swapAdd": {
+      "mis": { "type": "drag", "fromSel": "#cardB", "to": [160, 230], "wait": 400 },
+      "actions": [
+        { "type": "drag", "fromSel": "#cardB", "to": [159, 59], "wait": 900 },
+        { "type": "drag", "fromSel": "#pairChip", "to": [78, 201], "wait": 500 },
+        { "type": "drag", "fromSel": "#cardC2", "to": [178, 201], "wait": 900 }
+      ]
+    },
+    "swapMul": {
+      "mis": { "type": "drag", "fromSel": "#cardB", "to": [160, 230], "wait": 400 },
+      "actions": [
+        { "type": "drag", "fromSel": "#cardB", "to": [159, 59], "wait": 900 },
+        { "type": "drag", "fromSel": "#pairChip", "to": [78, 201], "wait": 500 },
+        { "type": "drag", "fromSel": "#cardC2", "to": [178, 201], "wait": 900 }
+      ]
+    },
+    "group": {
+      "mis": { "type": "drag", "fromSel": "#pR", "to": [208, 60], "wait": 400 },
+      "actions": [
+        { "type": "drag", "fromSel": "#pL", "to": [20, 60], "wait": 500 },
+        { "type": "drag", "fromSel": "#pR", "to": [208, 60], "wait": 900 },
+        { "type": "drag", "fromSel": "#chip1000", "to": [251, 203], "wait": 900 }
+      ]
+    },
+    "distribute": {
+      "mis": { "type": "drag", "fromSel": "#disKnife", "to": [270, 120], "wait": 400 },
+      "actions": [
+        { "type": "drag", "fromSel": "#disKnife", "to": [240, 30], "wait": 700 },
+        { "type": "drag", "fromSel": "#chip250", "to": [74, 207], "wait": 500 },
+        { "type": "drag", "fromSel": "#chip50", "to": [192, 207], "wait": 900 }
+      ]
+    },
+    "near100": {
+      "mis": { "type": "drag", "fromSel": "#n99", "to": [120, 66], "wait": 400 },
+      "actions": [
+        { "type": "drag", "fromSel": "#n99", "to": [240, 66], "wait": 900 },
+        { "type": "drag", "fromSel": "#n700", "to": [160, 221], "wait": 500 },
+        { "type": "drag", "fromSel": "#nm7", "to": [160, 221], "wait": 900 }
+      ]
+    },
+    "letters": {
+      "mis": { "type": "drag", "fromSel": "#bagB", "to": [240, 200], "wait": 400 },
+      "actions": [
+        { "type": "drag", "fromSel": "#bagB", "to": [90, 83], "wait": 900 },
+        { "type": "drag", "fromSel": "#tag5a", "to": [90, 83], "wait": 900 }
+      ]
+    },
+    "subst": {
+      "mis": { "type": "drag", "fromSel": "#t4", "to": [140, 109], "wait": 400 },
+      "actions": [
+        { "type": "drag", "fromSel": "#t3", "to": [70, 109], "wait": 500 },
+        { "type": "drag", "fromSel": "#t4", "to": [140, 109], "wait": 900 },
+        { "type": "drag", "fromSel": "#t10", "to": [269, 67], "wait": 900 }
+      ]
+    }
+  }
+}

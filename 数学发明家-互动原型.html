@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 互动原型</title>
+<style>
+  /* ============ 基础 ============ */
+  :root{
+    --paper:#F8F3E8;
+    --paper2:#EFE6D4;
+    --card:#FFFDF7;
+    --ink:#25211B;
+    --muted:#7B7164;
+    --red:#D94F2B;
+    --teal:#1D7F70;
+    --yellow:#E7A81E;
+    --blue:#35658F;
+    --purple:#74548C;
+    --green:#4C7A43;
+    --accent:var(--red);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+    overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;
+    height:667px;
+    flex:none;
+    position:relative;
+    background:var(--paper);
+    border:3px solid #17130F;
+    border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);
+    overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* ============ 通用组件 ============ */
+  .btn{
+    border:2px solid var(--ink);
+    border-radius:12px;
+    background:var(--card);
+    box-shadow:0 4px 0 var(--ink);
+    font-size:14px;
+    font-weight:800;
+    letter-spacing:.02em;
+    min-height:48px;
+    padding:12px 14px;
+    cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn.accent{background:var(--accent);color:#fff;}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+  .step{
+    width:38px;height:38px;flex:none;
+    border:2px solid var(--ink);
+    border-radius:10px;
+    background:var(--card);
+    box-shadow:0 2px 0 var(--ink);
+    font-size:20px;font-weight:800;line-height:1;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    padding:0;
+  }
+  .step:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .step:disabled{opacity:.3;cursor:not-allowed;}
+
+  /* ============ 顶栏 ============ */
+  .topbar{
+    height:56px;
+    flex:none;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 12px;
+    border-bottom:2px solid var(--ink);
+    background:var(--paper);
+    position:relative;
+    z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);
+    border-radius:11px;
+    background:var(--card);
+    box-shadow:0 2px 0 var(--ink);
+    cursor:pointer;
+    padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.12em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);
+    border-radius:999px;
+    background:var(--accent);
+    color:#fff;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.04em;
+  }
+
+  /* ============ 首页 ============ */
+  .home{height:100%;display:flex;flex-direction:column;padding:18px 18px 12px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);
+  }
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--red);color:#fff;font-size:12px;font-weight:900;
+    transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.08em;color:var(--muted);
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:43px;
+    line-height:1.08;
+    letter-spacing:-.02em;
+    margin:13px 0 7px;
+    font-weight:900;
+  }
+  .home h1 em{color:var(--red);font-style:normal;}
+  .home-sub{font-size:12.5px;line-height:1.62;color:#4C453A;margin:0;max-width:310px;}
+  .home-progress{margin-top:13px;display:flex;align-items:center;gap:10px;}
+  .progress-track{
+    flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;
+    background:#fff;overflow:hidden;
+  }
+  .progress-fill{height:100%;background:var(--red);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+    margin-top:11px;font-size:9.5px;color:var(--muted);letter-spacing:.03em;
+  }
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{
+    flex:1;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    align-content:center;
+    margin-top:8px;
+  }
+  .station{
+    position:relative;
+    min-height:104px;
+    text-align:left;
+    border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--red));
+    border-radius:12px;
+    background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);
+    padding:9px 10px 8px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station:nth-child(even){transform:translateY(13px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(15px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#F1F8F3;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--sc,var(--red));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15.5px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--red));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;
+    padding-top:8px;font-size:9px;color:var(--muted);letter-spacing:.05em;
+  }
+  .link{
+    border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  }
+
+  /* ============ 关卡通用 ============ */
+  .level{height:100%;display:flex;flex-direction:column;--accent:var(--red);}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+    padding:13px 17px 4px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{
+    font-size:9.5px;letter-spacing:.15em;font-weight:800;
+    color:var(--accent);text-transform:uppercase;
+  }
+  .rounds{display:flex;gap:5px;align-items:center;}
+  .rounds i{
+    width:7px;height:7px;border-radius:50%;
+    border:1.5px solid var(--accent);
+    background:transparent;
+    display:block;
+  }
+  .rounds i.on{background:var(--accent);}
+  .rounds i.now{box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);}
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:23px;line-height:1.25;margin:4px 0 4px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:12.5px;line-height:1.63;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .stage{margin-top:11px;}
+  .feedback{
+    margin-top:10px;
+    min-height:48px;
+    border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);
+    border-radius:8px;
+    background:rgba(255,255,255,.58);
+    padding:8px 10px;
+    font-size:11.8px;
+    line-height:1.58;
+    color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .feedback .q{font-weight:800;color:var(--ink);margin-bottom:6px;}
+  .feedback .opts{display:flex;flex-wrap:wrap;gap:6px;}
+  .feedback .opt-sm{
+    border:1.5px solid var(--ink);border-radius:8px;background:#fff;
+    min-height:31px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;
+    box-shadow:0 2px 0 var(--ink);
+  }
+  .feedback .opt-sm:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .feedback .opt-sm.wrong{background:#F5D2C6;text-decoration:line-through;opacity:.65;}
+  .feedback .opt-sm.right{background:#CFE8DC;}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+  .hintline{font-size:10px;color:var(--muted);line-height:1.5;margin-top:6px;text-align:center;}
+  .pulse{animation:pulse 1.4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.12);opacity:.75;}}
+
+  /* ============ 关卡 1：电梯 ============ */
+  .elev-wrap{
+    border:2px solid var(--ink);border-radius:14px;background:#F3ECD9;
+    padding:10px 12px 10px 8px;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .elev-main{display:flex;gap:8px;}
+  .elev-labels{width:74px;flex:none;display:flex;flex-direction:column;}
+  .fl{
+    height:34px;display:flex;align-items:center;justify-content:flex-end;
+    gap:4px;padding-right:5px;font-size:13px;font-weight:800;color:#5C5448;
+  }
+  .fl b{font-size:14px;}
+  .fl span{font-size:8px;color:var(--muted);font-weight:600;}
+  .fl.zero{color:var(--red);border-top:1.5px dashed rgba(217,79,43,.5);}
+  .fl.neg b{color:var(--blue);}
+  .shaft{
+    position:relative;flex:1;height:238px;
+    border:2px solid var(--ink);border-radius:10px;
+    background:
+      linear-gradient(90deg, rgba(53,101,143,.14), transparent 26%, transparent 74%, rgba(53,101,143,.14)),
+      repeating-linear-gradient(0deg, transparent 0 33px, rgba(37,33,27,.06) 33px 34px);
+    overflow:hidden;
+    touch-action:none;
+    cursor:grab;
+  }
+  .shaft:active{cursor:grabbing;}
+  .shaft-line{
+    position:absolute;left:50%;top:8px;bottom:8px;width:2px;
+    transform:translateX(-1px);
+    background:repeating-linear-gradient(0deg, rgba(37,33,27,.28) 0 5px, transparent 5px 10px);
+  }
+  .ground{
+    position:absolute;left:0;right:0;height:0;
+    border-top:2.5px dashed var(--red);
+  }
+  .ground span{
+    position:absolute;right:6px;top:-16px;font-size:8.5px;color:var(--red);
+    background:#F3ECD9;padding:0 3px;font-weight:800;
+  }
+  .target{
+    position:absolute;left:8px;right:8px;height:26px;border:2px dashed var(--blue);
+    border-radius:7px;opacity:.45;transition:opacity .2s, background .2s;
+  }
+  .target.hit{opacity:1;background:rgba(53,101,143,.12);border-style:solid;}
+  .car{
+    position:absolute;left:50%;width:76px;height:28px;
+    transform:translateX(-50%);
+    border:2px solid var(--ink);border-radius:7px;
+    background:var(--yellow);
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.09), 0 2px 0 rgba(37,33,27,.25);
+    transition:top .18s cubic-bezier(.3,1.2,.5,1);
+    display:flex;align-items:center;justify-content:center;
+    z-index:2;
+  }
+  .car::before{
+    content:"";position:absolute;top:-7px;left:9px;right:9px;height:7px;
+    border:2px solid var(--ink);border-bottom:none;border-radius:5px 5px 0 0;
+    background:#F2C65A;
+  }
+  .car::after{
+    content:"";width:45px;height:9px;border-radius:3px;
+    background:#6B4E16;box-shadow:inset 0 2px 0 rgba(255,255,255,.25);
+  }
+  .elev-ctl{
+    display:flex;align-items:center;justify-content:center;gap:12px;margin-top:9px;
+  }
+  .elev-read{text-align:center;min-width:108px;}
+  .elev-read span{display:block;font-size:8.5px;letter-spacing:.1em;color:var(--muted);font-weight:800;}
+  .elev-read b{font-size:15px;letter-spacing:.02em;}
+  .legend-row{
+    display:flex;justify-content:space-between;gap:8px;
+    font-size:8.5px;color:var(--muted);margin-top:6px;line-height:1.4;
+  }
+
+  /* ============ 关卡 2：分数 ============ */
+  .frac-target{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    padding:7px 11px;box-shadow:2px 2px 0 var(--ink);margin-bottom:9px;
+  }
+  .ft-label{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted);}
+  .ft-frac{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:15px;font-weight:900;}
+  .ft-frac i{display:block;width:20px;height:2px;background:var(--ink);margin:2px 0;}
+  .ft-word{font-size:11px;color:var(--muted);font-weight:700;}
+  .ft-half{
+    display:flex;align-items:center;gap:6px;font-size:16px;font-weight:900;
+  }
+  .half-dot{
+    width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;
+    background:linear-gradient(90deg,var(--red) 50%, #fff 50%);
+    flex:none;
+  }
+  .choco{
+    display:grid;gap:4px;height:184px;padding:7px;
+    background:#3A2A1D;border:2px solid var(--ink);border-radius:12px;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .piece{
+    position:relative;border:2px solid #24170E;border-radius:5px;
+    background:linear-gradient(160deg,#A86B39,#7B4A26);
+    padding:0;cursor:pointer;overflow:hidden;
+    transition:transform .1s, background .15s, opacity .15s;
+  }
+  .piece::before{
+    content:"";position:absolute;inset:3px;border-top:1.5px solid rgba(255,255,255,.28);
+    border-radius:3px;pointer-events:none;
+  }
+  .piece:active{transform:scale(.96);}
+  .piece.taken{
+    background:rgba(255,253,247,.10);
+    border:2px dashed rgba(255,253,247,.45);
+    opacity:.9;
+  }
+  .piece.taken::after{
+    content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#F8F3E8;font-size:15px;font-weight:800;
+  }
+  .frac-ctl{
+    display:flex;align-items:center;gap:8px;margin-top:9px;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    padding:6px 9px;box-shadow:2px 2px 0 var(--ink);
+  }
+  .frac-ctl .ctl-lab{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap;}
+  .frac-ctl .cut-num{font-size:18px;font-weight:900;min-width:22px;text-align:center;}
+  .frac-live{margin-left:auto;display:flex;align-items:center;gap:7px;}
+  .frac-live>span{font-size:8.5px;color:var(--muted);font-weight:700;}
+  .mini-frac{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:13px;font-weight:900;}
+  .mini-frac i{display:block;width:17px;height:1.5px;background:var(--ink);margin:2px 0;}
+
+  /* ============ 关卡 3：乘方 ============ */
+  .power-main{
+    display:flex;gap:9px;align-items:stretch;
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    padding:10px 11px;box-shadow:3px 3px 0 var(--ink);
+  }
+  .power-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;}
+  .power-big{font-size:26px;font-weight:900;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;}
+  .power-big sup{font-size:.55em;vertical-align:super;}
+  .power-sub{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.45;word-break:break-all;}
+  .stack-wrap{
+    width:88px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    border-left:1.5px dashed rgba(37,33,27,.2);padding-left:8px;
+  }
+  .paper-stack{
+    width:62px;min-height:14px;max-height:138px;
+    display:flex;flex-direction:column-reverse;justify-content:flex-start;
+    border:2px solid var(--ink);border-radius:3px 3px 5px 5px;
+    background:#FFF8E4;overflow:hidden;
+    box-shadow:2px 2px 0 rgba(37,33,27,.55);
+  }
+  .paper-stack i{
+    display:block;width:100%;height:6px;flex:none;
+    border-top:1px solid rgba(37,33,27,.35);
+    background:linear-gradient(90deg,#F4C64C,#E7A81E);
+  }
+  .paper-stack i:first-child{border-top:none;}
+  .stack-cap{font-size:8px;color:var(--muted);margin-top:5px;font-weight:800;letter-spacing:.05em;}
+  .thick-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:9px;padding:7px 11px;
+    border:1.5px solid rgba(37,33,27,.3);border-radius:9px;background:rgba(255,255,255,.55);
+    font-size:10.5px;color:var(--muted);font-weight:700;
+  }
+  .thick-row b{font-size:13px;color:var(--ink);}
+  .power-ctl{
+    display:flex;align-items:center;gap:9px;margin-top:9px;
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    padding:7px 10px;box-shadow:2px 2px 0 var(--ink);
+  }
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    flex:1;height:6px;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--p,0%),#DCD2C0 var(--p,0%),#DCD2C0 100%);
+    outline:none;margin:0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:22px;height:22px;border-radius:50%;
+    background:var(--card);border:2px solid var(--ink);
+    box-shadow:0 2px 0 var(--ink);cursor:grab;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:20px;height:20px;border-radius:50%;
+    background:var(--card);border:2px solid var(--ink);
+    box-shadow:0 2px 0 var(--ink);cursor:grab;
+  }
+  .power-ctl .lab{font-size:9px;font-weight:800;color:var(--muted);white-space:nowrap;}
+  .power-ctl .num{font-size:17px;font-weight:900;min-width:20px;text-align:center;}
+  .double-ladder{
+    margin-top:8px;padding:6px 8px 5px;
+    border:1.5px dashed rgba(37,33,27,.35);border-radius:10px;
+    background:rgba(255,255,255,.46);
+  }
+  .dl-cap{font-size:8px;letter-spacing:.1em;font-weight:800;color:var(--muted);margin-bottom:4px;}
+  .dl-row{display:flex;align-items:center;justify-content:space-between;gap:1px;}
+  .dl-node{
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    min-width:31px;padding:2px 1px;border-radius:6px;border:1.5px solid transparent;
+  }
+  .dl-node b{font-size:11px;line-height:1.15;}
+  .dl-node span{font-size:7px;color:var(--muted);font-weight:700;}
+  .dl-node.on{background:#F7E8BA;border-color:var(--ink);}
+  .dl-row i{font-style:normal;font-size:7.5px;color:var(--muted);font-weight:800;}
+  .predict-box{
+    border:2px dashed rgba(37,33,27,.5);border-radius:13px;background:rgba(255,255,255,.55);
+    padding:11px 12px;
+  }
+  .predict-q{font-size:12.5px;font-weight:800;line-height:1.55;margin-bottom:9px;}
+  .predict-q b{color:var(--accent);}
+  .opts-stack{display:flex;flex-direction:column;gap:7px;}
+  .select-opt{
+    width:100%;text-align:left;border:2px solid var(--ink);border-radius:10px;
+    background:var(--card);box-shadow:0 3px 0 var(--ink);
+    padding:9px 11px;font-size:12px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .select-opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink);}
+  .select-opt .idx{
+    width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:9px;flex:none;
+  }
+  .select-opt.right{background:#DCEFE5;border-color:var(--teal);}
+  .select-opt.wrong{background:#F7DCD2;border-color:var(--red);}
+  .height-compare{
+    display:flex;align-items:flex-end;justify-content:center;gap:34px;
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    padding:11px 12px 8px;box-shadow:3px 3px 0 var(--ink);
+    margin-top:9px;
+  }
+  .hc{display:flex;flex-direction:column;align-items:center;gap:5px;width:78px;}
+  .hc-bar{
+    width:52px;border:2px solid var(--ink);border-radius:5px 5px 2px 2px;
+    display:flex;align-items:flex-start;justify-content:center;
+    box-shadow:2px 0 0 rgba(37,33,27,.18) inset;
+    position:relative;
+  }
+  .hc-bar span{
+    position:absolute;top:-17px;left:50%;transform:translateX(-50%);
+    font-size:10px;font-weight:900;white-space:nowrap;
+  }
+  .hc-bar.paper{background:repeating-linear-gradient(0deg,#F4C64C 0 5px,#E7A81E 5px 6px);}
+  .hc-bar.kid{background:linear-gradient(180deg,#7FAFCB,#35658F);border-radius:16px 16px 4px 4px;}
+  .hc small{font-size:9px;color:var(--muted);font-weight:800;text-align:center;}
+  .mini-table{
+    width:100%;border-collapse:collapse;font-size:10px;line-height:1.3;
+  }
+  .mini-table th,.mini-table td{
+    border:1px solid rgba(37,33,27,.28);
+    padding:3px 4px;text-align:center;
+  }
+  .mini-table th{
+    background:var(--paper2);font-size:9px;font-weight:800;color:var(--muted);
+  }
+  .mini-table td:first-child{font-weight:800;}
+  .mini-table td.win{background:#E5F1EA;color:#125E52;font-weight:900;}
+
+  /* ============ 关卡 4：函数 ============ */
+  .fn-machine{display:flex;align-items:stretch;gap:7px;}
+  .fn-port{
+    width:74px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:2px 2px 0 var(--ink);padding:7px 5px;
+  }
+  .fn-port>span{font-size:8.5px;font-weight:800;letter-spacing:.1em;color:var(--muted);}
+  .fn-port .fn-step{display:flex;align-items:center;gap:2px;margin-top:3px;}
+  .fn-step button{
+    width:20px;height:26px;border:1.5px solid var(--ink);border-radius:5px;
+    background:var(--paper);font-size:13px;font-weight:900;padding:0;cursor:pointer;
+  }
+  .fn-step b{font-size:21px;min-width:22px;text-align:center;line-height:1;}
+  .fn-box{
+    flex:1;min-width:0;position:relative;
+    border:2.5px solid var(--ink);border-radius:13px;
+    background:linear-gradient(160deg,#2F6F63,#1D7F70);
+    color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:3px 3px 0 var(--ink);
+    padding:10px 6px;min-height:86px;
+    overflow:hidden;
+  }
+  .fn-box::before{
+    content:"";position:absolute;inset:8px;border:1.5px dashed rgba(255,255,255,.25);border-radius:8px;
+  }
+  .fn-q{font-size:32px;font-weight:900;line-height:1;position:relative;}
+  .fn-box small{font-size:8.5px;letter-spacing:.1em;opacity:.85;margin-top:4px;position:relative;}
+  .fn-box.open{background:linear-gradient(160deg,#F6D98D,#E7A81E);color:var(--ink);}
+  .fn-box.open .fn-q{font-size:19px;line-height:1.25;text-align:center;padding:0 3px;}
+  .fn-box.open small{opacity:.7;}
+  .fn-chain{flex:1;min-width:0;display:flex;align-items:center;gap:4px;}
+  .fn-chain .fn-box{flex:1;min-height:86px;padding:8px 4px;}
+  .fn-chain .fn-box .fn-q{font-size:17px;line-height:1.1;text-align:center;}
+  .fn-chain .fn-box small{font-size:8px;}
+  .fn-arrow{flex:none;font-size:13px;font-weight:900;color:var(--muted);}
+  .fn-out{font-size:25px;font-weight:900;line-height:1;margin-top:5px;}
+  .fn-out.pop{animation:outPop .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes outPop{0%{transform:scale(.5);opacity:0;}100%{transform:scale(1);opacity:1;}}
+  .feed-btn{
+    width:100%;height:40px;margin-top:8px;min-height:40px;
+    font-size:12px;padding:8px;
+  }
+  .history{
+    display:flex;gap:5px;margin-top:7px;min-height:27px;overflow-x:auto;
+    scrollbar-width:none;align-items:center;
+  }
+  .history::-webkit-scrollbar{display:none;}
+  .hchip{
+    flex:none;border:1.5px solid var(--ink);border-radius:7px;background:#fff;
+    padding:3px 7px;font-size:10px;font-weight:800;white-space:nowrap;
+    box-shadow:1px 1px 0 var(--ink);
+    animation:chipIn .2s ease both;
+  }
+  .hchip.latest{background:#F7E8BA;}
+  @keyframes chipIn{from{transform:scale(.8);opacity:0;}to{transform:none;opacity:1;}}
+  .hist-empty{font-size:9.5px;color:var(--muted);}
+  .fn-note{
+    margin-top:6px;border:1.5px dashed rgba(37,33,27,.32);border-radius:8px;
+    background:rgba(255,255,255,.5);padding:4px 9px;
+    font-size:9.2px;line-height:1.45;color:#4A4338;
+  }
+  .fn-note b{color:var(--teal);}
+  .guess{margin-top:8px;border-top:1.5px dashed rgba(37,33,27,.25);padding-top:8px;}
+  .guess-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;margin-bottom:6px;}
+  .guess-head span{font-size:8.5px;color:var(--muted);font-weight:700;}
+  .guess-opts{display:flex;flex-direction:column;gap:5px;}
+  .guess-opt{
+    border:1.5px solid var(--ink);border-radius:8px;background:var(--card);
+    min-height:33px;padding:5px 9px;font-size:11px;font-weight:800;text-align:left;
+    cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    box-shadow:0 2px 0 var(--ink);
+  }
+  .guess-opt:disabled{opacity:.45;cursor:not-allowed;}
+  .guess-opt.wrong{background:#F7DCD2;text-decoration:line-through;opacity:.6;}
+  .guess-opt.right{background:#DCEFE5;border-color:var(--teal);}
+  .rule-reveal{
+    margin-top:8px;border:2px solid var(--teal);border-radius:10px;background:#E5F1EA;
+    padding:8px 11px;font-size:11.5px;line-height:1.55;
+  }
+  .rule-reveal b{font-size:14px;color:#125E52;}
+
+  /* ============ 关卡 5：斜率 ============ */
+  .slope-hud{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    padding:7px 10px;box-shadow:2px 2px 0 var(--ink);margin-bottom:7px;
+  }
+  .slope-badge{font-size:11px;font-weight:800;line-height:1.45;}
+  .slope-badge b{color:var(--accent);font-size:14px;}
+  .slope-nums{display:flex;gap:8px;font-size:8.5px;color:var(--muted);font-weight:700;white-space:nowrap;}
+  .slope-nums b{display:block;font-size:13px;color:var(--ink);text-align:center;}
+  .slope-canvas{
+    border:2px solid var(--ink);border-radius:13px;background:#FCF9F0;
+    box-shadow:3px 3px 0 var(--ink);overflow:hidden;
+  }
+  .slope-canvas svg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;}
+  .slope-canvas svg:active{cursor:grabbing;}
+  .slope-hint{font-size:9px;color:var(--muted);text-align:center;margin-top:5px;line-height:1.4;}
+  .cmp-legend{
+    display:flex;justify-content:center;gap:18px;margin-top:6px;
+    font-size:9.5px;font-weight:800;
+  }
+  .cmp-legend span{display:flex;align-items:center;gap:5px;}
+  .cmp-dot{width:9px;height:9px;border-radius:2px;border:1.5px solid var(--ink);display:inline-block;}
+  .cmp-opts{display:flex;gap:8px;margin-top:8px;}
+  .cmp-opts .select-opt{justify-content:center;text-align:center;padding:9px 6px;}
+
+  /* ============ 关卡 6：面积 ============ */
+  .area-wrap{
+    border:2px solid var(--ink);border-radius:13px;background:#FCF9F0;
+    box-shadow:3px 3px 0 var(--ink);overflow:hidden;
+  }
+  .area-wrap svg{display:block;width:100%;height:auto;}
+  .area-stats{display:flex;gap:6px;margin-top:7px;}
+  .astat{
+    flex:1;border:1.5px solid var(--ink);border-radius:9px;background:var(--card);
+    padding:5px 7px;text-align:center;box-shadow:1.5px 1.5px 0 var(--ink);
+  }
+  .astat span{display:block;font-size:8px;color:var(--muted);font-weight:800;letter-spacing:.04em;}
+  .astat b{display:block;font-size:13.5px;line-height:1.3;margin-top:1px;}
+  .astat.hot{background:#E5F1EA;border-color:var(--teal);}
+  .area-slider{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .area-slider span{font-size:8.5px;color:var(--muted);font-weight:800;flex:none;}
+  .area-hint{font-size:8.5px;color:var(--muted);text-align:center;margin-top:4px;}
+  .concept-box{
+    margin-top:8px;border:2px dashed rgba(37,33,27,.4);border-radius:10px;
+    padding:8px 9px;background:rgba(255,255,255,.5);
+  }
+  .concept-box .q{font-size:11px;font-weight:800;margin-bottom:6px;}
+  .concept-box .opts{display:flex;flex-direction:column;gap:5px;}
+  .concept-box .select-opt{font-size:10.5px;padding:6px 8px;min-height:30px;box-shadow:0 2px 0 var(--ink);}
+
+  /* ============ 完成弹层 ============ */
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;
+    background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;
+    background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;
+    box-shadow:7px 7px 0 var(--ink);
+    padding:19px 18px 16px;text-align:center;
+    transform:translateY(14px) scale(.96);transition:transform .3s cubic-bezier(.2,1.3,.4,1);
+    max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    width:84px;height:84px;margin:10px auto 9px;
+    border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);
+    transform:rotate(-2deg);
+    font-size:30px;font-weight:900;line-height:1;
+    font-family:"Songti SC","STSong",serif;
+  }
+  .comp-badge sup{font-size:.5em;}
+  .comp-badge .b-frac{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px;line-height:1.05;}
+  .comp-badge .b-frac i{display:block;flex:none;width:27px;height:2px;background:var(--ink);margin:1px 0;}
+  .comp-badge svg{width:54px;height:40px;}
+  .completion h2{font-size:23px;margin:0 0 7px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:12px;line-height:1.65;color:#4A4338;margin:0 0 11px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;
+    background:rgba(255,255,255,.55);padding:8px 10px;text-align:left;
+    margin-bottom:13px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{
+    position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;
+    animation:fall 1.7s ease-in forwards;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-20px) rotate(0);opacity:1;}
+    100%{transform:translateY(720px) rotate(520deg);opacity:0;}
+  }
+
+  /* ============ 小屏 ============ */
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{
+      width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;
+    }
+    .desk-note{display:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 数据 ================= */
+  const LEVELS = [
+    {id:"negative", no:"01", title:"零下电梯", tag:"数不够用了", invention:"负数", color:"#35658F",
+     mini:"把数轴往地下延长", comp:{badge:"−2"}},
+    {id:"fraction", no:"02", title:"公平切分", tag:"分不完怎么办", invention:"分数", color:"#D94F2B",
+     mini:"把 1 切成相等的份", comp:{badge:'<span class="b-frac"><b>3</b><i></i><b>4</b></span>'}},
+    {id:"power", no:"03", title:"折叠机器", tag:"重复太累了", invention:"乘方", color:"#D99A12",
+     mini:"把重复相乘写成缩写", comp:{badge:'2<sup>n</sup>'}},
+    {id:"function", no:"04", title:"黑箱机器", tag:"把规则装进去", invention:"函数", color:"#1D7F70",
+     mini:"输入一个数，输出一个数", comp:{badge:"→"}},
+    {id:"slope", no:"05", title:"陡峭比赛", tag:"到底有多陡", invention:"斜率", color:"#74548C",
+     mini:"用上升和前进描述陡", comp:{badge:"↗"}},
+    {id:"area", no:"06", title:"切片面积", tag:"曲线围出的面积", invention:"积分直觉", color:"#4C7A43",
+     mini:"切得越细，越接近真实", comp:{badge:'<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M4 36 L4 30 Q18 28 26 16 Q34 4 56 4 L56 36 Z" fill="#DCE8CF" stroke="#25211B" stroke-width="2"/><g fill="#E7A81E" stroke="#25211B" stroke-width="1.2"><rect x="8" y="27" width="8" height="9"/><rect x="19" y="23" width="8" height="13"/><rect x="30" y="16" width="8" height="20"/><rect x="41" y="8" width="8" height="28"/></g></svg>'}}
+  ];
+
+  const COMPLETION_COPY = {
+    negative:{
+      title:"你发明了负数",
+      body:"你把数轴从 0 继续向下延长，给“比 0 还少”发明了一个位置。3 减 5 不再是无解，而是 −2。",
+      take:"0 不是尽头，它只是地面。"
+    },
+    fraction:{
+      title:"你发明了分数",
+      body:"你把一个整体切成相等的份，用“切几份、拿几份”表示它的一部分。整数分不完的时候，分数就是新的工具。",
+      take:"分母是切几份，分子是拿几份。切法可以变，多少不会变。"
+    },
+    power:{
+      title:"你发明了乘方",
+      body:"你发现每对折一次，层数就翻一倍。重复相乘写起来太累，于是数学家把它缩写成乘方：2⁶ 就是 6 个 2 相乘。",
+      take:"符号只是缩写，背后是翻倍的模式。"
+    },
+    function:{
+      title:"你发明了函数",
+      body:"你只试了几个输入，就抓住了一条固定规则。机器外壳可以换，“输入→输出”的规则才是它的灵魂。数学把这种规则叫做函数。",
+      take:"不要只盯一个答案，要找那条能让所有答案都出现的规则。"
+    },
+    slope:{
+      title:"你发明了斜率",
+      body:"你不用量角度，只用“上升多少、前进多少”就比出了陡峭。数学家把“上升÷前进”叫做斜率。",
+      take:"陡不陡，看每前进 1 格，上升了几格。"
+    },
+    area:{
+      title:"你摸到了积分",
+      body:"你把弯弯的山坡切成一排长方形。切片越多，误差越小。数学家把“切到无限细，再加起来”叫做积分。",
+      take:"算不了的东西，可以先切小、再逼近。"
+    }
+  };
+
+  /* ================= 状态 ================= */
+  const state = {
+    completed: new Set(),
+    current: null,
+    round: 0,
+    data: {}
+  };
+
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem("math-inventor-v1");
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => LEVELS.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem("math-inventor-v1", JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  state.completed = loadProgress();
+
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function levelById(id){ return LEVELS.find(l => l.id === id); }
+  function fmtNum(x, digits=2){
+    const s = Number(x).toFixed(digits);
+    return s.replace(/\.0+$/, "").replace(/(\.\d)0$/, "$1");
+  }
+
+  /* ================= 首页 ================= */
+  function renderHome(){
+    state.current = null;
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">M</span> 数学发明家 / 工坊</div>
+          <span class="brand-tag">不背公式 · 动手发明</span>
+        </div>
+        <h1>数学不是背的，<br>是<em>发明</em>出来的。</h1>
+        <p class="home-sub">遇到不够用的地方，就自己造一个新工具。选一个实验，动手把它试出来。</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / LEVELS.length * 100}%"></div></div>
+          <span class="progress-label">已发明 ${state.completed.size} / ${LEVELS.length}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 选实验</span><span class="ar">→</span>
+          <span><b>2</b> 动手试</span><span class="ar">→</span>
+          <span><b>3</b> 说出规律</span>
+        </div>
+        <div class="map">
+          ${LEVELS.map(lv => `
+            <button class="station ${state.completed.has(lv.id) ? "done" : ""}" data-id="${lv.id}" style="--sc:${lv.color}" aria-label="打开实验 ${lv.no} ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">实验 ${lv.no}</span>
+                <span class="st-check ${state.completed.has(lv.id) ? "" : "hollow"}">${state.completed.has(lv.id) ? CHECK_ICON : ""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">发明：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+        <div class="home-foot">
+          <span>6 个实验 · 无需联网 · 建议按顺序探索</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+
+    $$(".station").forEach(btn => {
+      btn.addEventListener("click", () => openLevel(btn.dataset.id));
+    });
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空所有发明记录，重新开始？")){
+        state.completed.clear();
+        saveProgress();
+        renderHome();
+      }
+    });
+  }
+
+  /* ================= 关卡框架 ================= */
+  function shell(lv, opts){
+    const total = opts.rounds || 3;
+    const rounds = Array.from({length:total}, (_,i) => `<i class="${i < state.round ? "on" : (i === state.round ? "on now" : "")}"></i>`).join("");
+    return `
+      <div class="level screen-enter" style="--accent:${lv.color}">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>实验 ${lv.no} / 06</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/6</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.tag}</span>
+              <div class="rounds" aria-hidden="true">${rounds}</div>
+            </div>
+            <h2>${opts.title}</h2>
+            <p>${opts.sub}</p>
+          </div>
+          <div class="stage" id="stage">${opts.stage}</div>
+          <div class="feedback ${opts.cls || ""}" id="feedback" aria-live="polite">${opts.feedback || ""}</div>
+        </div>
+        <div class="actionbar" id="actionbar">${opts.action || ""}</div>
+      </div>`;
+  }
+
+  function bindBack(){
+    const b = $("#backBtn");
+    if(b) b.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+  function setFeedback(html, cls){
+    const f = $("#feedback");
+    if(!f) return;
+    f.className = "feedback" + (cls ? " " + cls : "");
+    f.innerHTML = html;
+  }
+
+  function openLevel(id){
+    const lv = levelById(id);
+    if(!lv) return;
+    state.current = id;
+    state.round = 0;
+    state.data = {};
+    renderLevel();
+  }
+
+  function renderLevel(){
+    const id = state.current;
+    if(!id){ renderHome(); return; }
+    if(id === "negative") renderNegative();
+    else if(id === "fraction") renderFraction();
+    else if(id === "power") renderPower();
+    else if(id === "function") renderFunction();
+    else if(id === "slope") renderSlope();
+    else if(id === "area") renderArea();
+  }
+
+  function nextLevelId(id){
+    const i = LEVELS.findIndex(l => l.id === id);
+    return (i >= 0 && i < LEVELS.length - 1) ? LEVELS[i+1].id : null;
+  }
+
+  function completeLevel(id){
+    const lv = levelById(id);
+    state.completed.add(id);
+    saveProgress();
+    renderHome();
+    showCompletion(lv);
+  }
+
+  function showCompletion(lv){
+    const copy = COMPLETION_COPY[lv.id];
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === LEVELS.length;
+    const colors = ["#D94F2B","#E7A81E","#1D7F70","#35658F","#74548C","#4C7A43"];
+    const confetti = Array.from({length:16}, (_,i) => {
+      const left = Math.random() * 92 + 3;
+      const delay = Math.random() * .5;
+      const dur = 1.2 + Math.random() * .8;
+      const bg = colors[i % colors.length];
+      return `<i style="left:${left}%;--dur:${dur}s;animation-delay:${delay}s;background:${bg};transform:rotate(${Math.random()*180}deg)"></i>`;
+    }).join("");
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="实验完成">
+          <div class="comp-kicker">${allDone ? "6 / 6 · 全部完成" : "实验完成 · " + lv.no + " / 06"}</div>
+          <div class="comp-badge">${lv.comp.badge}</div>
+          <h2>${copy.title}</h2>
+          <p class="comp-body">${copy.body}</p>
+          <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一个实验 →" : "回到发明地图"}</button>
+          ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => {
+      const overlay = $("#overlay");
+      if(overlay) overlay.classList.add("show");
+    });
+    $("#compNext").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      if(next) openLevel(next);
+      else renderHome();
+    });
+    const homeBtn = $("#compHome");
+    if(homeBtn){
+      homeBtn.addEventListener("click", () => {
+        modalRoot.innerHTML = "";
+        renderHome();
+      });
+    }
+  }
+
+  /* ================= 关卡 1：负数 ================= */
+  const NEG_FLOORS = [3,2,1,0,-1,-2,-3];
+  const NEG_STEP = 34;
+  const NEG_MISSIONS = [
+    {start:2, target:-2, title:"电梯要下到地下 2 层",
+     sub:"小满在 2 楼，想去地下 2 层。把电梯<strong>往下拖</strong>，看看 0 楼下面还有什么。",
+     ok:"你穿过了 0 楼，到了 −2。0 不是数字的尽头。"},
+    {start:-2, target:2, title:"从地下回到 2 楼",
+     sub:"朋友在 2 楼等她。把电梯从 −2 楼开到 2 楼，注意它要经过哪几层。",
+     ok:"从 −2 到 2，电梯经过 −1、0、1，数字在变大。",
+     quiz:{q:"从 −2 到 2，一共上升了几格？", options:["3 格","4 格","5 格"], correct:1,
+       ok:"从 −2 到 2，要经过 −1、0、1，一共 4 格。往上走，数字变大。"}},
+    {start:0, target:-3, title:"从地面直下仓库",
+     sub:"电梯现在停在 0 楼。把它开到最底下的 −3 楼，看看地下有几层。",
+     ok:"0 下面是 −1、−2、−3。负号表示“地面以下”。",
+     quiz:{q:"从 0 到 −3，往下走了几格？", options:["2 格","3 格","4 格"], correct:1,
+       ok:"从 0 到 −3，正好往下走了 3 格。楼层数字越小，位置越低。"}},
+    {start:-3, target:-1, title:"在负楼层里往上走",
+     sub:"电梯停在 −3，要回到 −1。先想一想：往上走时，数字会变大还是变小？",
+     ok:"从 −3 到 −1，数字在变大：−3 < −2 < −1。",
+     quiz:{q:"−3 和 −1，哪个更低？", options:["−3","−1","一样低"], correct:0,
+       ok:"−3 比 −1 更低。在数轴上，−3 在 −1 的下面；负得越多，位置越低。"}},
+    {start:1, target:-3, title:"再下到最底下的仓库",
+     sub:"把电梯开到 −3 楼。到了以后，数一数：从 1 楼往下走了几格？",
+     ok:"到了 −3。现在回答下面的小问题。",
+     quiz:{q:"从 1 楼到 −3 楼，一共往下走了几格？", options:["3 格","4 格","5 格"], correct:1,
+       ok:"1 → 0 → −1 → −2 → −3，一共 4 格。往下走时，数字在变小。"}}
+  ];
+
+  function quizMarkup(quiz){
+    return `<div class="q">${quiz.q}</div><div class="opts">${
+      quiz.options.map((o,i) => `<button class="opt-sm" data-q="${i}">${o}</button>`).join("")
+    }</div>`;
+  }
+
+  function floorText(f){
+    if(f === 0) return "0 楼 · 地面";
+    if(f < 0) return `−${Math.abs(f)} 楼 · 地下 ${Math.abs(f)} 层`;
+    return `${f} 楼`;
+  }
+
+  function renderNegative(){
+    const lv = levelById("negative");
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round;
+      d.floor = NEG_MISSIONS[state.round].start;
+      d.reached = false;
+      d.quizDone = false;
+      d.note = "";
+    }
+    const m = NEG_MISSIONS[state.round];
+    const targetIdx = NEG_FLOORS.indexOf(m.target);
+    const quizPending = !!(m.quiz && d.reached && !d.quizDone);
+
+    const labels = NEG_FLOORS.map((f,i) => {
+      const cls = (f === 0 ? "zero" : "") + (f < 0 ? " neg" : "");
+      const small = f < 0 ? `<span>地下 ${Math.abs(f)} 层</span>` : "";
+      return `<div class="fl ${cls}" data-f="${f}"><b>${f < 0 ? "−" + Math.abs(f) : f}</b>${small}</div>`;
+    }).join("");
+
+    const carTop = (NEG_FLOORS.indexOf(d.floor) * NEG_STEP) + NEG_STEP/2 - 14;
+    const targetTop = targetIdx * NEG_STEP + NEG_STEP/2 - 13;
+    const groundTop = NEG_FLOORS.indexOf(0) * NEG_STEP + NEG_STEP/2;
+
+    let feedback = "拖动电梯，或者用下面的上下按钮。注意：0 楼下面还有楼层。";
+    let cls = "";
+    if(d.reached && !quizPending){
+      feedback = `<b>到了！</b>${m.ok}`;
+      cls = "good";
+    }
+    if(quizPending){
+      feedback = quizMarkup(m.quiz);
+    }
+
+    const action = `<button class="btn primary" id="mainBtn" disabled>把电梯开到 ${m.target < 0 ? "−" + Math.abs(m.target) : m.target} 楼</button>`;
+
+    app.innerHTML = shell(lv, {
+      title:m.title,
+      sub:m.sub,
+      stage:`
+        <div class="elev-wrap">
+          <div class="elev-main">
+            <div class="elev-labels">${labels}</div>
+            <div class="shaft" id="shaft" aria-label="电梯井">
+              <div class="shaft-line"></div>
+              <div class="ground" style="top:${groundTop}px"><span>0 · 地面</span></div>
+              <div class="target" id="target" style="top:${targetTop}px"></div>
+              <div class="car" id="car" style="top:${carTop}px"></div>
+            </div>
+          </div>
+          <div class="elev-ctl">
+            <button class="step" id="downBtn" aria-label="下降一层">▼</button>
+            <div class="elev-read"><span>电梯现在位于</span><b id="floorRead">${floorText(d.floor)}</b></div>
+            <button class="step" id="upBtn" aria-label="上升一层">▲</button>
+          </div>
+          <div class="legend-row"><span>负号“−”表示地面以下</span><span>−3 比 −1 更低</span></div>
+        </div>`,
+      feedback,
+      cls,
+      action,
+      rounds:NEG_MISSIONS.length
+    });
+    bindBack();
+
+    const shaft = $("#shaft");
+    const car = $("#car");
+    const targetEl = $("#target");
+    const floorRead = $("#floorRead");
+    const mainBtn = $("#mainBtn");
+
+    function updateUI(fromUser){
+      car.style.top = ((NEG_FLOORS.indexOf(d.floor) * NEG_STEP) + NEG_STEP/2 - 14) + "px";
+      floorRead.textContent = floorText(d.floor);
+      if(d.floor === m.target){
+        d.reached = true;
+        targetEl.classList.add("hit");
+      }else if(!d.reached || d.floor !== m.target){
+        // 一旦离开目标楼层，就取消“已到达”（答题中除外）
+        if(!quizPending) d.reached = false;
+        targetEl.classList.remove("hit");
+      }
+      if(d.reached){
+        if(m.quiz && !d.quizDone){
+          setFeedback(quizMarkup(m.quiz));
+          bindQuiz();
+          mainBtn.disabled = true;
+          mainBtn.textContent = "先回答上面的问题";
+        }else{
+          setFeedback(`<b>到了！</b>${m.ok}`, "good");
+          mainBtn.disabled = false;
+          mainBtn.textContent = state.round === NEG_MISSIONS.length - 1 ? "完成实验 →" : "就是这里 →";
+        }
+      }else{
+        if(fromUser) setFeedback(`现在是 ${floorText(d.floor)}。继续把电梯拖向 ${m.target < 0 ? "−" + Math.abs(m.target) : m.target} 楼。`);
+        mainBtn.disabled = true;
+        mainBtn.textContent = `把电梯开到 ${m.target < 0 ? "−" + Math.abs(m.target) : m.target} 楼`;
+      }
+    }
+
+    function setFloor(f, fromUser){
+      f = Math.max(-3, Math.min(3, f));
+      if(f === d.floor && !fromUser) return;
+      d.floor = f;
+      updateUI(fromUser);
+    }
+
+    function floorFromEvent(e){
+      const rect = shaft.getBoundingClientRect();
+      const y = e.clientY - rect.top;
+      const idx = Math.round((y - NEG_STEP/2) / NEG_STEP);
+      return NEG_FLOORS[Math.max(0, Math.min(NEG_FLOORS.length - 1, idx))];
+    }
+
+    let dragging = false;
+    shaft.addEventListener("pointerdown", e => {
+      if(quizPending) return;
+      dragging = true;
+      shaft.setPointerCapture(e.pointerId);
+      setFloor(floorFromEvent(e), true);
+    });
+    shaft.addEventListener("pointermove", e => {
+      if(!dragging) return;
+      setFloor(floorFromEvent(e), true);
+    });
+    shaft.addEventListener("pointerup", () => { dragging = false; });
+    shaft.addEventListener("pointercancel", () => { dragging = false; });
+
+    $("#upBtn").addEventListener("click", () => { if(!quizPending) setFloor(d.floor + 1, true); });
+    $("#downBtn").addEventListener("click", () => { if(!quizPending) setFloor(d.floor - 1, true); });
+
+    function bindQuiz(){
+      $$("[data-q]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pick = Number(btn.dataset.q);
+          if(pick === m.quiz.correct){
+            d.quizDone = true;
+            d.reached = true;
+            setFeedback(`<b>对了。</b>${m.quiz.ok}`, "good");
+            $$("[data-q]").forEach((x,i) => { if(i === pick) x.classList.add("right"); });
+            mainBtn.disabled = false;
+            mainBtn.textContent = state.round === NEG_MISSIONS.length - 1 ? "完成实验 →" : "就是这里 →";
+          }else{
+            btn.classList.add("wrong");
+            setFeedback("再数一数：先找到 0，再一格一格地数。", "warn");
+          }
+        });
+      });
+    }
+
+    if(quizPending){
+      bindQuiz();
+      mainBtn.disabled = true;
+      mainBtn.textContent = "先回答上面的问题";
+    }else if(d.reached){
+      mainBtn.disabled = false;
+      mainBtn.textContent = state.round === NEG_MISSIONS.length - 1 ? "完成实验 →" : "就是这里 →";
+    }
+
+    mainBtn.onclick = () => {
+      if(mainBtn.disabled) return;
+      if(state.round >= NEG_MISSIONS.length - 1) completeLevel("negative");
+      else {
+        state.round++;
+        renderNegative();
+      }
+    };
+  }
+
+  /* ================= 关卡 2：分数 ================= */
+  const FRAC_MISSIONS = [
+    {den:4, num:1, title:"先拿走四分之一",
+     sub:"把巧克力平均切成 <b>4 份</b>，再拿走 <b>1 份</b>。点巧克力，就能把它拿走。",
+     targetHTML:'<span class="ft-frac"><b>1</b><i></i><b>4</b></span><span class="ft-word">四分之一</span>',
+     ok:"切 4 份拿 1 份，就是四分之一。分母 4 是切几份，分子 1 是拿几份。"},
+    {den:4, num:3, title:"再拿走四分之三",
+     sub:"还是切 <b>4 份</b>，这次拿走 <b>3 份</b>。看看剩下的多，还是拿走的多。",
+     targetHTML:'<span class="ft-frac"><b>3</b><i></i><b>4</b></span><span class="ft-word">四分之三</span>',
+     ok:"切 4 份拿 3 份，就是四分之三。拿走的部分比剩下的大。"},
+    {den:6, num:3, title:"只能切 6 份，怎么拿一半？",
+     sub:"小满想要<b>一半</b>，但巧克力只能平均切成 <b>6 份</b>。拿走几份，才正好是一半？",
+     targetHTML:'<span class="ft-half"><span class="half-dot"></span>一半</span>',
+     ok:"切 6 份拿 3 份，正好是一半。3/6 和 1/2 一样多：切得更碎，拿的份数也更多，但总量没变。"},
+    {den:8, num:4, title:"切 8 份，还是拿一半",
+     sub:"这次把巧克力切成 <b>8 份</b>，再拿走几份才是<b>一半</b>？先想一想，再动手点。",
+     targetHTML:'<span class="ft-half"><span class="half-dot"></span>一半</span>',
+     ok:"切 8 份拿 4 份，就是 4/8，还是一半。切得越碎，拿的份数越多，但拿到的总量没变。"},
+    {den:3, num:2, title:"三分之二，比一半多吗？",
+     sub:"这次只能切成 <b>3 份</b>。拿走 <b>2 份</b>，先猜一猜：2/3 比一半多，还是少？",
+     targetHTML:'<span class="ft-frac"><b>2</b><i></i><b>3</b></span><span class="ft-word">三分之二</span>',
+     ok:"2/3 比一半多。分母是 3 时，每一份更大；拿走 2 份，就超过了一半。"}
+  ];
+
+  function renderFraction(){
+    const lv = levelById("fraction");
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round;
+      d.cuts = 2;
+      d.selected = new Set();
+      d.done = false;
+    }
+    const m = FRAC_MISSIONS[state.round];
+
+    const pieces = Array.from({length:d.cuts}, (_,i) =>
+      `<button class="piece ${d.selected.has(i) ? "taken" : ""}" data-i="${i}" aria-label="第 ${i+1} 块" aria-pressed="${d.selected.has(i)}"></button>`
+    ).join("");
+
+    let feedback = "先调份数，再点巧克力。拿走几块，下面的分数就会跟着变。";
+    let cls = "";
+    if(d.done){ feedback = `<b>就是它。</b>${m.ok}`; cls = "good"; }
+
+    app.innerHTML = shell(lv, {
+      title:m.title,
+      sub:m.sub,
+      stage:`
+        <div class="frac-target"><span class="ft-label">目标</span>${m.targetHTML}</div>
+        <div class="choco" id="choco" style="grid-template-columns:repeat(${d.cuts},1fr)">${pieces}</div>
+        <div class="frac-ctl">
+          <span class="ctl-lab">平均切成</span>
+          <button class="step" id="cutMinus" ${d.cuts <= 2 ? "disabled" : ""} aria-label="少切一份">−</button>
+          <b class="cut-num" id="cutNum">${d.cuts}</b>
+          <span class="ctl-lab">份</span>
+          <button class="step" id="cutPlus" ${d.cuts >= 8 ? "disabled" : ""} aria-label="多切一份">+</button>
+          <div class="frac-live">
+            <div class="mini-frac"><b id="selNum">${d.selected.size}</b><i></i><b>${d.cuts}</b></div>
+            <span>已拿走</span>
+          </div>
+        </div>`,
+      feedback,
+      cls,
+      action:`<button class="btn primary" id="mainBtn" ${d.selected.size ? "" : "disabled"}>${d.done ? (state.round >= FRAC_MISSIONS.length - 1 ? "完成实验 →" : "下一个实验 →") : "就是这些"}</button>`,
+      rounds:FRAC_MISSIONS.length
+    });
+    bindBack();
+
+    const mainBtn = $("#mainBtn");
+
+    function refreshSelection(){
+      $$(".piece").forEach(p => {
+        const i = Number(p.dataset.i);
+        const on = d.selected.has(i);
+        p.classList.toggle("taken", on);
+        p.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const selNum = $("#selNum");
+      if(selNum) selNum.textContent = d.selected.size;
+      mainBtn.disabled = d.selected.size === 0 && !d.done;
+      if(d.done) return;
+      const got = d.selected.size, need = m.num;
+      if(d.cuts !== m.den){
+        setFeedback(`现在切成了 ${d.cuts} 份。目标要先平均切成 <b>${m.den} 份</b>，每一份才一样大。`);
+      }else if(got === 0){
+        setFeedback(`份数对了。现在点巧克力，拿走 <b>${need} 份</b>。`);
+      }else if(got < need){
+        setFeedback(`已经拿走 ${got} 份，还差 <b>${need - got} 份</b>。`);
+      }else if(got > need){
+        setFeedback(`拿走 ${got} 份，多了 <b>${got - need} 份</b>。再点一下可以放回去。`, "warn");
+      }else{
+        setFeedback(`正好 ${got} 份，就是 <b>${got}/${m.den}</b>。按下面的按钮确认。`, "good");
+      }
+    }
+
+    $$(".piece").forEach(p => {
+      p.addEventListener("click", () => {
+        if(d.done) return;
+        const i = Number(p.dataset.i);
+        if(d.selected.has(i)) d.selected.delete(i);
+        else d.selected.add(i);
+        refreshSelection();
+      });
+    });
+
+    function changeCuts(delta){
+      if(d.done) return;
+      const next = Math.max(2, Math.min(8, d.cuts + delta));
+      if(next === d.cuts) return;
+      d.cuts = next;
+      d.selected = new Set();
+      renderFraction();
+    }
+    $("#cutMinus").addEventListener("click", () => changeCuts(-1));
+    $("#cutPlus").addEventListener("click", () => changeCuts(1));
+
+    mainBtn.onclick = () => {
+      if(d.done){
+        if(state.round >= FRAC_MISSIONS.length - 1) completeLevel("fraction");
+        else { state.round++; renderFraction(); }
+        return;
+      }
+      if(d.cuts !== m.den){
+        setFeedback(`先看看目标：需要平均切成 <b>${m.den} 份</b>。现在切成了 ${d.cuts} 份，每一份的大小不一样，不好比较。`, "warn");
+        return;
+      }
+      if(d.selected.size !== m.num){
+        const targetWord = m.num * 2 === m.den ? "一半" : "拿 " + m.num + " 份";
+        setFeedback(`份数对了，再数数拿走的块数。目标是 ${targetWord}，现在拿走了 ${d.selected.size} 份。`, "warn");
+        return;
+      }
+      d.done = true;
+      renderFraction();
+    };
+  }
+
+  /* ================= 关卡 3：乘方 ================= */
+  const POWER_MISSIONS = [
+    {mode:"play", target:3, title:"对折 3 次，看看会发生什么",
+     sub:"拖动滑块，把纸对折 <b>3 次</b>。每折一次，层数会怎么变？",
+     ok:"3 次 = 8 层。每折一次，层数都在翻倍：1 → 2 → 4 → 8。"},
+    {mode:"predict", target:6, title:"先猜，再折：6 次有几层？",
+     sub:"这次先别急着看答案。对折 <b>6 次</b>，你猜会有几层？",
+     options:["12 层","64 层","66 层"], correct:1,
+     verifyRight:"<b>猜对了。</b>6 个 2 相乘：2×2×2×2×2×2 = 64。",
+     verifyWrong:"你猜的是“{choice}”，实际是 <b>64 层</b>。6 个 2 相乘：2×2×2×2×2×2 = 64。"},
+    {mode:"predict", target:10, title:"再猜一次：10 次有几层？",
+     sub:"6 次已经有 64 层了。对折 <b>10 次</b>，你估计会有几层？",
+     options:["100 层","1024 层","10000 层"], correct:1,
+     verifyRight:"<b>猜对了。</b>2¹⁰ = 1024。10 个 2 相乘，层数已经超过一千。",
+     verifyWrong:"你猜的是“{choice}”，实际是 <b>1024 层</b>。2¹⁰ = 1024，比 100 多得多。"},
+    {mode:"predict", target:14, compare:true, title:"对折 14 次，有多厚？",
+     sub:"一张纸厚约 0.1 毫米。对折 <b>14 次</b>，这叠纸大概有多高？",
+     options:["像一本书那么厚","比我还高","比学校还高"], correct:1,
+     verifyRight:"<b>猜对了。</b>14 次后是 16384 层，厚度约 1.64 米，确实比 1.4 米的同学还高。",
+     verifyWrong:"你猜的是“{choice}”。14 次后是 <b>16384 层</b>，厚度约 <b>1.64 米</b>，比 1.4 米的同学还高。"},
+    {mode:"concept", title:"翻倍和每次加 2，谁更快？",
+     sub:"左边是“每次多 2 层”，右边是“每次翻倍”。先看表，再回答。",
+     q:"折到第 6 次时，哪一种长得更快？",
+     options:["每次加 2 层","每次翻倍","一样快"], correct:1,
+     hint:"先比较第 6 次的两列数字：加 2 得到 13，翻倍得到 64。",
+     ok:"翻倍会越翻越快：1→2→4→8→16→32→64；每次加 2 只有 1→3→5→7→9→11→13。这就是乘方可怕的地方。"}
+  ];
+
+  function powerCount(n){ return Math.pow(2, n); }
+  function thicknessText(n){
+    const mm = 0.1 * Math.pow(2, n);
+    if(mm < 10) return fmtNum(mm, 1) + " 毫米";
+    if(mm < 1000) return fmtNum(mm / 10, 1) + " 厘米";
+    return fmtNum(mm / 1000, 2) + " 米";
+  }
+
+  function renderPower(){
+    const lv = levelById("power");
+    const d = state.data;
+    const m = POWER_MISSIONS[state.round];
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round;
+      d.phase = m.mode === "play" ? "play" : (m.mode === "predict" ? "predict" : "concept");
+      d.n = m.mode === "play" ? 0 : (m.target || 0);
+      d.choice = null;
+      d.done = false;
+    }
+
+    if(m.mode === "concept"){
+      renderPowerConcept(lv, d, m);
+      return;
+    }
+
+    if(d.phase === "predict"){
+      app.innerHTML = shell(lv, {
+        title:m.title,
+        sub:m.sub,
+        stage:`
+          <div class="predict-box">
+            <div class="predict-q">先凭感觉选一个，再去机器里验证：</div>
+            <div class="opts-stack">
+              ${m.options.map((o,i) => `<button class="select-opt" data-opt="${i}"><span>${o}</span><span class="idx">${String.fromCharCode(65+i)}</span></button>`).join("")}
+            </div>
+          </div>`,
+        feedback:"猜错也没关系。重要的是：你凭什么这样猜？",
+        action:`<button class="btn primary" id="mainBtn" disabled>先选一个答案</button>`,
+        rounds:POWER_MISSIONS.length
+      });
+      bindBack();
+      $$("[data-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          d.choice = Number(btn.dataset.opt);
+          d.phase = "verify";
+          d.done = true;
+          renderPower();
+        });
+      });
+      return;
+    }
+
+    const n = d.n;
+    const count = powerCount(n);
+    const isPlay = d.phase === "play";
+    const showCompare = !!m.compare && d.phase === "verify";
+
+    let bigHTML, subHTML;
+    if(n === 0){
+      bigHTML = "1";
+      subHTML = "还没对折，只有 1 层";
+    }else{
+      bigHTML = `2<sup>${n}</sup> = ${count}`;
+      if(n <= 6){
+        subHTML = Array.from({length:n}, () => "2").join(" × ") + " = " + count;
+      }else{
+        subHTML = `一共 ${n} 个 2 相乘`;
+      }
+    }
+
+    let stackLines = "";
+    if(!showCompare){
+      const show = Math.min(count, 20);
+      stackLines = Array.from({length:show}, () => "<i></i>").join("");
+    }
+
+    let feedback = "";
+    let cls = "";
+    if(isPlay){
+      if(n === m.target){
+        feedback = `<b>${m.ok}</b>`;
+        cls = "good";
+      }else if(n < m.target){
+        feedback = `现在是 ${n} 次，${count} 层。继续往右拖，直到 ${m.target} 次。`;
+      }else{
+        feedback = `已经超过 ${m.target} 次了，现在是 ${n} 次、${count} 层。把滑块调回 ${m.target} 次看看。`;
+      }
+    }else{
+      const chosenText = m.options[d.choice];
+      const right = d.choice === m.correct;
+      feedback = right ? m.verifyRight : m.verifyWrong.replace("{choice}", chosenText);
+      cls = right ? "good" : "warn";
+    }
+
+    app.innerHTML = shell(lv, {
+      title:m.title,
+      sub:m.sub,
+      stage:`
+        <div class="power-main">
+          <div class="power-info">
+            <div class="power-big" id="powerBig">${bigHTML}</div>
+            <div class="power-sub" id="powerSub">${subHTML}</div>
+          </div>
+          ${showCompare ? "" : `<div class="stack-wrap"><div class="paper-stack" id="powerStack">${stackLines}</div><span class="stack-cap">纸堆侧面</span></div>`}
+        </div>
+        ${showCompare ? `
+          <div class="height-compare">
+            <div class="hc"><div class="hc-bar paper" style="height:147px"><span>约 1.64 米</span></div><small>这叠纸</small></div>
+            <div class="hc"><div class="hc-bar kid" style="height:126px"><span>约 1.4 米</span></div><small>四年级同学</small></div>
+          </div>` : ""}
+        <div class="thick-row"><span>厚度约</span><b id="thickVal">${thicknessText(n)}</b><span>（一张纸约 0.1 毫米）</span></div>
+        <div class="power-ctl">
+          <span class="lab">对折</span>
+          <button class="step" id="nMinus" aria-label="少折一次">−</button>
+          <input type="range" id="nRange" min="0" max="14" step="1" value="${n}" aria-label="对折次数">
+          <button class="step" id="nPlus" aria-label="多折一次">+</button>
+          <b class="num" id="nVal">${n}</b>
+          <span class="lab">次</span>
+        </div>
+        ${showCompare ? "" : `
+          <div class="double-ladder">
+            <div class="dl-cap">翻倍轨道 · 每折一次，层数乘 2</div>
+            <div class="dl-row">
+              ${[0,1,2,3,4,5,6].map(k => `<div class="dl-node ${Math.min(n,6) === k ? "on" : ""}"><b>${Math.pow(2,k)}</b><span>${k} 次</span></div>${k < 6 ? "<i>×2</i>" : ""}`).join("")}
+            </div>
+          </div>`}
+        ${m.compare && d.phase === "verify" ? `<div class="slope-hint">现实中一张纸很难折到 7 次以上；这是一次“思想实验”。</div>` : ""}`,
+      feedback,
+      cls,
+      action:`<button class="btn primary" id="mainBtn" ${isPlay ? (n === m.target ? "" : "disabled") : ""}>${isPlay ? "我看到了，继续 →" : "继续 →"}</button>`,
+      rounds:POWER_MISSIONS.length
+    });
+    bindBack();
+
+    const range = $("#nRange");
+    const mainBtn = $("#mainBtn");
+    const stack = $("#powerStack");
+
+    function paint(){
+      const val = d.n;
+      const cnt = powerCount(val);
+      $("#powerBig").innerHTML = val === 0 ? "1" : `2<sup>${val}</sup> = ${cnt}`;
+      $("#powerSub").textContent = val === 0 ? "还没对折，只有 1 层"
+        : (val <= 6 ? Array.from({length:val}, () => "2").join(" × ") + " = " + cnt : `一共 ${val} 个 2 相乘`);
+      $("#nVal").textContent = val;
+      $("#thickVal").textContent = thicknessText(val);
+      range.value = val;
+      range.style.setProperty("--p", (val / 14 * 100) + "%");
+      if(stack){
+        const show = Math.min(cnt, 20);
+        stack.innerHTML = Array.from({length:show}, () => "<i></i>").join("");
+      }
+      $$(".dl-node").forEach((el, k) => el.classList.toggle("on", k === Math.min(val, 6)));
+      if(isPlay){
+        if(val === m.target){
+          setFeedback(`<b>${m.ok}</b>`, "good");
+          mainBtn.disabled = false;
+        }else{
+          setFeedback(`现在是 ${val} 次，${cnt} 层。继续把滑块调到 ${m.target} 次。`);
+          mainBtn.disabled = true;
+        }
+      }
+    }
+
+    range.addEventListener("input", () => {
+      d.n = Number(range.value);
+      paint();
+    });
+    $("#nMinus").addEventListener("click", () => { d.n = Math.max(0, d.n - 1); paint(); });
+    $("#nPlus").addEventListener("click", () => { d.n = Math.min(14, d.n + 1); paint(); });
+    range.style.setProperty("--p", (n / 14 * 100) + "%");
+
+    mainBtn.onclick = () => {
+      if(mainBtn.disabled) return;
+      if(state.round >= POWER_MISSIONS.length - 1) completeLevel("power");
+      else { state.round++; renderPower(); }
+    };
+  }
+
+  function renderPowerConcept(lv, d, m){
+    const rows = [0,1,2,3,4,5,6].map(k => {
+      const add = 1 + 2 * k, dbl = Math.pow(2, k);
+      return `<tr><td>${k}</td><td>${add}</td><td class="${dbl > add ? "win" : ""}">${dbl}</td></tr>`;
+    }).join("");
+    const right = d.choice === m.correct;
+    let feedback = "先比较第 6 次的两列数字，再选一个。";
+    let cls = "";
+    if(d.choice !== null){
+      if(right){
+        feedback = `<b>对。</b>${m.ok}`;
+        cls = "good";
+      }else{
+        feedback = m.hint;
+        cls = "warn";
+      }
+    }
+    app.innerHTML = shell(lv, {
+      title:m.title,
+      sub:m.sub,
+      stage:`
+        <div class="power-main" style="display:block;padding:9px 10px 6px;">
+          <table class="mini-table">
+            <thead><tr><th>折几次</th><th>每次加 2 层</th><th>每次翻倍</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div class="concept-box">
+          <div class="q">${m.q}</div>
+          <div class="opts">
+            ${m.options.map((o,i) => `<button class="select-opt ${d.choice === i ? (i === m.correct ? "right" : "wrong") : ""}" data-pc="${i}">${o}</button>`).join("")}
+          </div>
+        </div>`,
+      feedback,
+      cls,
+      action:`<button class="btn primary" id="mainBtn" ${right ? "" : "disabled"}>完成实验 →</button>`,
+      rounds:POWER_MISSIONS.length
+    });
+    bindBack();
+
+    const mainBtn = $("#mainBtn");
+    mainBtn.onclick = () => {
+      if(mainBtn.disabled) return;
+      completeLevel("power");
+    };
+    $$("[data-pc]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if(right) return;
+        const v = Number(btn.dataset.pc);
+        d.choice = v;
+        if(v === m.correct){
+          setFeedback(`<b>对。</b>${m.ok}`, "good");
+          btn.classList.remove("wrong");
+          btn.classList.add("right");
+          mainBtn.disabled = false;
+        }else{
+          btn.classList.add("wrong");
+          setFeedback(m.hint, "warn");
+        }
+      });
+    });
+  }
+
+  /* ================= 关卡 4：函数 ================= */
+  const MACHINES = [
+    {rule:"输入 × 2", short:"× 2", fn:n => n * 2, correct:1,
+     options:["输入 + 2","输入 × 2","输入 × 3"], hint:"试试 2 和 3。2 会输出 4，但 3 会帮你分辨。"},
+    {rule:"输入 + 7", short:"+ 7", fn:n => n + 7, correct:0,
+     options:["输入 + 7","输入 × 7","输入 − 7"], hint:"试试 2 和 5，看看输出是变大还是成倍。"},
+    {rule:"输入 × 3 − 1", short:"× 3 − 1", fn:n => n * 3 - 1, correct:2,
+     options:["输入 × 3 + 1","输入 × 2 + 1","输入 × 3 − 1"], hint:"试试 3：先乘 3，再和“加 1 / 减 1”比一比。"},
+    {rule:"输入 × 2 + 1", short:"× 2 + 1", fn:n => n * 2 + 1, correct:0,
+     options:["输入 × 2 + 1","输入 × 3","输入 + 2 + 1"], hint:"试试 3 和 4：先翻倍再多 1，和直接加 2 不一样。"},
+    {rule:"先 × 2，再 + 3", short:"× 2 → + 3", fn:n => n * 2 + 3, correct:0,
+     chain:["× 2","+ 3"],
+     options:["输入 × 2 + 3","输入 × 2 × 3","输入 × 5"], hint:"先乘 2，再把结果加 3。试试 2：2→4→7。"}
+  ];
+
+  function renderFunction(){
+    const lv = levelById("function");
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round;
+      d.input = 2;
+      d.tested = new Set();
+      d.history = [];
+      d.solved = false;
+      d.wrong = new Set();
+      d.lastOut = null;
+    }
+    const m = MACHINES[state.round];
+    const canGuess = d.tested.size >= 2;
+
+    let feedback = "往机器里投几个数，看看输入和输出之间藏着什么关系。试满 2 个不同的数，就可以开始猜。";
+    let cls = "";
+    if(d.solved){
+      feedback = `<b>抓到了！</b>规则是“${m.rule}”。你只用了 ${d.tested.size} 个不同的输入，就找到了规律。`;
+      cls = "good";
+    }else if(d.tested.size > 0 && d.tested.size < 2){
+      feedback = "再试一个不同的数。只试一个数，常常有好几个规则都说得通。";
+    }
+
+    const historyHTML = d.history.length
+      ? d.history.map((h,i) => `<span class="hchip ${i === d.history.length - 1 ? "latest" : ""}">${h.in} → ${h.out}</span>`).join("")
+      : `<span class="hist-empty">还没有试过。投入一个数吧。</span>`;
+
+    const boxHTML = m.chain
+      ? `<div class="fn-chain">
+          ${m.chain.map((label,i) => `${i ? '<span class="fn-arrow">→</span>' : ""}<div class="fn-box ${d.solved ? "open" : ""}"><div class="fn-q">${d.solved ? label : "?"}</div><small>${d.solved ? "第 " + (i+1) + " 台" : "未知"}</small></div>`).join("")}
+        </div>`
+      : `<div class="fn-box ${d.solved ? "open" : ""}" id="fnBox">
+          <div class="fn-q">${d.solved ? m.short : "?"}</div>
+          <small>${d.solved ? "规则已找到" : "未知规则"}</small>
+        </div>`;
+
+    app.innerHTML = shell(lv, {
+      title: d.solved ? "机器内部被打开了" : "猜猜箱子里的规则",
+      sub: d.solved
+        ? `这台机器会把每个输入都按同一条规则变成输出。数学把这种机器叫做<b>函数</b>。`
+        : `输入一个数，机器会输出一个数。试几个数，找出它内部<b>固定不变</b>的规则。`,
+      stage:`
+        <div class="fn-machine ${m.chain ? "chain" : ""}">
+          <div class="fn-port">
+            <span>输入</span>
+            <div class="fn-step">
+              <button id="inMinus" aria-label="输入减一">−</button>
+              <b id="inVal">${d.input}</b>
+              <button id="inPlus" aria-label="输入加一">+</button>
+            </div>
+          </div>
+          ${boxHTML}
+          <div class="fn-port">
+            <span>输出</span>
+            <b class="fn-out" id="outVal">${d.lastOut === null ? "?" : d.lastOut}</b>
+          </div>
+        </div>
+        <button class="btn primary feed-btn" id="feedBtn">${d.solved ? "再投一个数，验证规则" : "把这个数投入机器"}</button>
+        <div class="history" id="history">${historyHTML}</div>
+        ${d.solved ? `<div class="rule-reveal"><b>机器内部：${m.rule}</b><br>每一个输入，都按同一条规则变成输出。这就是“函数”。换个输入再投一次，它应该仍然符合这条规则。</div>` : `
+          <div class="fn-note"><b>试数小策略</b>　挑一个能让两个猜想给出不同答案的数。</div>
+          <div class="guess">
+            <div class="guess-head">它里面可能是什么规则？<span id="guessHint">${canGuess ? "已试 " + d.tested.size + " 个不同的数" : "先试满 2 个数"}</span></div>
+            <div class="guess-opts">
+              ${m.options.map((o,i) => `<button class="guess-opt ${d.wrong.has(i) ? "wrong" : ""}" data-guess="${i}" ${canGuess ? "" : "disabled"}><span>${o}</span><span>${String.fromCharCode(65+i)}</span></button>`).join("")}
+            </div>
+          </div>`}`,
+      feedback,
+      cls,
+      action:`<button class="btn primary" id="mainBtn" ${d.solved ? "" : "disabled"}>${state.round === MACHINES.length - 1 ? "完成实验 →" : "下一台机器 →"}</button>`,
+      rounds:MACHINES.length
+    });
+    bindBack();
+
+    const mainBtn = $("#mainBtn");
+    mainBtn.onclick = () => {
+      if(mainBtn.disabled) return;
+      if(state.round >= MACHINES.length - 1) completeLevel("function");
+      else { state.round++; renderFunction(); }
+    };
+
+    const inVal = $("#inVal");
+    const outVal = $("#outVal");
+    const feedBtn = $("#feedBtn");
+
+    function setInput(v){
+      d.input = Math.max(0, Math.min(9, v));
+      inVal.textContent = d.input;
+    }
+    $("#inMinus").addEventListener("click", () => setInput(d.input - 1));
+    $("#inPlus").addEventListener("click", () => setInput(d.input + 1));
+
+    feedBtn.addEventListener("click", () => {
+      const n = d.input;
+      const out = m.fn(n);
+      d.lastOut = out;
+      d.tested.add(n);
+      d.history.push({in:n, out});
+      if(d.history.length > 6) d.history.shift();
+      outVal.textContent = out;
+      outVal.classList.remove("pop");
+      void outVal.offsetWidth;
+      outVal.classList.add("pop");
+
+      $("#history").innerHTML = d.history.map((h,i) =>
+        `<span class="hchip ${i === d.history.length - 1 ? "latest" : ""}">${h.in} → ${h.out}</span>`
+      ).join("");
+
+      if(d.solved){
+        setFeedback(`又验证了一次：输入 ${n}，输出 ${out}，仍然符合“${m.rule}”。`, "good");
+      }else if(d.tested.size >= 2){
+        setFeedback(`已经试了 ${d.tested.size} 个不同的数。现在可以从下面选一个规则了。`);
+        $$(".guess-opt").forEach(b => b.disabled = false);
+        $("#guessHint").textContent = "已试 " + d.tested.size + " 个不同的数";
+      }else{
+        setFeedback("再试一个不同的数。只试一个数，常常有好几个规则都说得通。");
+      }
+    });
+
+    if(!d.solved){
+      $$(".guess-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if(btn.disabled || d.solved) return;
+          const idx = Number(btn.dataset.guess);
+          if(idx === m.correct){
+            d.solved = true;
+            renderFunction();
+          }else{
+            d.wrong.add(idx);
+            btn.classList.add("wrong");
+            btn.disabled = true;
+            setFeedback(`不是这个。${m.hint} 再试一个新输入，让两个猜想给出不同的结果。`, "warn");
+          }
+        });
+      });
+    }
+  }
+
+  /* ================= 关卡 5：斜率 ================= */
+  const SLOPE_MISSIONS = [
+    {type:"build", tx:2, ty:4, title:"造一条 2 比 1 的滑梯",
+     sub:"拖动滑梯顶端的圆点：<b>前进 2 格，上升 4 格</b>。每前进 1 格，它上升几格？",
+     ok:"前进 2 格、上升 4 格，就是每前进 1 格上升 2 格。这条滑梯的“陡度”是 2。"},
+    {type:"build", tx:3, ty:3, title:"再造一条 45° 的滑梯",
+     sub:"这次造一条<b>前进 3 格、上升 3 格</b>的滑梯。它和上一条比，谁更陡？",
+     ok:"每前进 1 格上升 1 格，这是一条 45° 的滑梯。它的陡度是 1，比上一条平缓。"},
+    {type:"compare", correct:1,
+     lines:[{label:"A", x:4, y:2, color:"#35658F"},{label:"B", x:2, y:4, color:"#D94F2B"}],
+     title:"哪条滑梯更陡？",
+     sub:"不用量角器。只看：每前进 1 格，谁上升得更多？",
+     ok:"B 更陡。B 每前进 1 格上升 2 格；A 每前进 1 格只上升 0.5 格。"},
+    {type:"build", tx:2, ty:1, title:"把 A 缩短一半，陡度会变吗？",
+     sub:"刚才的 A 是<b>前进 4、上升 2</b>。现在造一条只有它一半大的：<b>前进 2 格，上升 1 格</b>。",
+     ok:"每前进 1 格都上升 0.5 格，和 A 一样陡。滑梯的长短不改变陡度。"},
+    {type:"compare", correct:1,
+     lines:[{label:"A", x:6, y:2, color:"#35658F"},{label:"B", x:6, y:4, color:"#D94F2B"}],
+     title:"前进一样远，谁更陡？",
+     sub:"两条滑梯都<b>前进 6 格</b>：A 上升 2 格，B 上升 4 格。",
+     ok:"前进一样时，上升多的更陡：B 的陡度是 2/3，A 只有 1/3。"}
+  ];
+
+  function slopeSVGBase(){
+    const X = gx => 34 + gx * 42;
+    const Y = gy => 212 - gy * 30;
+    let grid = "";
+    for(let i=0;i<=6;i++){
+      grid += `<line x1="${X(i)}" y1="${Y(6)}" x2="${X(i)}" y2="${Y(0)}" stroke="#D8CFBE" stroke-width="1" stroke-dasharray="2 3"/>`;
+      grid += `<line x1="${X(0)}" y1="${Y(i)}" x2="${X(6)}" y2="${Y(i)}" stroke="#D8CFBE" stroke-width="1" stroke-dasharray="2 3"/>`;
+    }
+    let labels = "";
+    for(let i=0;i<=6;i++){
+      labels += `<text x="${X(i)}" y="232" font-size="9" fill="#8A8071" text-anchor="middle" font-weight="700">${i}</text>`;
+      if(i>0) labels += `<text x="18" y="${Y(i)+3}" font-size="9" fill="#8A8071" text-anchor="middle" font-weight="700">${i}</text>`;
+    }
+    return `<svg viewBox="0 0 320 250" id="slopeSvg" role="img" aria-label="滑梯坡度图">
+      <rect x="0" y="0" width="320" height="250" fill="#FCF9F0"/>
+      ${grid}
+      <line x1="${X(0)}" y1="${Y(0)}" x2="${X(6)}" y2="${Y(0)}" stroke="#25211B" stroke-width="2"/>
+      <line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(6)}" stroke="#25211B" stroke-width="2"/>
+      <text x="${X(6)}" y="244" font-size="8.5" fill="#8A8071" text-anchor="end" font-weight="800">前进 →</text>
+      <text x="30" y="${Y(6)-7}" font-size="8.5" fill="#8A8071" font-weight="800">↑ 上升</text>
+      ${labels}
+    </svg>`;
+  }
+
+  function renderSlope(){
+    const lv = levelById("slope");
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round;
+      d.x = 2; d.y = 2;
+      d.success = false;
+      d.compareChoice = null;
+    }
+    const m = SLOPE_MISSIONS[state.round];
+
+    if(m.type === "compare"){
+      renderSlopeCompare(lv, d, m);
+      return;
+    }
+
+    app.innerHTML = shell(lv, {
+      title:m.title,
+      sub:m.sub,
+      stage:`
+        <div class="slope-hud">
+          <div class="slope-badge">每前进 1 格，上升 <b id="ratioVal">${fmtNum(d.y/d.x)}</b> 格</div>
+          <div class="slope-nums">
+            <span>上升<b id="riseVal">${d.y}</b></span>
+            <span>前进<b id="runVal">${d.x}</b></span>
+          </div>
+        </div>
+        <div class="slope-canvas" id="slopeCanvas">${slopeSVGBase()}</div>
+        <div class="slope-hint">拖动顶端圆点，或点网格上的位置</div>`,
+      feedback:"现在每前进 1 格，上升 " + fmtNum(d.y/d.x) + " 格。把滑梯拖到目标位置。",
+      action:`<button class="btn primary" id="mainBtn" disabled>就是这条滑梯 →</button>`,
+      rounds:SLOPE_MISSIONS.length
+    });
+    bindBack();
+
+    const svg = $("#slopeSvg");
+    const NS = "http://www.w3.org/2000/svg";
+    const X = gx => 34 + gx * 42;
+    const Y = gy => 212 - gy * 30;
+
+    // 把动态图层塞进 SVG
+    const ghost = document.createElementNS(NS, "line");
+    ghost.setAttribute("stroke", lv.color);
+    ghost.setAttribute("stroke-width", "2");
+    ghost.setAttribute("stroke-dasharray", "4 5");
+    ghost.setAttribute("opacity", ".35");
+
+    const fill = document.createElementNS(NS, "polygon");
+    fill.setAttribute("fill", lv.color);
+    fill.setAttribute("opacity", ".10");
+
+    const run = document.createElementNS(NS, "line");
+    run.setAttribute("stroke", "#D94F2B");
+    run.setAttribute("stroke-width", "2");
+    run.setAttribute("stroke-dasharray", "5 4");
+
+    const rise = document.createElementNS(NS, "line");
+    rise.setAttribute("stroke", "#1D7F70");
+    rise.setAttribute("stroke-width", "2");
+    rise.setAttribute("stroke-dasharray", "5 4");
+
+    const slide = document.createElementNS(NS, "line");
+    slide.setAttribute("stroke", lv.color);
+    slide.setAttribute("stroke-width", "6");
+    slide.setAttribute("stroke-linecap", "round");
+
+    const knob = document.createElementNS(NS, "g");
+    knob.style.cursor = "grab";
+    const knobOuter = document.createElementNS(NS, "circle");
+    knobOuter.setAttribute("r", "11");
+    knobOuter.setAttribute("fill", "#FCF9F0");
+    knobOuter.setAttribute("stroke", lv.color);
+    knobOuter.setAttribute("stroke-width", "3");
+    const knobInner = document.createElementNS(NS, "circle");
+    knobInner.setAttribute("r", "4");
+    knobInner.setAttribute("fill", lv.color);
+    knob.appendChild(knobOuter);
+    knob.appendChild(knobInner);
+
+    const runLabel = document.createElementNS(NS, "text");
+    runLabel.setAttribute("font-size", "9.5");
+    runLabel.setAttribute("font-weight", "800");
+    runLabel.setAttribute("fill", "#B53F21");
+    runLabel.setAttribute("text-anchor", "middle");
+
+    const riseLabel = document.createElementNS(NS, "text");
+    riseLabel.setAttribute("font-size", "9.5");
+    riseLabel.setAttribute("font-weight", "800");
+    riseLabel.setAttribute("fill", "#157063");
+    riseLabel.setAttribute("text-anchor", "middle");
+
+    [ghost, fill, run, rise, slide, knob, runLabel, riseLabel].forEach(el => svg.appendChild(el));
+
+    const mainBtn = $("#mainBtn");
+
+    function update(){
+      const {x, y} = d;
+      const ox = X(0), oy = Y(0), px = X(x), py = Y(y);
+      ghost.setAttribute("x1", ox); ghost.setAttribute("y1", oy);
+      ghost.setAttribute("x2", X(m.tx)); ghost.setAttribute("y2", Y(m.ty));
+      fill.setAttribute("points", `${ox},${oy} ${px},${oy} ${px},${py}`);
+      run.setAttribute("x1", ox); run.setAttribute("y1", oy);
+      run.setAttribute("x2", px); run.setAttribute("y2", oy);
+      rise.setAttribute("x1", px); rise.setAttribute("y1", oy);
+      rise.setAttribute("x2", px); rise.setAttribute("y2", py);
+      slide.setAttribute("x1", ox); slide.setAttribute("y1", oy);
+      slide.setAttribute("x2", px); slide.setAttribute("y2", py);
+      knob.setAttribute("transform", `translate(${px},${py})`);
+      runLabel.setAttribute("x", (ox + px) / 2);
+      runLabel.setAttribute("y", oy + 15);
+      runLabel.textContent = `前进 ${x} 格`;
+      riseLabel.setAttribute("x", x >= 5 ? px - 27 : px + 27);
+      riseLabel.setAttribute("y", (oy + py) / 2);
+      riseLabel.textContent = `上升 ${y} 格`;
+      $("#ratioVal").textContent = fmtNum(y / x);
+      $("#riseVal").textContent = y;
+      $("#runVal").textContent = x;
+
+      const ok = x === m.tx && y === m.ty;
+      d.success = ok;
+      if(ok){
+        setFeedback(`<b>就是这条。</b>${m.ok}`, "good");
+        mainBtn.disabled = false;
+        mainBtn.textContent = "就是这条滑梯 →";
+      }else{
+        setFeedback(`现在：前进 ${x} 格，上升 ${y} 格。目标：前进 ${m.tx} 格，上升 ${m.ty} 格。`);
+        mainBtn.disabled = true;
+      }
+    }
+
+    function moveFromEvent(e){
+      const rect = svg.getBoundingClientRect();
+      const vx = (e.clientX - rect.left) / rect.width * 320;
+      const vy = (e.clientY - rect.top) / rect.height * 250;
+      let gx = Math.round((vx - 34) / 42);
+      let gy = Math.round((212 - vy) / 30);
+      gx = Math.max(1, Math.min(6, gx));
+      gy = Math.max(1, Math.min(6, gy));
+      if(gx !== d.x || gy !== d.y){
+        d.x = gx; d.y = gy;
+        update();
+      }
+    }
+
+    let dragging = false;
+    svg.addEventListener("pointerdown", e => {
+      dragging = true;
+      svg.setPointerCapture(e.pointerId);
+      moveFromEvent(e);
+    });
+    svg.addEventListener("pointermove", e => {
+      if(dragging) moveFromEvent(e);
+    });
+    svg.addEventListener("pointerup", () => { dragging = false; });
+    svg.addEventListener("pointercancel", () => { dragging = false; });
+
+    update();
+
+    mainBtn.onclick = () => {
+      if(mainBtn.disabled) return;
+      if(state.round >= SLOPE_MISSIONS.length - 1) completeLevel("slope");
+      else { state.round++; renderSlope(); }
+    };
+  }
+
+  function renderSlopeCompare(lv, d, m){
+    const X = gx => 34 + gx * 42;
+    const Y = gy => 212 - gy * 30;
+    let grid = "";
+    for(let i=0;i<=6;i++){
+      grid += `<line x1="${X(i)}" y1="${Y(6)}" x2="${X(i)}" y2="${Y(0)}" stroke="#D8CFBE" stroke-width="1" stroke-dasharray="2 3"/>`;
+      grid += `<line x1="${X(0)}" y1="${Y(i)}" x2="${X(6)}" y2="${Y(i)}" stroke="#D8CFBE" stroke-width="1" stroke-dasharray="2 3"/>`;
+    }
+    let labels = "";
+    for(let i=0;i<=6;i++){
+      labels += `<text x="${X(i)}" y="232" font-size="9" fill="#8A8071" text-anchor="middle" font-weight="700">${i}</text>`;
+      if(i>0) labels += `<text x="18" y="${Y(i)+3}" font-size="9" fill="#8A8071" text-anchor="middle" font-weight="700">${i}</text>`;
+    }
+    const decided = d.compareChoice !== null;
+    const correct = d.compareChoice === m.correct;
+    const linesSVG = m.lines.map(ln => `
+      <line x1="${X(0)}" y1="${Y(0)}" x2="${X(ln.x)}" y2="${Y(ln.y)}" stroke="${ln.color}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="${X(ln.x)}" cy="${Y(ln.y)}" r="11" fill="#FCF9F0" stroke="${ln.color}" stroke-width="3"/>
+      <text x="${X(ln.x)+15}" y="${Y(ln.y)-3}" font-size="13" font-weight="900" fill="${ln.color}">${ln.label}</text>`).join("");
+    const legendSVG = m.lines.map(ln =>
+      `<span><i class="cmp-dot" style="background:${ln.color}"></i>${ln.label}：前进 ${ln.x}，上升 ${ln.y}</span>`).join("");
+    const optsSVG = m.lines.map((ln,i) =>
+      `<button class="select-opt ${d.compareChoice === i ? (i === m.correct ? "right" : "wrong") : ""}" data-cmp="${i}" ${decided && correct ? "disabled" : ""}>${ln.label} 更陡</button>`).join("");
+    const hint = `先算一算：${m.lines.map(ln => `${ln.label} 每前进 1 格上升 ${fmtNum(ln.y / ln.x)} 格`).join("；")}。`;
+
+    app.innerHTML = shell(lv, {
+      title:m.title,
+      sub:m.sub,
+      stage:`
+        <div class="slope-canvas">
+          <svg viewBox="0 0 320 250" role="img" aria-label="两条滑梯对比">
+            <rect width="320" height="250" fill="#FCF9F0"/>
+            ${grid}
+            <line x1="${X(0)}" y1="${Y(0)}" x2="${X(6)}" y2="${Y(0)}" stroke="#25211B" stroke-width="2"/>
+            <line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(6)}" stroke="#25211B" stroke-width="2"/>
+            ${labels}
+            ${linesSVG}
+            <text x="${X(6)}" y="244" font-size="8.5" fill="#8A8071" text-anchor="end" font-weight="800">前进 →</text>
+            <text x="30" y="${Y(6)-7}" font-size="8.5" fill="#8A8071" font-weight="800">↑ 上升</text>
+          </svg>
+        </div>
+        <div class="cmp-legend">${legendSVG}</div>
+        <div class="cmp-opts">${optsSVG}</div>`,
+      feedback: decided && correct ? `<b>对了。</b>${m.ok}` : hint,
+      action:`<button class="btn primary" id="mainBtn" ${decided && correct ? "" : "disabled"}>${state.round === SLOPE_MISSIONS.length - 1 ? "完成实验 →" : "继续 →"}</button>`,
+      rounds:SLOPE_MISSIONS.length
+    });
+    bindBack();
+
+    const mainBtn = $("#mainBtn");
+    mainBtn.onclick = () => {
+      if(mainBtn.disabled) return;
+      if(state.round >= SLOPE_MISSIONS.length - 1) completeLevel("slope");
+      else { state.round++; renderSlope(); }
+    };
+
+    $$("[data-cmp]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if(decided && correct) return;
+        const v = Number(btn.dataset.cmp);
+        d.compareChoice = v;
+        if(v === m.correct){
+          setFeedback(`<b>对了。</b>${m.ok}`, "good");
+          mainBtn.disabled = false;
+        }else{
+          setFeedback(`${hint} 再选一次。`, "warn");
+        }
+        renderSlopeCompare(lv, d, m);
+      });
+    });
+  }
+
+  /* ================= 关卡 6：面积 ================= */
+  const AREA_W = 340, AREA_H = 220;
+  const AREA_X0 = 32, AREA_X1 = 320, AREA_Y0 = 190, AREA_Y1 = 24;
+  const AREA_XMAX = 4, AREA_YMAX = 9;
+  const AREA_EXACT = 4 + 32 / 3;
+
+  function areaF(x){ return 1 + 0.5 * x * x; }
+  function areaX(x){ return AREA_X0 + (x / AREA_XMAX) * (AREA_X1 - AREA_X0); }
+  function areaY(y){ return AREA_Y0 - (y / AREA_YMAX) * (AREA_Y0 - AREA_Y1); }
+
+  function areaEstimate(n){
+    const dx = AREA_XMAX / n;
+    let s = 0;
+    for(let i=0;i<n;i++) s += areaF(i * dx);
+    return s * dx;
+  }
+
+  function areaSVG(n){
+    const hillPts = [];
+    for(let i=0;i<=48;i++){
+      const x = i / 48 * AREA_XMAX;
+      hillPts.push(`${areaX(x).toFixed(2)},${areaY(areaF(x)).toFixed(2)}`);
+    }
+    const hillPath = `M ${areaX(0)},${AREA_Y0} L ${hillPts.join(" L ")} L ${areaX(AREA_XMAX)},${AREA_Y0} Z`;
+    const dx = AREA_XMAX / n;
+    let rects = "";
+    for(let i=0;i<n;i++){
+      const xa = areaX(i * dx);
+      const xb = areaX((i + 1) * dx);
+      const yt = areaY(areaF(i * dx));
+      const w = xb - xa;
+      rects += `<rect x="${xa.toFixed(2)}" y="${yt.toFixed(2)}" width="${Math.max(0.5, w - 0.6).toFixed(2)}" height="${(AREA_Y0 - yt).toFixed(2)}" fill="#E7A81E" fill-opacity=".52" stroke="#25211B" stroke-width="${n > 24 ? 0.5 : 0.8}"/>`;
+    }
+    let grid = "";
+    for(let x=0;x<=4;x++){
+      grid += `<line x1="${areaX(x)}" y1="${AREA_Y1}" x2="${areaX(x)}" y2="${AREA_Y0}" stroke="#D8CFBE" stroke-width="1" stroke-dasharray="2 3"/>`;
+    }
+    for(let y=0;y<=9;y+=3){
+      grid += `<line x1="${AREA_X0}" y1="${areaY(y)}" x2="${AREA_X1}" y2="${areaY(y)}" stroke="#D8CFBE" stroke-width="1" stroke-dasharray="2 3"/>`;
+    }
+    return `<svg viewBox="0 0 340 220" role="img" aria-label="山坡面积切片图">
+      <rect width="340" height="220" fill="#FCF9F0"/>
+      ${grid}
+      <path d="${hillPath}" fill="#7FAE73" fill-opacity=".30" stroke="none"/>
+      ${rects}
+      <path d="M ${areaX(0)},${areaY(areaF(0))} ${hillPts.map(p => "L " + p).join(" ")}" fill="none" stroke="#25211B" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="${AREA_X0}" y1="${AREA_Y0}" x2="${AREA_X1}" y2="${AREA_Y0}" stroke="#25211B" stroke-width="2"/>
+      <text x="${AREA_X0}" y="${AREA_Y0+14}" font-size="8.5" fill="#8A8071" text-anchor="middle" font-weight="700">0</text>
+      <text x="${AREA_X1}" y="${AREA_Y0+14}" font-size="8.5" fill="#8A8071" text-anchor="middle" font-weight="700">4</text>
+      <text x="${AREA_X1-4}" y="${AREA_Y1+2}" font-size="8.5" fill="#8A8071" text-anchor="end" font-weight="800">山坡</text>
+    </svg>`;
+  }
+
+  const AREA_MISSIONS = [
+    {mode:"slice", goal:"n8",
+     title:"先切 8 片试试",
+     sub:"这台机器把山坡切成一排长方形，用它们的面积和来估算山坡下的面积。把切片数调到 <b>8 片</b>，看看估算值。",
+     ok:"切片变多，估算面积从 11.00 变成了 12.75，离真实面积 14.67 更近了。"},
+    {mode:"slice", goal:"err",
+     title:"让误差小于 0.5",
+     sub:"继续增加切片。目标：让估算面积和真实面积之间的<b>误差小于 0.5</b>。",
+     ok:"误差已经小于 0.5。切片越细，长方形越贴近山坡，估算就越接近真实。"},
+    {mode:"slice", goal:"n40",
+     title:"切到最细：40 片",
+     sub:"把滑块一直拖到 <b>40 片</b>。看看已经这么细了，误差还能剩下多少。",
+     ok:"40 片时误差约 0.40。切片越细，误差越小，但不会一下变成 0——这正好说明“逼近”是什么意思。"},
+    {mode:"concept",
+     title:"如果切到无限薄呢？",
+     sub:"现在想象：切片细到没有厚度，但数量无限多。",
+     q:"如果继续切，切到无限薄、无限多：",
+     options:["面积会越来越大，没有上限","会无限接近真实面积","会变成 0"],
+     correct:1,
+     hint:"想想“越来越接近”是什么意思：误差在变小，但目标始终是真实面积。",
+     ok:"切片无限细时，估算会无限接近真实面积。数学家把“切到无限细，再加起来”叫做积分。"},
+    {mode:"concept",
+     title:"换一片弯弯的叶子，还能用吗？",
+     sub:"山坡、叶子、瓶子的侧面，都不是长方形。刚才的方法只对山坡有效吗？",
+     q:"换一个不规则的形状，这招还能用吗？",
+     options:["不行，公式只对山坡有效","可以，只要有边界就能切细来估","必须切成正方形才行"],
+     correct:1,
+     hint:"想想切片靠的是什么：把不好算的形状，换成很多块好算的小长方形。",
+     ok:"能。山坡、叶子、瓶子，只要边界清楚，都可以切细了估。方法比形状更重要。"}
+  ];
+
+  function areaFeedback(n, m){
+    const est = areaEstimate(n);
+    const err = AREA_EXACT - est;
+    if(m.goal === "n8"){
+      if(n >= 8) return {html:`<b>${n} 片：</b>估算 ${est.toFixed(2)}，误差 ${err.toFixed(2)}。比 4 片时的 11.00 更接近真实面积 14.67。`, good:true};
+      return {html:`现在是 ${n} 片，估算 ${est.toFixed(2)}。把滑块往右拖，目标 8 片。`};
+    }
+    if(m.goal === "err"){
+      if(err < 0.5) return {html:`<b>误差 ${err.toFixed(2)}。</b>已经小于 0.5 了。切到 40 片时，误差只剩 ${(AREA_EXACT - areaEstimate(40)).toFixed(2)}。`, good:true};
+      return {html:`现在是 ${n} 片，误差 ${err.toFixed(2)}。还要更细，目标小于 0.5。`};
+    }
+    if(n >= 40) return {html:`<b>40 片：</b>估算 ${est.toFixed(2)}，误差 ${err.toFixed(2)}。已经用到最细，误差还有一点——再细就要靠“无限”了。`, good:true};
+    return {html:`现在是 ${n} 片，误差 ${err.toFixed(2)}。继续往右拖，直到 40 片。`};
+  }
+
+  function areaSuccess(n, m){
+    if(m.goal === "n8") return n >= 8;
+    if(m.goal === "err") return (AREA_EXACT - areaEstimate(n)) < 0.5;
+    return n >= 40;
+  }
+
+  function renderArea(){
+    const lv = levelById("area");
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round;
+      d.n = 4;
+      d.choice = null;
+    }
+    const m = AREA_MISSIONS[state.round];
+    const concept = m.mode === "concept";
+
+    let feedback, cls = "";
+    if(concept){
+      if(d.choice === null){
+        feedback = m.hint;
+      }else if(d.choice === m.correct){
+        feedback = `<b>对。</b>${m.ok}`;
+        cls = "good";
+      }else{
+        feedback = m.hint;
+        cls = "warn";
+      }
+    }else{
+      const fb = areaFeedback(d.n, m);
+      feedback = fb.html;
+      cls = fb.good ? "good" : "";
+    }
+
+    const est = areaEstimate(d.n);
+    const err = AREA_EXACT - est;
+    const success = concept ? d.choice === m.correct : areaSuccess(d.n, m);
+
+    app.innerHTML = shell(lv, {
+      title:m.title,
+      sub:m.sub,
+      stage:`
+        ${concept && m.correct === 1 && state.round === 4 ? "" : `<div class="area-wrap" id="areaWrap">${areaSVG(d.n)}</div>`}
+        ${concept ? "" : `
+        <div class="area-stats">
+          <div class="astat"><span>切片数</span><b id="sliceN">${d.n}</b></div>
+          <div class="astat ${success ? "hot" : ""}" id="estStat"><span>估算面积</span><b id="estVal">${est.toFixed(2)}</b></div>
+          <div class="astat ${success ? "hot" : ""}" id="errStat"><span>误差</span><b id="errVal">${err.toFixed(2)}</b></div>
+        </div>`}
+        ${concept ? `
+          <div class="concept-box">
+            <div class="q">${m.q}</div>
+            <div class="opts">
+              ${m.options.map((o,i) => `<button class="select-opt ${d.choice === i ? (i === m.correct ? "right" : "wrong") : ""}" data-con="${i}">${o}</button>`).join("")}
+            </div>
+          </div>` : `
+          <div class="area-slider">
+            <span>粗</span>
+            <input type="range" id="areaRange" min="1" max="40" step="1" value="${d.n}" aria-label="切片数量">
+            <span>细</span>
+          </div>
+          <div class="area-hint">拖动滑块，增加或减少切片。真实面积约 ${AREA_EXACT.toFixed(2)} 格。</div>`}`,
+      feedback,
+      cls,
+      action:`<button class="btn primary" id="mainBtn" ${success ? "" : "disabled"}>${
+        state.round === AREA_MISSIONS.length - 1 ? "完成实验 →" : (concept ? "就是它，继续 →" : "继续 →")
+      }</button>`,
+      rounds:AREA_MISSIONS.length
+    });
+    bindBack();
+
+    const mainBtn = $("#mainBtn");
+    mainBtn.onclick = () => {
+      if(mainBtn.disabled) return;
+      if(state.round >= AREA_MISSIONS.length - 1) completeLevel("area");
+      else { state.round++; renderArea(); }
+    };
+
+    if(!concept){
+      const range = $("#areaRange");
+      range.style.setProperty("--p", ((d.n - 1) / 39 * 100) + "%");
+      range.addEventListener("input", () => {
+        d.n = Number(range.value);
+        const e = areaEstimate(d.n);
+        const er = AREA_EXACT - e;
+        $("#areaWrap").innerHTML = areaSVG(d.n);
+        $("#sliceN").textContent = d.n;
+        $("#estVal").textContent = e.toFixed(2);
+        $("#errVal").textContent = er.toFixed(2);
+        range.style.setProperty("--p", ((d.n - 1) / 39 * 100) + "%");
+        const ok = areaSuccess(d.n, m);
+        $("#estStat").classList.toggle("hot", ok);
+        $("#errStat").classList.toggle("hot", ok);
+        const fb = areaFeedback(d.n, m);
+        setFeedback(fb.html, fb.good ? "good" : "");
+        mainBtn.disabled = !ok;
+      });
+    }else{
+      $$("[data-con]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if(d.choice === m.correct) return;
+          const v = Number(btn.dataset.con);
+          d.choice = v;
+          if(v === m.correct){
+            setFeedback(`<b>对。</b>${m.ok}`, "good");
+            mainBtn.disabled = false;
+            btn.classList.remove("wrong");
+            btn.classList.add("right");
+          }else{
+            setFeedback(m.hint, "warn");
+            btn.classList.add("wrong");
+          }
+        });
+      });
+    }
+  }
+
+  /* ================= 启动 ================= */
+  renderHome();
+
+  // 便于自动化验收：只读/导航接口
+  window.__mathInventor = {
+    state,
+    levels: LEVELS,
+    openLevel,
+    goHome: renderHome,
+    completeLevel
+  };
+})();
+</script>
+</body>
+</html>

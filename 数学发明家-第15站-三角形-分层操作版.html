@@ -1,0 +1,3136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第15站 三角形 · 分层操作版</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#D99A12; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:var(--teal);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  /* 首页 */
+  .home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);}
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--teal);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:34px;line-height:1.12;letter-spacing:-.02em;margin:12px 0 6px;font-weight:900;
+  }
+  .home h1 em{color:var(--teal);font-style:normal;}
+  .home-sub{font-size:12px;line-height:1.58;color:#4C453A;margin:0;max-width:320px;}
+  .home-progress{margin-top:11px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+  .station{
+    position:relative;min-height:86px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--teal));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 9px 7px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:72px;}
+  .station:nth-child(even){transform:translateY(11px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(13px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#F1F8F3;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--teal));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--teal));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  /* 关卡 */
+  .level{height:100%;display:flex;flex-direction:column;--accent:var(--teal);}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:11px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .ops-chip{
+    font-size:9px;letter-spacing:.06em;font-weight:800;color:#125E52;
+    background:#E5F1EA;border:1.5px solid #BFDCCF;border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:21px;line-height:1.22;margin:3px 0 3px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:11.6px;line-height:1.52;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .step-strip{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:nowrap;overflow:hidden;}
+  .step-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(37,33,27,.25);
+    border-radius:999px;padding:2px 7px 2px 3px;font-size:9px;font-weight:800;color:var(--muted);
+    background:#fff;transition:all .18s;white-space:nowrap;
+  }
+  .step-pill b{
+    width:14px;height:14px;border-radius:50%;background:rgba(37,33,27,.12);
+    display:flex;align-items:center;justify-content:center;font-size:8px;flex:none;
+  }
+  .step-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .step-pill.on b{background:rgba(255,255,255,.3);color:#fff;}
+  .step-pill.done{background:#E5F1EA;border-color:#BFDCCF;color:#125E52;}
+  .step-pill.done b{background:var(--teal);color:#fff;}
+  .step-arrow{color:rgba(37,33,27,.28);font-size:10px;font-weight:900;flex:none;}
+  .stage{margin-top:8px;}
+  .stage-pass .panel{border-color:var(--teal);box-shadow:3px 3px 0 var(--teal);background:#F5FBF8;}
+  .feedback{
+    margin-top:9px;min-height:46px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:7px 10px;font-size:11.5px;line-height:1.5;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  /* 通用面板与读数 */
+  .panel{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:9px 10px;
+  }
+  .panel-title{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted);text-align:center;margin-bottom:5px;}
+  .mini-caption{font-size:9px;color:var(--muted);text-align:center;margin-top:5px;line-height:1.4;}
+  .readout{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:7px;padding-top:6px;border-top:1.5px dashed rgba(37,33,27,.25);
+    font-size:11px;font-weight:800;color:#4A4338;line-height:1.3;
+  }
+  .readout .bigv{font-size:21px;line-height:1;color:var(--accent);margin-right:2px;font-variant-numeric:tabular-nums;}
+  .duo-readout{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;padding-top:6px;
+    border-top:1.5px dashed rgba(37,33,27,.25);text-align:center;
+  }
+  .duo-readout span{font-size:9.5px;font-weight:800;color:#4A4338;line-height:1.2;}
+  .duo-readout b{display:block;font-size:19px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .target-chip{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    border:1.5px solid var(--ink);background:#FFF3D6;border-radius:999px;
+    padding:3px 9px;font-size:10px;font-weight:800;margin:0 auto 2px;width:max-content;max-width:100%;
+  }
+  .live-formula{
+    text-align:center;font-size:18px;font-weight:900;letter-spacing:.02em;margin-top:6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .textlink{
+    display:block;margin:4px auto 0;border:none;background:none;padding:2px 8px;
+    font-size:9.5px;font-weight:800;color:var(--muted);text-decoration:underline;
+    text-underline-offset:3px;cursor:pointer;
+  }
+
+  /* 第 1 关：涂格 */
+  .board-wrap{display:flex;justify-content:center;margin:6px 0 0;}
+  .count-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);width:224px;
+    border:2.5px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .count-grid .cell{
+    position:relative;aspect-ratio:1;background:#fff;
+    border-right:1.5px solid rgba(37,33,27,.15);
+    border-bottom:1.5px solid rgba(37,33,27,.15);
+    transition:background .1s;
+  }
+  .count-grid .cell.on{background:var(--teal);}
+  .count-grid .cell.on::after{
+    content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;
+    border-radius:50%;background:rgba(255,255,255,.9);
+  }
+  .count-grid .cell.blocked{
+    background:repeating-linear-gradient(45deg,#F0E7D6 0 6px,#E5D8C0 6px 12px);
+    color:rgba(37,33,27,.35);font-size:13px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;cursor:not-allowed;
+  }
+
+  /* 第 2 关：SVG 与滑块 */
+  .panel.tight{padding:8px 10px;}
+  .board-svg{
+    display:block;width:100%;max-width:295px;height:auto;margin:2px auto 0;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .board-svg.rect{max-width:226px;}
+  .board-svg.para{max-width:250px;}
+  .board-svg.combo{max-width:252px;}
+  .board-svg.compact{max-width:232px;}
+  .board-svg.same{max-width:292px;}
+  .board-svg.est{max-width:246px;}
+  .range-grid{
+    display:grid;grid-template-columns:26px 1fr 28px;gap:3px 7px;align-items:center;
+    margin-top:4px;font-size:10.5px;font-weight:900;
+  }
+  .range-grid output{text-align:center;font-size:11.5px;font-weight:900;color:var(--accent);}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:20px;height:22px;margin-top:-8.5px;
+    border:2px solid var(--ink);border-radius:6px;background:var(--yellow);box-shadow:0 2px 0 var(--ink);
+  }
+  input[type=range]:disabled::-webkit-slider-thumb{background:#CFC5B2;box-shadow:none;}
+  input[type=range]::-moz-range-track{height:8px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+  input[type=range]::-moz-range-thumb{width:18px;height:20px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);}
+
+  /* 完成弹层 */
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:19px 18px 16px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    min-width:84px;height:84px;margin:10px auto 9px;padding:0 10px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:25px;font-weight:900;
+    line-height:1;font-family:"Songti SC","STSong",serif;white-space:nowrap;
+  }
+  .comp-badge.small{font-size:18px;letter-spacing:.02em;}
+  .completion h2{font-size:23px;margin:0 0 7px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:12px;line-height:1.65;color:#4A4338;margin:0 0 11px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:8px 10px;text-align:left;margin-bottom:13px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ===== 几何站扩展 ===== */
+  .cellgrid{
+    display:grid;width:262px;margin:0 auto;border:2.5px solid var(--ink);border-radius:9px;
+    overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .cellgrid .gcell{
+    position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:900;color:#6F6557;background:#fff;
+    border-right:1.5px solid rgba(37,33,27,.15);border-bottom:1.5px solid rgba(37,33,27,.15);
+    transition:background .1s;
+  }
+  .cellgrid .gcell.on{background:var(--teal);color:#fff;}
+  .cellgrid .gcell.on::after{
+    content:"✓";position:absolute;right:3px;bottom:1px;font-size:8px;color:rgba(255,255,255,.9);
+  }
+  .cellgrid .gcell.blocked{
+    color:rgba(37,33,27,.4);
+    background:repeating-linear-gradient(45deg,#F0E7D6 0 6px,#E5D8C0 6px 12px);
+  }
+  .wordlist{display:flex;flex-direction:column;gap:7px;margin-top:2px;}
+  .word-pill{
+    min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 10px;
+    border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:2px 2px 0 rgba(37,33,27,.22);
+    font-size:11.5px;font-weight:800;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .word-pill .wn{width:20px;height:20px;flex:none;border-radius:50%;background:var(--paper2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);}
+  .word-pill.placed{border-color:var(--teal);background:#E5F1EA;box-shadow:none;cursor:default;}
+  .word-slot{
+    min-height:48px;border:2px dashed rgba(37,33,27,.32);border-radius:10px;background:rgba(255,255,255,.55);
+    display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);font-weight:800;
+  }
+  .word-slot.filled{border-style:solid;border-color:var(--teal);background:#E5F1EA;color:#125E52;}
+  .angle-chip{
+    position:absolute;transform:translate(-50%,-50%);border:1.5px solid var(--ink);border-radius:999px;
+    background:#fff;padding:1px 7px;font-size:10px;font-weight:900;pointer-events:none;white-space:nowrap;
+  }
+  .angle-chip.hot{background:#FFF3D6;}
+  .hint-num{color:var(--teal);font-weight:900;}
+  .rot-knob{
+    width:52px;height:52px;border:2px solid var(--ink);border-radius:50%;background:var(--yellow);
+    box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;
+    font-size:20px;cursor:grab;touch-action:none;user-select:none;
+  }
+  .knob-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:5px;}
+  .knob-row span{font-size:10px;font-weight:800;color:var(--muted);}
+  .fold-legend{display:flex;justify-content:center;gap:12px;margin-top:5px;font-size:9.5px;font-weight:800;color:var(--muted);}
+  .fold-legend i{display:inline-block;width:11px;height:11px;border:1.5px solid var(--ink);margin-right:3px;vertical-align:-1px;}
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .ops-chip{font-size:12px;padding:3px 12px;}
+    .mission h2{font-size:clamp(26px,2.5vw,34px);margin:5px 0 6px;}
+    .mission p{font-size:15px;line-height:1.62;}
+    .step-strip{gap:7px;margin-top:10px;flex-wrap:wrap;overflow:visible;}
+    .step-pill{font-size:12px;padding:3px 12px 3px 5px;gap:6px;}
+    .step-pill b{width:21px;height:21px;font-size:11px;}
+    .step-arrow{font-size:14px;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .panel{padding:14px 18px;border-radius:16px;}
+    .panel-title{font-size:12px;margin-bottom:8px;}
+    .mini-caption{font-size:12px;margin-top:7px;}
+    .readout{margin-top:10px;padding-top:9px;font-size:14px;gap:14px;}
+    .readout .bigv{font-size:27px;}
+    .duo-readout span{font-size:12.5px;}
+    .duo-readout b{font-size:26px;}
+    .target-chip{font-size:13px;padding:5px 14px;margin-bottom:6px;border-width:2px;}
+    .live-formula{font-size:23px;margin-top:8px;}
+    .range-grid{grid-template-columns:36px 1fr 46px;gap:6px 10px;font-size:13px;}
+    .range-grid output{font-size:15px;}
+    input[type=range]{height:56px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:32px;margin-top:-12.5px;border-radius:8px;}
+    input[type=range]::-moz-range-thumb{width:30px;height:32px;}
+    .stage .board-svg{width:100%;max-width:100%!important;height:auto;max-height:min(52vh,560px);margin-top:4px;}
+    .board-wrap{margin-top:10px;}
+
+    .count-grid{width:min(100%,420px);}
+    .count-grid .cell{min-width:64px;min-height:64px;}
+    .count-grid .cell.blocked{font-size:18px;}
+    .cellgrid{width:min(100%,460px);}
+    .cellgrid .gcell{font-size:16px;}
+    .cellgrid .gcell.on::after{font-size:12px;}
+    .wordlist{gap:10px;}
+    .word-pill{min-height:58px;padding:9px 14px;font-size:15px;border-radius:12px;}
+    .word-pill .wn{width:26px;height:26px;font-size:12px;}
+    .word-slot{min-height:58px;font-size:13px;border-radius:12px;}
+    .angle-chip{font-size:12px;padding:2px 10px;}
+    .rot-knob{width:66px;height:66px;font-size:25px;}
+    .knob-row{gap:20px;margin-top:9px;}
+    .knob-row span{font-size:12.5px;}
+    .fold-legend{gap:18px;margin-top:8px;font-size:12px;}
+    .fold-legend i{width:14px;height:14px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{min-width:104px;height:104px;font-size:31px;}
+    .comp-badge.small{font-size:23px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+    .textlink{min-height:48px;padding:8px 12px;font-size:13px;line-height:1.4;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.panel{width:100%;}
+    .stage .board-svg{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body data-station="15">
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const STATIONS = {
+    "14": {
+      no:"14", short:"几何语言站",
+      headline:"一条线，<br><em>怎么说才准确</em>？",
+      sub:"没有选择题，也没有填空。拖端点、转射线、找对顶角、转直线——把几何的名字和关系，一步一步亲手做出来。",
+      levels:[
+        {id:"lang", no:"01", title:"给图形起名字", invention:"点、线、射线、线段", mini:"数端点，再叫名字",
+         copy:{badge:"端点", cls:"small", title:"端点决定名字", body:"两个端点，长度固定，叫线段；一个端点、一端无限，叫射线；两个方向都无限，叫直线。名字不是背的，是看端点数出来的。", take:"先数端点，再叫名字；只有线段量得出长度。"}},
+        {id:"angle", no:"02", title:"量出角的大小", invention:"角的度量 · 直角", mini:"转射线，读度数",
+         copy:{badge:"90°", cls:"", title:"角的大小看开口", body:"角的大小只和两条边张开的程度有关，和边画多长无关。转到 90°，就是直角；比 90° 小是锐角，比 90° 大是钝角。", take:"角的大小看张开多大，90° 是直角的分界线。"}},
+        {id:"pair", no:"03", title:"互余与互补", invention:"余角 · 补角", mini:"凑 90°，再凑 180°",
+         copy:{badge:"90/180", cls:"small", title:"两个角也能刚好凑整", body:"两个角加起来是 90°，叫互为余角；加起来是 180°，叫互为补角。同一个角，既能找到余角，也能找到补角。", take:"余角凑 90°，补角凑 180°；看和，不看位置。"}},
+        {id:"cross", no:"04", title:"相交线里的秘密", invention:"对顶角 · 邻补角", mini:"对顶相等，邻补互补",
+         copy:{badge:"52°", cls:"", title:"两条直线一交叉，角度就成对", body:"两条直线相交，相对的两个角叫对顶角，永远相等；相邻的两个角叫邻补角，加起来正好 180°。", take:"对顶角相等，邻补角互补。"}},
+        {id:"perp", no:"05", title:"最短的那条路", invention:"垂线 · 垂线段最短", mini:"一垂直，路最短",
+         copy:{badge:"⊥", cls:"small", title:"垂直的时候，路最短", body:"从直线外一点连到直线上，垂线段最短。点到直线的距离，量的就是这条垂线段的长度。", take:"垂线段最短；距离量的是垂直的那一段。"}},
+        {id:"parallel", no:"06", title:"用角判定平行", invention:"同位角 · 平行判定", mini:"角相等，线平行",
+         copy:{badge:"∥", cls:"small", title:"角相等，线就平行", body:"两条直线被第三条直线所截，如果同位角相等，两条直线就平行。角的关系，可以判定线的关系。", take:"同位角相等，两条直线平行。"}},
+        {id:"parallel2", no:"07", title:"平行线里的角", invention:"内错角 · 同旁内角", mini:"平行以后，角跟着变",
+         copy:{badge:"70°", cls:"", title:"先平行，再推角", body:"两条直线平行时，内错角相等，同旁内角互补。已知一个角，就能顺着关系推出另一个角。", take:"两线平行，内错角相等，同旁内角互补。"}}
+      ]
+    },
+    "15": {
+      no:"15", short:"三角形站",
+      headline:"三条边，<br><em>凭什么围成</em>？",
+      sub:"没有选择题，也没有填空。拼小棒、撕角、拉外角、折对称——把三角形的边角关系，一步一步亲手做出来。",
+      levels:[
+        {id:"sides", no:"01", title:"三根小棒围一围", invention:"两边之和大于第三边", mini:"短边接起来，够到最长边",
+         copy:{badge:"3+4>5", cls:"small", title:"能不能围成，先看两条短边", body:"两条短边接起来，要比最长边还长，才能围成三角形。只等于最长边，会压成一条直线；比最长边短，就够不着。", take:"任意两边之和大于第三边，才围得成三角形。"}},
+        {id:"angles", no:"02", title:"三个角加起来", invention:"三角形内角和", mini:"撕下三个角，拼成平角",
+         copy:{badge:"180°", cls:"", title:"三个角正好拼成一条直线", body:"把三角形的三个角撕下来，顶点对顶点拼在一起，正好铺成一个平角。所以三角形的内角和是 180°。", take:"三角形内角和永远是 180°。"}},
+        {id:"exterior", no:"03", title:"把外角拆开", invention:"外角等于两内角之和", mini:"两个远角，拼成一个外角",
+         copy:{badge:"外角", cls:"small", title:"外角是里面两个角的和", body:"三角形的一个外角，等于和它不相邻的两个内角之和。把这两个角拼进外角，正好填满。", take:"三角形外角，等于两个不相邻内角的和。"}},
+        {id:"lines", no:"04", title:"三角形里的特殊线", invention:"高 · 中线 · 角平分线", mini:"垂直、中点、平分",
+         copy:{badge:"三线", cls:"small", title:"三条线，各有各的落点", body:"高落在对边的垂足，中线落在对边的中点，角平分线把顶角分成相等的两半。看落点，就能分清三条线。", take:"高看垂直，中线看中点，角平分线看相等角。"}},
+        {id:"stable", no:"05", title:"为什么推不动", invention:"稳定性 · 斜撑", mini:"一加斜撑，形状锁住",
+         copy:{badge:"稳固", cls:"small", title:"三角形一撑，四边形就锁住", body:"四边形没有斜撑时会变形；沿对角线加一根斜撑，就把它分成两个三角形，形状随即固定。", take:"三角形最稳定；一根斜撑就能锁住四边形。"}},
+        {id:"poly", no:"06", title:"多边形拆成三角形", invention:"多边形内角和", mini:"从一个顶点连对角线",
+         copy:{badge:"×180°", cls:"small", title:"拆成几个三角形，就有几个 180°", body:"从多边形的一个顶点连对角线，能把它拆成（边数−2）个三角形。所以内角和就是（n−2）×180°。", take:"多边形内角和 =（边数 − 2）×180°。"}},
+        {id:"iso", no:"07", title:"两边一样长", invention:"等边对等角 · 对称", mini:"对折一次，两半重合",
+         copy:{badge:"=角", cls:"small", title:"腰相等，底角也相等", body:"等腰三角形沿顶角平分线对折，两半完全重合。两条腰相等，两个底角也相等。", take:"等边对等角；等腰三角形有一条对称轴。"}}
+      ]
+    },
+    "16": {
+      no:"16", short:"全等与轴对称站",
+      headline:"一模一样，<br><em>怎么证明</em>？",
+      sub:"没有选择题，也没有填空。平移、旋转、打标记、折纸——把全等和轴对称，一步一步亲手做出来。",
+      levels:[
+        {id:"cong", no:"01", title:"一模一样，怎么证明", invention:"全等 · 对应关系", mini:"平移、旋转，完全重合",
+         copy:{badge:"重合", cls:"small", title:"能完全重合，才叫全等", body:"全等图形形状、大小都相同，平移和旋转以后能完全重合。重合时，对应的边相等，对应的角也相等。", take:"全等就是能完全重合；对应边、对应角都相等。"}},
+        {id:"sss", no:"02", title:"三边定形状", invention:"SSS 判定", mini:"三条边一固定，形状就唯一",
+         copy:{badge:"SSS", cls:"small", title:"三条边够了", body:"两个三角形的三条边分别相等，它们就能完全重合，这叫 SSS。三边一定，形状不会再变。", take:"三边分别相等，两个三角形全等（SSS）。"}},
+        {id:"sas", no:"03", title:"两边夹一角", invention:"SAS 判定", mini:"夹角必须夹在两边中间",
+         copy:{badge:"SAS", cls:"small", title:"两条边要夹住那个角", body:"两个三角形的两边分别相等，并且它们的夹角也相等，就能判定全等，这叫 SAS。夹角一定在两条边中间。", take:"两边及夹角分别相等，两个三角形全等（SAS）。"}},
+        {id:"apply", no:"04", title:"隔着池塘量距离", invention:"全等测距", mini:"把难量的边，搬到对岸",
+         copy:{badge:"=边", cls:"small", title:"全等能把距离搬过去", body:"构造全等三角形，把池塘这边量得到的边，对应到对岸量不到的边。对应边相等，难题就变成了量一条已知边。", take:"全等三角形，能把不可测的距离转化出去。"}},
+        {id:"axis", no:"05", title:"折一折，能重合", invention:"轴对称 · 对称轴", mini:"折痕就是对称轴",
+         copy:{badge:"折痕", cls:"small", title:"折过去重合，折痕就是对称轴", body:"一个图形沿一条直线对折，两半完全重合，它就是轴对称图形，这条折痕就是对称轴。", take:"对折能重合，折痕就是对称轴。"}},
+        {id:"bisector", no:"06", title:"到两端一样远", invention:"垂直平分线", mini:"线上任一点，到两端等距",
+         copy:{badge:"等距", cls:"small", title:"垂直平分线上的点，到两端一样远", body:"垂直平分线经过中点，并且和线段垂直。线上的任意一点，到线段两端的距离都相等。", take:"垂直平分线上的点，到线段两端距离相等。"}},
+        {id:"path", no:"07", title:"将军饮马", invention:"轴对称求最短路径", mini:"把折线拉直成线段",
+         copy:{badge:"最短", cls:"small", title:"一反射，折线就变直线", body:"把河同侧的一个点沿河岸反射到对岸，连接反射点和另一点，和河岸的交点就是最短路径的取水点。折线被拉直成一条线段。", take:"作对称点，把折线路径拉直成一条线段。"}}
+      ]
+    }
+  };
+
+  const $ = (s,r=document) => r.querySelector(s);
+  const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app"), modalRoot = $("#modalRoot");
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const ACTIVE = document.body.dataset.station || "14";
+  const STATION = STATIONS[ACTIVE];
+  const N = STATION.levels.length;
+  const STORE_KEY = "math-inventor-geo-ops-v1-" + ACTIVE;
+  const VIEWS = {};
+
+  const state = {completed:new Set(), current:null, data:{done:false}, abort:null, variant:0};
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => STATION.levels.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  function setFeedback(html, cls){
+    const fb = $("#feedback");
+    if(!fb) return;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+    fb.innerHTML = html;
+  }
+  function passLevel(d, msg){
+    if(d.done) return;
+    d.done = true;
+    if(state.current){
+      state.completed.add(state.current);
+      saveProgress();
+      const tc = $(".tb-count");
+      if(tc) tc.textContent = state.completed.size + "/" + N;
+    }
+    setFeedback("<b>达标！</b>" + msg, "good");
+    $$(".step-pill").forEach(p => { p.classList.remove("on"); p.classList.add("done"); });
+    const stage = $(".stage");
+    if(stage) stage.classList.add("stage-pass");
+    const btn = $("#mainBtn");
+    if(btn){ btn.disabled = false; btn.textContent = "完成这一关 →"; }
+    requestAnimationFrame(() => {
+      const fb = $("#feedback");
+      if(fb) fb.scrollIntoView({block:"nearest"});
+    });
+  }
+  function resetLevel(){ state.data = {done:false, variant:state.variant}; renderLevel(); }
+
+  function padDraggables(){
+    const NS = "http://www.w3.org/2000/svg";
+    function placePad(g){
+      if(!g.isConnected) return;
+      let r = null;
+      for(const c of g.children){ if(c.dataset && c.dataset.hitpad){ r = c; break; } }
+      if(r) r.remove();
+      let bb; try{ bb = g.getBBox(); }catch(e){ return; }
+      if(!isFinite(bb.width) || !isFinite(bb.height)) return;
+      // 热区按屏幕像素补到 ≥44×44：SVG 用户单位会随 viewBox 缩放，需先换算比例
+      const svg = g.ownerSVGElement;
+      let sc = 1;
+      try{
+        const rb = svg.getBoundingClientRect(), vb = svg.viewBox && svg.viewBox.baseVal;
+        if(vb && vb.width > 0 && vb.height > 0 && rb.width > 0 && rb.height > 0)
+          sc = Math.min(rb.width / vb.width, rb.height / vb.height) || 1;
+      }catch(e){}
+      const minU = 48 / sc;
+      const w = Math.max(minU, bb.width || 0), h = Math.max(minU, bb.height || 0);
+      if(!r){
+        r = document.createElementNS(NS, "rect");
+        r.dataset.hitpad = "1";
+        r.setAttribute("fill", "#fff"); r.setAttribute("fill-opacity", "0");
+      }
+      r.setAttribute("x", bb.x + bb.width/2 - w/2);
+      r.setAttribute("y", bb.y + bb.height/2 - h/2);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      g.appendChild(r);
+    }
+    $$("#app svg").forEach(svg => $$("g", svg).forEach(g => {
+      if(g.dataset.hitpad) return;
+      const cs = getComputedStyle(g);
+      if(!/grab|grabbing|move/.test(cs.cursor)) return;
+      const p = g.parentElement;
+      if(p && p.tagName.toLowerCase() === "g" && getComputedStyle(p).cursor === cs.cursor) return;
+      g.dataset.hitpad = "1";
+      placePad(g);
+    }));
+    // 给带 grab 光标的 <line> 补透明热区：线本身 stroke 常 <44px，手指点不到。
+    $$("#app svg line").forEach(line => {
+      if(line.dataset.hitpad) return;
+      const cs = getComputedStyle(line);
+      if(!/grab|grabbing|move/.test(cs.cursor) || line.getAttribute("pointer-events") === "none") return;
+      line.dataset.hitpad = "1";
+      const svg = line.ownerSVGElement;
+      if(!svg) return;
+      const x1 = +line.getAttribute("x1"), y1 = +line.getAttribute("y1");
+      const x2 = +line.getAttribute("x2"), y2 = +line.getAttribute("y2");
+      if(![x1,y1,x2,y2].every(Number.isFinite)) return;
+      const cx = (x1+x2)/2, cy = (y1+y2)/2;
+      const w = Math.max(64, Math.abs(x2-x1)+16), h = Math.max(64, Math.abs(y2-y1)+16);
+      const pad = document.createElementNS(NS, "rect");
+      pad.dataset.hitpadLine = "1";
+      pad.setAttribute("x", cx-w/2); pad.setAttribute("y", cy-h/2);
+      pad.setAttribute("width", w); pad.setAttribute("height", h);
+      pad.setAttribute("fill", "#fff"); pad.setAttribute("fill-opacity", "0");
+      pad.style.cursor = cs.cursor;
+      pad.addEventListener("pointerdown", ev => {
+        if(ev.target !== pad) return;
+        try { line.dispatchEvent(new PointerEvent("pointerdown", {bubbles:true, cancelable:true, clientX:ev.clientX, clientY:ev.clientY, pointerId:ev.pointerId, pointerType:ev.pointerType, button:ev.button})); } catch(e){}
+      }, {signal: state.abort.signal});
+      line._hitpad = pad;
+      // 紧跟 line 之后插入，避免透明热区盖住后续可拖元素（如 bisP）
+      if(line.parentNode) line.parentNode.insertBefore(pad, line.nextSibling); else svg.appendChild(pad);
+    });
+    if(!padDraggables.timer){
+      padDraggables.timer = setInterval(() => {
+        $$("#app svg g[data-hitpad]").forEach(placePad);
+        $$("#app svg line[data-hitpad]").forEach(line => {
+          const pad = line._hitpad;
+          if(!pad || !pad.isConnected) return;
+          const x1 = +line.getAttribute("x1"), y1 = +line.getAttribute("y1");
+          const x2 = +line.getAttribute("x2"), y2 = +line.getAttribute("y2");
+          if(![x1,y1,x2,y2].every(Number.isFinite)) return;
+          const cx = (x1+x2)/2, cy = (y1+y2)/2;
+          const w = Math.max(64, Math.abs(x2-x1)+16), h = Math.max(64, Math.abs(y2-y1)+16);
+          pad.setAttribute("x", cx-w/2); pad.setAttribute("y", cy-h/2);
+          pad.setAttribute("width", w); pad.setAttribute("height", h);
+        });
+      }, 160);
+    }
+  }
+
+  /* ---------------- 首页 ---------------- */
+  function renderHome(){
+    if(state.abort) state.abort.abort();
+    state.current = null;
+    const colors = ["#1D7F70","#35658F","#74548C","#D94F2B","#D99A12","#4C7A43","#1D7F70"];
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">M</span> 数学发明家 / ${STATION.short}</div>
+          <span class="brand-tag">分层操作版 · ${N} 关</span>
+        </div>
+        <h1>${STATION.headline}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / N * 100}%"></div></div>
+          <span class="progress-label">已做出来 ${state.completed.size} / ${N}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 动手做</span><span class="ar">→</span>
+          <span><b>2</b> 看读数</span><span class="ar">→</span>
+          <span><b>3</b> 做达标</span>
+        </div>
+        <div class="map">
+          ${STATION.levels.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id)?"done":""} ${i===N-1 && N%2===1?"wide":""}" data-id="${lv.id}" style="--sc:${colors[i%7]}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id)?"":"hollow"}">${state.completed.has(lv.id)?CHECK_ICON:""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">动手：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>`).join("")}
+        </div>
+        <div class="home-foot">
+          <span>${N} 关 · 由浅入深 · 不扣进度</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id, 0)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function openLevel(id, variant){
+    state.current = id;
+    state.variant = variant || 0;
+    state.data = {done:false, variant:state.variant};
+    renderLevel();
+  }
+  function nextLevelId(id){
+    const i = STATION.levels.findIndex(l => l.id === id);
+    return (i >= 0 && i < STATION.levels.length - 1) ? STATION.levels[i + 1].id : null;
+  }
+  function completeLevel(id){
+    state.completed.add(id);
+    saveProgress();
+    const lv = STATION.levels.find(l => l.id === id);
+    renderHome();
+    showCompletion(lv);
+  }
+
+  function showCompletion(lv){
+    const cp = typeof lv.copy === "function" ? lv.copy(state.variant || 0) : lv.copy;
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === N;
+    const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
+    const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
+    const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
+          <div class="comp-badge ${cp.cls||""}">${cp.badge}</div>
+          <h2>${cp.title}</h2>
+          <p class="comp-body">${cp.body}</p>
+          <div class="takeaway"><span>这说明什么</span><p>${cp.take}</p></div>
+          <button class="btn primary" id="compReplay">换个数字再来一次</button>
+          <button class="btn" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+          <button class="textlink" id="compHome" type="button">回到地图</button>
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compReplay").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      openLevel(lv.id, (state.variant + 1) % 3);
+    });
+    $("#compNext").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      if(next) openLevel(next, 0); else renderHome();
+    });
+    $("#compHome").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+  /* ---------------- 关卡框架 ---------------- */
+  function renderLevel(){
+    const lv = STATION.levels.find(l => l.id === state.current);
+    if(!lv) { renderHome(); return; }
+    if(state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const d = state.data;
+    const view = VIEWS[lv.id](d, d.variant || 0);
+    const hasSteps = view.steps && view.steps.length;
+    app.innerHTML = `
+      <div class="level screen-enter">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>第 ${STATION.no} 站 · 分层操作 · 第 ${lv.no} / ${String(N).padStart(2,"0")} 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/${N}</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.title}</span>
+              <span class="ops-chip">${hasSteps ? view.steps.length + " 个动作" : "动手操作"}</span>
+            </div>
+            <h2>${view.title}</h2>
+            <p id="missionText">${hasSteps ? view.steps[0].instruction : view.sub}</p>
+            ${hasSteps ? `<div class="step-strip" id="stepStrip">${view.steps.map((s,i)=>`
+              <span class="step-pill ${i===0?"on":""}" data-step="${i}"><b>${i+1}</b>${s.name}</span>${i<view.steps.length-1?'<span class="step-arrow">›</span>':""}
+            `).join("")}</div>` : ""}
+          </div>
+          <div class="stage">${view.stage}</div>
+          <div class="feedback" id="feedback">${view.lead}</div>
+        </div>
+        <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
+      </div>`;
+    const setStep = (idx, fb) => {
+      d.step = idx;
+      $$(".step-pill").forEach((p,i) => {
+        p.classList.toggle("done", i < idx);
+        p.classList.toggle("on", i === idx);
+      });
+      const mt = $("#missionText");
+      if(mt && hasSteps && view.steps[idx]) mt.innerHTML = view.steps[idx].instruction;
+      if(fb) setFeedback(fb, "");
+    };
+    $("#backBtn").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    view.bind(d, setStep);
+    padDraggables();
+    const btn = $("#mainBtn");
+    btn.onclick = () => { if(d.done) completeLevel(lv.id); };
+  }
+
+  /* ---------------- 公用小工具 ---------------- */
+  function svgTools(sel){
+    const svg = $(sel);
+    function toSvg(e){
+      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      return p.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    return {svg, toSvg};
+  }
+  function makeCellGrid(host, cols, rows, opts){
+    const {blocked=[], labels={}, marks={}} = opts || {};
+    const cells = [];
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const i = r*cols+c;
+        const isB = blocked.indexOf(i) !== -1;
+        cells.push(`<span class="gcell${isB?" blocked":""}" data-i="${i}" style="border-right:${c===cols-1?"0":"1.5px solid rgba(37,33,27,.15)"};border-bottom:${r===rows-1?"0":"1.5px solid rgba(37,33,27,.15)"}">${labels[i]||(isB?"×":"")}</span>`);
+      }
+    }
+    host.innerHTML = `<div class="cellgrid" id="cellGrid" style="grid-template-columns:repeat(${cols},1fr)">${cells.join("")}</div>`;
+    return host.querySelector("#cellGrid");
+  }
+  function paintCells(grid, painted, i, max){
+    const cell = grid.querySelector(`.gcell[data-i="${i}"]`);
+    if(!cell || cell.classList.contains("blocked") || painted.has(i)) return false;
+    if(painted.size >= max) return false;
+    painted.add(i); cell.classList.add("on");
+    return true;
+  }
+
+
+  /* ================= 第14站 · 01 给图形起名字（3 个动作） ================= */
+  VIEWS.lang = function(d, v){
+    const LEN = [[54,86,120],[66,96,128],[48,80,112]][v%3];
+    const DATA = [
+      {name:"线段", hint:"两个端点", key:"线段",
+       svg:`<svg width="170" height="26" viewBox="0 0 170 26"><line x1="10" y1="13" x2="${10+LEN[0]}" y2="13" stroke="#25211B" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="13" r="4.5" fill="#D94F2B"/><circle cx="${10+LEN[0]}" cy="13" r="4.5" fill="#D94F2B"/></svg>`},
+      {name:"射线", hint:"一个端点，一端无限", key:"射线",
+       svg:`<svg width="170" height="26" viewBox="0 0 170 26"><line x1="10" y1="13" x2="${10+LEN[1]}" y2="13" stroke="#25211B" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="13" r="4.5" fill="#D94F2B"/><path d="M${10+LEN[1]} 13 L${10+LEN[1]-9} 8.5 L${10+LEN[1]-9} 17.5 Z" fill="#25211B"/></svg>`},
+      {name:"直线", hint:"两端都无限", key:"直线",
+       svg:`<svg width="170" height="26" viewBox="0 0 170 26"><line x1="4" y1="13" x2="${10+LEN[2]}" y2="13" stroke="#25211B" stroke-width="3" stroke-linecap="round"/><path d="M4 13 L13 8.5 L13 17.5 Z" fill="#25211B"/><path d="M${10+LEN[2]} 13 L${10+LEN[2]-9} 8.5 L${10+LEN[2]-9} 17.5 Z" fill="#25211B"/></svg>`}
+    ];
+    const STEPS = [
+      {name:"认线段", instruction:"按住<b>两个端点</b>的那条线，拖进「线段」格子。"},
+      {name:"认射线", instruction:"再拖<b>一个端点、一端带箭头</b>的那条线，送进「射线」格子。"},
+      {name:"认直线", instruction:"最后拖<b>两端都带箭头</b>的那条线，送进「直线」格子。"}
+    ];
+    let idx = 0, placed = new Set(), drag = null, ghost = null, setStep = null;
+    function slotHTML(){
+      return DATA.map((it,i) => `
+        <div class="word-slot ${placed.has(i)?"filled":""}" data-slot="${i}" id="slot${i}">
+          ${placed.has(i) ? `<span style="display:flex;align-items:center;gap:7px">${it.svg}<b style="font-size:12px">${it.name}</b></span>` : `<span>${it.name}<br><span style="font-size:8.5px;font-weight:700;color:#918675">${it.hint}</span></span>`}
+        </div>`).join("");
+    }
+    function trayHTML(){
+      if(idx >= DATA.length) return `<div class="word-slot filled" style="min-height:48px">三条线都认对了</div>`;
+      const it = DATA[idx];
+      return `<div class="word-pill" id="langPiece" data-p="${idx}" style="justify-content:space-between">
+        <span style="display:flex;align-items:center;gap:6px">${it.svg}</span><span style="font-size:10px;color:var(--muted)">拖动这条</span></div>`;
+    }
+    function refresh(){
+      $$("#langPiece").forEach(n => n.remove());
+      $("#langSlots").innerHTML = slotHTML();
+      $("#langTray").innerHTML = trayHTML();
+      $("#langCount").textContent = placed.size;
+      const tt = $("#langTrayTitle"); if(tt) tt.textContent = idx >= DATA.length ? "都认对了" : "待认的线";
+      bindPiece();
+      padDraggables();
+    }
+    function bindPiece(){
+      const el = $("#langPiece");
+      if(!el) return;
+      el.addEventListener("pointerdown", e => {
+        if(d.done) return;
+        e.preventDefault();
+        drag = {id:+el.dataset.p, x:e.clientX, y:e.clientY};
+        ghost = el.cloneNode(true);
+        ghost.style.cssText = "position:fixed;z-index:90;pointer-events:none;width:"+el.offsetWidth+"px;opacity:.88;transform:translate(-50%,-50%)";
+        ghost.style.left = e.clientX+"px"; ghost.style.top = e.clientY+"px";
+        document.body.appendChild(ghost);
+        el.style.opacity = ".3";
+      }, {signal:state.abort.signal});
+    }
+    window.addEventListener("pointermove", e => {
+      if(!drag || !ghost) return;
+      ghost.style.left = e.clientX+"px"; ghost.style.top = e.clientY+"px";
+    }, {signal:state.abort.signal});
+    window.addEventListener("pointerup", e => {
+      if(!drag) return;
+      const piece = $("#langPiece");
+      if(ghost){ ghost.remove(); ghost = null; }
+      if(piece) piece.style.opacity = "1";
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const slot = el && el.closest ? el.closest(".word-slot") : null;
+      if(slot && +slot.dataset.slot === drag.id && !placed.has(drag.id)){
+        placed.add(drag.id);
+        setFeedback(`<b>对了。</b>这条线有${DATA[drag.id].hint}，叫${DATA[drag.id].name}。`, "good");
+        idx = Math.max(idx, drag.id + 1);
+        refresh();
+        if(placed.size === 3){
+          setTimeout(() => {
+            if(d.done) return;
+            passLevel(d, "两个端点是线段，一个端点是射线，两个方向都无限是直线。先数端点，再叫名字。");
+          }, 500);
+        }else{
+          setTimeout(() => { if(setStep) setStep(placed.size, STEPS[placed.size].instruction); }, 450);
+        }
+      }else{
+        setFeedback(`再看看端点数：这条线是「${DATA[drag.id].hint}」，应该放进对应的名字格。`, "warn");
+      }
+      drag = null;
+    }, {signal:state.abort.signal});
+    setTimeout(() => bindPiece(), 0);
+
+    return {
+      title:"三条线，三个名字",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">看端点，把线送进名字格</div>
+        <div id="langSlots" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div style="margin-top:8px;border-top:1.5px dashed rgba(37,33,27,.25);padding-top:7px">
+          <div class="panel-title" id="langTrayTitle" style="margin-bottom:4px">待认的线</div>
+          <div id="langTray" class="wordlist"></div>
+        </div>
+        <div class="readout"><span>已认对 <b class="bigv" id="langCount">0</b> / 3 条</span><span id="langTip">端点决定名字</span></div>
+      </div>`,
+      lead:"先认两个端点的那条线。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        refresh();
+        if(d.variant === 0) setTimeout(() => setFeedback("两个端点、长度固定，就是线段。把它拖进「线段」格。", ""), 50);
+      }
+    };
+  };
+
+  /* ================= 第14站 · 02 量出角的大小（2 个动作） ================= */
+  VIEWS.angle = function(d, v){
+    const T = [55,62,68][v%3];
+    const O = {x:160, y:138}, L = 118;
+    const STEPS = [
+      {name:"转到 "+T+"°", instruction:"按住黄点，把射线转到 <b>"+T+"°</b>，做一个锐角。"},
+      {name:"转到 90°", instruction:"继续转，把角正好转到 <b>90°</b>，让直角标记出现。"}
+    ];
+    let ang = 20, step = 0, busy = false, dragging = false, setStep = null;
+    function xy(a, r=L){ return {x:O.x + r*Math.cos(a*Math.PI/180), y:O.y - r*Math.sin(a*Math.PI/180)}; }
+    function arcPath(from, to, r){
+      const a = xy(from, r), b = xy(to, r);
+      const large = Math.abs(to-from) > 180 ? 1 : 0;
+      return `M${a.x} ${a.y} A${r} ${r} 0 ${large} 0 ${b.x} ${b.y}`;
+    }
+    function draw(){
+      const p = xy(ang);
+      $("#angRay").setAttribute("x2", p.x); $("#angRay").setAttribute("y2", p.y);
+      $("#angHandle").setAttribute("transform", `translate(${p.x},${p.y})`);
+      $("#angArc").setAttribute("d", arcPath(0, ang, 46));
+      $("#angVal").textContent = ang + "°";
+      const kind = ang < 88 ? "锐角" : (ang <= 92 ? "直角" : "钝角");
+      $("#angKind").textContent = kind;
+      $("#angKind").style.color = kind === "直角" ? "var(--teal)" : "var(--muted)";
+      $("#angMark").setAttribute("opacity", Math.abs(ang-90) < 2 ? "1" : "0");
+      if(step === 0){
+        if(Math.abs(ang - T) <= 2 && !busy){
+          busy = true;
+          setFeedback(`<b>${ang}°</b>，比 90° 小，是锐角。再把它转到 90°。`, "good");
+          setTimeout(() => { if(d.done) return; busy = false; step = 1; setStep(1, STEPS[1].instruction); }, 750);
+        }else if(!busy && !d.done){
+          const left = T - ang;
+          setFeedback(`现在是 <b>${ang}°</b>，${left>0?`还差 ${left}°，往上转`:`多了 ${-left}°，往下转`}。`, "");
+        }
+      }else if(step === 1 && Math.abs(ang-90) <= 1.5 && !busy && !d.done){
+        busy = true;
+        setFeedback("<b>90°</b>，两条边互相垂直，这是直角。", "good");
+        setTimeout(() => { if(!d.done) passLevel(d, "角的大小看张开的程度。90° 是直角，比它小是锐角，比它大是钝角。"); }, 650);
+      }else if(step === 1 && !busy && !d.done){
+        setFeedback(`现在是 <b>${ang}°</b>，继续转到 90°。`, "");
+      }
+    }
+    function fromPointer(e){
+      const r = $("#angSvg").getBoundingClientRect();
+      const sx = 320 / r.width;
+      const x = (e.clientX - r.left) * sx, y = (e.clientY - r.top) * sx;
+      let a = Math.atan2(O.y - y, x - O.x) * 180 / Math.PI;
+      if(a < 0) a += 360;
+      return clamp(Math.round(a), 5, 175);
+    }
+    return {
+      title:"转一转，读出角的度数",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">拖动黄点，让射线转起来</div>
+        <svg class="board-svg" id="angSvg" viewBox="0 0 320 232" preserveAspectRatio="xMidYMid meet" aria-label="可转动的角">
+          <line x1="${O.x}" y1="${O.y}" x2="${O.x+L}" y2="${O.y}" stroke="#25211B" stroke-width="3" stroke-linecap="round"/>
+          <path id="angArc" d="${arcPath(0,20,46)}" fill="none" stroke="#D99A12" stroke-width="3"/>
+          <line id="angRay" x1="${O.x}" y1="${O.y}" x2="${xy(20).x}" y2="${xy(20).y}" stroke="#35658F" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${O.x}" cy="${O.y}" r="4" fill="#25211B"/>
+          <g id="angMark" opacity="0">
+            <polyline points="${O.x+26},${O.y} ${O.x+26},${O.y-26} ${O.x},${O.y-26}" fill="none" stroke="#1D7F70" stroke-width="2.5"/>
+          </g>
+          <g id="angHandle" transform="translate(${xy(20).x},${xy(20).y})" style="cursor:grab">
+            <circle r="17" fill="transparent"/>
+            <circle r="10" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <text x="${O.x}" y="${O.y+22}" text-anchor="middle" font-size="10" font-weight="800" fill="#7B7164">顶点</text>
+        </svg>
+        <div class="readout"><span>角度 <b class="bigv" id="angVal">20°</b></span><span id="angKind" style="color:var(--muted)">锐角</span></div>
+        <div class="mini-caption">角的大小，和边画多长没有关系</div>
+      </div>`,
+      lead:"按住黄点往上转，先做 "+T+"° 的锐角。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#angHandle").addEventListener("pointerdown", e => {
+          if(dd.done || busy) return;
+          e.preventDefault(); dragging = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!dragging || dd.done || busy) return;
+          ang = fromPointer(e); draw();
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragging = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragging = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第14站 · 03 互余与互补（2 个动作） ================= */
+  VIEWS.pair = function(d, v){
+    const F = [35,42,48][v%3];
+    const O = {x:150, y:150}, L = 120;
+    const STEPS = [
+      {name:"凑成 90°", instruction:"按住黄点，把活动射线转到 <b>90°</b>，让两个角凑成直角。"},
+      {name:"凑成 180°", instruction:"继续转到 <b>180°</b>，看两个角又凑成了平角。"}
+    ];
+    let ang = F + 18, step = 0, busy = false, dragging = false, setStep = null;
+    function xy(a, r=L){ return {x:O.x + r*Math.cos(a*Math.PI/180), y:O.y - r*Math.sin(a*Math.PI/180)}; }
+    function arc(from, to, r, color){
+      const a = xy(from, r), b = xy(to, r);
+      return `<path d="M${a.x} ${a.y} A${r} ${r} 0 0 0 ${b.x} ${b.y}" fill="none" stroke="${color}" stroke-width="3"/>`;
+    }
+    function draw(){
+      const p = xy(ang);
+      $("#pairMoving").setAttribute("x2", p.x); $("#pairMoving").setAttribute("y2", p.y);
+      $("#pairHandle").setAttribute("transform", `translate(${p.x},${p.y})`);
+      const b = xy(F);
+      $("#pairFixed").setAttribute("x2", b.x); $("#pairFixed").setAttribute("y2", b.y);
+      $("#pairArc1").innerHTML = arc(0, F, 44, "#D99A12");
+      $("#pairArc2").innerHTML = arc(F, ang, 58, "#35658F");
+      $("#pairA").textContent = F + "°";
+      $("#pairB").textContent = (ang - F) + "°";
+      $("#pairSum").textContent = ang + "°";
+      $("#pairState").textContent = ang === 90 ? "直角" : (ang === 180 ? "平角" : "和 " + ang + "°");
+      if(step === 0){
+        if(ang === 90 && !busy){
+          busy = true;
+          setFeedback(`<b>${F}° + ${90-F}° = 90°</b>，它们互为余角。再转到 180°。`, "good");
+          setTimeout(() => { if(d.done) return; busy = false; step = 1; setStep(1, STEPS[1].instruction); }, 800);
+        }else if(!busy && !d.done){
+          setFeedback(`现在是 ${F}° + ${ang-F}° = <b>${ang}°</b>，转到 90° 看看。`, "");
+        }
+      }else if(step === 1 && ang === 180 && !busy && !d.done){
+        busy = true;
+        setFeedback(`<b>${F}° + ${180-F}° = 180°</b>，这一次互为补角。`, "good");
+        setTimeout(() => { if(!d.done) passLevel(d, `余角凑 90°，补角凑 180°。同一个 ${F}° 的角，余角是 ${90-F}°，补角是 ${180-F}°。`); }, 700);
+      }else if(step === 1 && !busy && !d.done){
+        setFeedback(`现在是 ${F}° + ${ang-F}° = <b>${ang}°</b>，继续转到 180°。`, "");
+      }
+    }
+    function fromPointer(e){
+      const r = $("#pairSvg").getBoundingClientRect();
+      const sx = 320 / r.width;
+      const x = (e.clientX - r.left) * sx, y = (e.clientY - r.top) * sx;
+      let a = Math.atan2(O.y - y, x - O.x) * 180 / Math.PI;
+      if(a < 0) a += 360;
+      return clamp(Math.round(a), F + 4, 180);
+    }
+    return {
+      title:"两个角，凑成直角和平角",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">固定角 ${F}° · 转动蓝色射线</div>
+        <svg class="board-svg" id="pairSvg" viewBox="0 0 320 236" preserveAspectRatio="xMidYMid meet" aria-label="互余与互补的角">
+          <line x1="${O.x}" y1="${O.y}" x2="${O.x+L}" y2="${O.y}" stroke="#25211B" stroke-width="3" stroke-linecap="round"/>
+          <g id="pairArc1"></g><g id="pairArc2"></g>
+          <line id="pairFixed" x1="${O.x}" y1="${O.y}" x2="${xy(F).x}" y2="${xy(F).y}" stroke="#D99A12" stroke-width="3"/>
+          <line id="pairMoving" x1="${O.x}" y1="${O.y}" x2="${xy(F+18).x}" y2="${xy(F+18).y}" stroke="#35658F" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${O.x}" cy="${O.y}" r="4" fill="#25211B"/>
+          <text id="pairA" x="${xy(F/2, 62).x}" y="${xy(F/2, 62).y}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#D99A12">${F}°</text>
+          <text id="pairB" x="${xy((F+18+F)/2, 78).x}" y="${xy((F+18+F)/2, 78).y}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#35658F">18°</text>
+          <g id="pairHandle" transform="translate(${xy(F+18).x},${xy(F+18).y})" style="cursor:grab">
+            <circle r="17" fill="transparent"/><circle r="10" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="readout"><span>∠1 = <b id="pairA2" style="color:#D99A12">${F}°</b> · ∠2 = <b id="pairB2" style="color:#35658F">18°</b></span><span><b class="bigv" id="pairSum">53°</b></span></div>
+        <div class="mini-caption" id="pairState">和 53°</div>
+      </div>`,
+      lead:"把活动射线转到 90°，先凑一个直角。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#pairHandle").addEventListener("pointerdown", e => {
+          if(dd.done || busy) return;
+          e.preventDefault(); dragging = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!dragging || dd.done || busy) return;
+          ang = fromPointer(e);
+          const b = ang - F;
+          $("#pairB2").textContent = b + "°";
+          draw();
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragging = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragging = false; }, {signal:state.abort.signal});
+        $("#pairA2").textContent = F + "°";
+        $("#pairB2").textContent = "18°";
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第14站 · 04 相交线里的秘密（2 个动作） ================= */
+  VIEWS.cross = function(d, v){
+    const A = [52,58,64][v%3];
+    const O = {x:160, y:104}, R = 100;
+    const ADJ = 180 - A;
+    const STEPS = [
+      {name:"找对顶角", instruction:"把 <b>"+A+"°</b> 的角片拖到 ∠1 的对面 ∠3，看看对不对得上。"},
+      {name:"找邻补角", instruction:"再把 <b>"+ADJ+"°</b> 的角片拖到 ∠1 旁边的 ∠2，让两个角拼成 180°。"}
+    ];
+    let step = 0, busy = false, drag = null, setStep = null;
+    const D2R = Math.PI/180;
+    function pt(a, r){ return {x:O.x + r*Math.cos(a*D2R), y:O.y - r*Math.sin(a*D2R)}; }
+    const C1 = pt(A/2, 40), C2 = pt((A+180)/2, 40), C3 = pt(A/2+180, 40), C4 = pt((A+180)/2+180, 40);
+    function drawSectors(){
+      const mk = (a1,a2,c,color,label) => {
+        const p1 = pt(a1, 56), p2 = pt(a2, 56);
+        return `<path d="M${O.x} ${O.y} L${p1.x} ${p1.y} A56 56 0 0 0 ${p2.x} ${p2.y} Z" fill="${color}" opacity=".16"/>
+          <text x="${c.x}" y="${c.y}" text-anchor="middle" font-size="11" font-weight="900" fill="#25211B">${label}</text>`;
+      };
+      return mk(0, A, C1, "#1D7F70", "∠1") + mk(A, 180, C2, "#35658F", "∠2") + mk(180, 180+A, C3, "#1D7F70", "∠3") + mk(180+A, 360, C4, "#35658F", "∠4");
+    }
+    function tokenHTML(id, deg, x, y, color){
+      return `<g id="${id}" data-deg="${deg}" data-x="${x}" data-y="${y}" transform="translate(${x},${y})" style="cursor:grab">
+        <path d="M0 0 L34 -10 A36 36 0 0 0 34 10 Z" fill="${color}" opacity=".38" stroke="${color}" stroke-width="1.5"/>
+        <circle r="18" fill="transparent"/>
+        <text y="4" text-anchor="middle" font-size="10.5" font-weight="900" fill="#25211B">${deg}°</text>
+      </g>`;
+    }
+    function bindToken(id, target, onDone){
+      const g = $("#"+id); if(!g) return;
+      let sx=0, sy=0, ox=0, oy=0, moving=false;
+      g.addEventListener("pointerdown", e => {
+        if(d.done || busy) return;
+        e.preventDefault(); moving = true;
+        const r = $("#crossSvg").getBoundingClientRect(), sc = 320/r.width;
+        sx = (e.clientX-r.left)*sc; sy = (e.clientY-r.top)*sc;
+        ox = +g.dataset.x; oy = +g.dataset.y;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!moving || d.done || busy) return;
+        const r = $("#crossSvg").getBoundingClientRect(), sc = 320/r.width;
+        const x = ox + (e.clientX-r.left)*sc - sx;
+        const y = oy + (e.clientY-r.top)*sc - sy;
+        g.setAttribute("transform", `translate(${x},${y})`);
+        g.dataset.tx = x; g.dataset.ty = y;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", e => {
+        if(!moving) return; moving = false;
+        const x = +g.dataset.tx, y = +g.dataset.ty;
+        if(Math.hypot(x-target.x, y-target.y) < 34){
+          g.setAttribute("transform", `translate(${target.x},${target.y})`);
+          g.style.cursor = "default";
+          onDone();
+        }else{
+          g.setAttribute("transform", `translate(${ox},${oy})`);
+          setFeedback("把角片拖到虚线扇区里，让顶点对齐交点。", "");
+        }
+        if(Math.hypot(x-target.x, y-target.y) < 34){ g.dataset.x = target.x; g.dataset.y = target.y; }
+        else { g.dataset.x = ox; g.dataset.y = oy; }
+      }, {signal:state.abort.signal});
+    }
+    function step1(){
+      if(busy) return; busy = true;
+      setFeedback(`<b>∠3 = ${A}°</b>，和 ∠1 一样。对顶角相等。`, "good");
+      setTimeout(() => {
+        if(d.done) return;
+        busy = false; step = 1;
+        $("#crossTok2").style.opacity = "1";
+        $("#crossTok2").style.pointerEvents = "auto";
+        $("#crossTarget3").setAttribute("opacity","0");
+        $("#crossStage").textContent = "再找邻补角";
+        setStep(1, STEPS[1].instruction);
+      }, 800);
+    }
+    function step2(){
+      if(busy) return; busy = true;
+      $("#crossTarget2").setAttribute("opacity","0");
+      setFeedback(`<b>${A}° + ${ADJ}° = 180°</b>，相邻的两个角互补。`, "good");
+      setTimeout(() => { if(!d.done) passLevel(d, `两条直线相交：对顶角相等，都是 ${A}°；邻补角互补，${A}°+${ADJ}°=180°。`); }, 700);
+    }
+    return {
+      title:"两条线一交叉",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">∠1 = ${A}° · 拖动角片找关系</div>
+        <svg class="board-svg" id="crossSvg" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid meet" aria-label="相交线中的对顶角和邻补角">
+          <g>${drawSectors()}</g>
+          <line x1="${O.x-R}" y1="${O.y}" x2="${O.x+R}" y2="${O.y}" stroke="#25211B" stroke-width="2.5"/>
+          <line x1="${O.x-R*Math.cos(A*D2R)}" y1="${O.y+R*Math.sin(A*D2R)}" x2="${O.x+R*Math.cos(A*D2R)}" y2="${O.y-R*Math.sin(A*D2R)}" stroke="#25211B" stroke-width="2.5"/>
+          <circle cx="${O.x}" cy="${O.y}" r="4" fill="#25211B"/>
+          <circle id="crossTarget3" cx="${C3.x}" cy="${C3.y}" r="27" fill="none" stroke="#1D7F70" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle id="crossTarget2" cx="${C2.x}" cy="${C2.y}" r="27" fill="none" stroke="#35658F" stroke-width="1.5" stroke-dasharray="4 4"/>
+          ${tokenHTML("crossTok1", A, 68, 40, "#1D7F70")}
+          ${tokenHTML("crossTok2", ADJ, 252, 40, "#35658F").replace("<g id=\"crossTok2\"", "<g id=\"crossTok2\" style=\"cursor:grab;opacity:.28;pointer-events:none\"")}
+        </svg>
+        <div class="readout"><span id="crossStage">先找对顶角</span><span>∠1 = <b class="bigv" id="crossVal">${A}°</b></span></div>
+        <div class="mini-caption">对顶角在交点的两侧，隔着顶点相望</div>
+      </div>`,
+      lead:`把 ${A}° 的角片拖到 ∠1 对面。`,
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        bindToken("crossTok1", C3, step1);
+        bindToken("crossTok2", C2, step2);
+      }
+    };
+  };
+
+
+  /* ================= 第14站 · 05 最短的那条路（2 个动作） ================= */
+  VIEWS.perp = function(d, v){
+    const BASE = 210, F = {x:160, y:BASE};
+    const START = [{x:98,y:92},{x:112,y:86},{x:90,y:100}][v%3];
+    const STEPS = [
+      {name:"拖到正上方", instruction:"按住 P，把它拖到 F 的<b>正上方</b>，让 PF 和直线垂直。"},
+      {name:"比一比斜线", instruction:"再把 Q 沿直线拖远，比较垂线段 PF 和斜线 QF 的长短。"}
+    ];
+    let px = START.x, py = START.y, qx = F.x, step = 0, busy = false, setStep = null;
+    let dragP = false, dragQ = false;
+    const PAD = 48;
+    function draw(){
+      const dist = Math.round(Math.hypot(px-F.x, py-F.y));
+      const angle = Math.round(Math.atan2(BASE-py, px-F.x) * 180/Math.PI);
+      $("#perpP").setAttribute("transform", `translate(${px},${py})`);
+      $("#perpSeg").setAttribute("x2", px); $("#perpSeg").setAttribute("y2", py);
+      $("#perpLen").textContent = dist;
+      $("#perpAng").textContent = Math.abs(angle-90) < 2 ? "90°" : angle + "°";
+      $("#perpMark").setAttribute("opacity", Math.abs(px-F.x) < 9 ? "1" : "0");
+      $("#perpQ").setAttribute("transform", `translate(${qx},${BASE})`);
+      $("#perpQSeg").setAttribute("opacity", step === 1 ? "1" : "0");
+      $("#perpQSeg").setAttribute("x1", qx); $("#perpQSeg").setAttribute("y1", BASE);
+      $("#perpQSeg").setAttribute("x2", px); $("#perpQSeg").setAttribute("y2", py);
+      const qd = Math.round(Math.hypot(px-qx, py-BASE));
+      $("#perpQVal").textContent = step === 1 ? qd : "—";
+      if(step === 0){
+        if(Math.abs(px - F.x) < 9 && !busy){
+          busy = true; px = F.x;
+          setFeedback("<b>PF 和直线成 90°</b>，这条就是垂线段。", "good");
+          setTimeout(() => {
+            if(d.done) return;
+            busy = false; step = 1;
+            $("#perpQ").style.opacity = "1";
+            $("#perpQ").style.pointerEvents = "auto";
+            setStep(1, STEPS[1].instruction);
+          }, 800);
+        }else if(!busy && !d.done){
+          setFeedback(`现在 PF 和直线成 <b>${angle}°</b>，拖到正上方，读数会变成 <b>90°</b>。`, "");
+        }
+      }else if(step === 1){
+        if(qx > F.x + 38 && !busy && !d.done){
+          busy = true;
+          setFeedback(`<b>垂线段 ${Math.round(BASE-py)} < 斜线 ${qd}</b>，垂直的路最短。`, "good");
+          setTimeout(() => { if(!d.done) passLevel(d, "从直线外一点到直线，垂线段最短。点到直线的距离，量的是这条垂线段。"); }, 700);
+        }else if(!busy && !d.done && qx > F.x + 6){
+          setFeedback(`QF 现在是 <b>${qd}</b>，比垂线段 <b>${Math.round(BASE-py)}</b> 长。再拖远一点。`, "");
+        }
+      }
+    }
+    return {
+      title:"怎样走，路最短",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">直线外一点 P · 拖它找最短的路</div>
+        <svg class="board-svg" id="perpSvg" viewBox="0 0 320 262" preserveAspectRatio="xMidYMid meet" aria-label="垂线段最短">
+          <line x1="28" y1="${BASE}" x2="292" y2="${BASE}" stroke="#25211B" stroke-width="3" stroke-linecap="round"/>
+          <line id="perpQSeg" x1="${qx}" y1="${BASE}" x2="${px}" y2="${py}" stroke="#D99A12" stroke-width="2" stroke-dasharray="5 4" opacity="0"/>
+          <line id="perpSeg" x1="${F.x}" y1="${BASE}" x2="${px}" y2="${py}" stroke="#35658F" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${F.x}" cy="${BASE}" r="4" fill="#25211B"/>
+          <text x="${F.x}" y="${BASE+17}" text-anchor="middle" font-size="10" font-weight="800" fill="#25211B">F</text>
+          <g id="perpMark" opacity="0">
+            <polyline points="${F.x+22},${BASE} ${F.x+22},${BASE-22} ${F.x},${BASE-22}" fill="none" stroke="#1D7F70" stroke-width="2.5"/>
+          </g>
+          <text id="perpAngLab" x="${F.x+52}" y="${BASE-8}" font-size="10" font-weight="900" fill="#1D7F70">∠PFA = <tspan id="perpAng">64°</tspan></text>
+          <g id="perpQ" transform="translate(${qx},${BASE})" style="cursor:grab;opacity:.3;pointer-events:none">
+            <circle r="17" fill="transparent"/><circle r="9" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <g id="perpP" transform="translate(${px},${py})" style="cursor:grab">
+            <circle r="24" fill="transparent"/><circle r="11" fill="#35658F" stroke="#25211B" stroke-width="2"/>
+            <text y="-16" text-anchor="middle" font-size="10" font-weight="900" fill="#35658F">P</text>
+          </g>
+        </svg>
+        <div class="readout"><span>垂线段 <b class="bigv" id="perpLen">115</b></span><span>斜线 QF <b id="perpQVal" style="color:#D99A12">—</b></span></div>
+        <div class="mini-caption">PF 和直线成 <b id="perpAng2">64°</b>，垂直时最短</div>
+      </div>`,
+      lead:"按住 P，往 F 的正上方拖。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        function toSvg(e){
+          const r = $("#perpSvg").getBoundingClientRect(), sc = 320/r.width;
+          return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+        }
+        $("#perpP").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragP = true;
+        }, {signal:state.abort.signal});
+        $("#perpQ").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragQ = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done) return;
+          const p = toSvg(e);
+          if(dragP && !busy && step === 0){
+            px = clamp(p.x, 52, 268); py = clamp(p.y, 48, 188);
+            $("#perpAng2").textContent = Math.round(Math.atan2(BASE-py, px-F.x)*180/Math.PI) + "°";
+            draw();
+          }else if(dragQ && !busy && step === 1){
+            qx = clamp(p.x, F.x, 286);
+            draw();
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragP = false; dragQ = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragP = false; dragQ = false; }, {signal:state.abort.signal});
+        $("#perpAng2").textContent = Math.round(Math.atan2(BASE-py, px-F.x)*180/Math.PI) + "°";
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第14站 · 06 用角判定平行（2 个动作） ================= */
+  VIEWS.parallel = function(d, v){
+    const A = [60,65,70][v%3];
+    const C = {x:116, y:92}, LEN = 188;
+    const STEPS = [
+      {name:"转成平行", instruction:"拖住直线 b 的右端，转动它，让两个<b>同位角相等</b>。"},
+      {name:"标出平行", instruction:"把「∥」标牌拖到两条线中间的虚线框里。"}
+    ];
+    let beta = 13, step = 0, busy = false, dragB = false, dragMark = false, setStep = null;
+    function lineEnd(){
+      const a = beta*Math.PI/180;
+      return {x:C.x + LEN*Math.cos(a), y:C.y + LEN*Math.sin(a)};
+    }
+    function draw(){
+      const e = lineEnd();
+      $("#paraB").setAttribute("x2", e.x); $("#paraB").setAttribute("y2", e.y);
+      $("#paraHandle").setAttribute("transform", `translate(${e.x},${e.y})`);
+      const ang2 = Math.round(A + beta);
+      $("#paraAng1").textContent = A + "°";
+      $("#paraAng2").textContent = ang2 + "°";
+      const a1 = $("#paraAng1b"), a2 = $("#paraAng2b");
+      if(a1) a1.textContent = A + "°";
+      if(a2) a2.textContent = ang2 + "°";
+      $("#paraDiff").textContent = Math.abs(beta) < 1.5 ? "相等" : "差 " + Math.abs(Math.round(beta)) + "°";
+      $("#paraDiff").style.color = Math.abs(beta) < 1.5 ? "var(--teal)" : "var(--muted)";
+      if(step === 0){
+        if(Math.abs(beta) < 1.5 && !busy){
+          busy = true; beta = 0; draw();
+          setFeedback(`<b>两个同位角都是 ${A}°</b>，直线 a 和 b 平行。`, "good");
+          setTimeout(() => {
+            if(d.done) return;
+            busy = false; step = 1;
+            $("#paraMarkSlot").setAttribute("opacity", "1");
+            setStep(1, STEPS[1].instruction);
+          }, 800);
+        }else if(!busy && !d.done){
+          setFeedback(`∠2 现在是 <b>${ang2}°</b>，让 ${A}° 和它相等，把 b 转平。`, "");
+        }
+      }
+    }
+    function toSvg(e){
+      const r = $("#paraSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"角相等，线就平行",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">直线 a 固定 · 直线 b 可转</div>
+        <svg class="board-svg" id="paraSvg" viewBox="0 0 320 236" preserveAspectRatio="xMidYMid meet" aria-label="同位角相等判定平行">
+          <line x1="18" y1="188" x2="302" y2="188" stroke="#25211B" stroke-width="3"/>
+          <line id="paraB" x1="${C.x}" y1="${C.y}" x2="${C.x+LEN}" y2="${C.y+42}" stroke="#35658F" stroke-width="3" stroke-linecap="round"/>
+          <line x1="${C.x-62}" y1="${C.y-94}" x2="${C.x+96}" y2="${C.y+151}" stroke="#D94F2B" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <circle cx="${C.x}" cy="${C.y}" r="4" fill="#25211B"/>
+          <text x="232" y="181" font-size="10" font-weight="900" fill="#25211B">a</text>
+          <text id="paraBLabel" x="${C.x+LEN-6}" y="${C.y+34}" font-size="10" font-weight="900" fill="#35658F">b</text>
+          <path d="M${C.x+40} ${C.y} A40 40 0 0 0 ${C.x+40*Math.cos(A*Math.PI/180)} ${C.y+40*Math.sin(A*Math.PI/180)}" fill="none" stroke="#D99A12" stroke-width="2.5"/>
+          <text id="paraAng1" x="${C.x+52}" y="${C.y+52}" font-size="10.5" font-weight="900" fill="#D99A12">${A}°</text>
+          <text id="paraAng2" x="${C.x+78}" y="${C.y+66}" font-size="10.5" font-weight="900" fill="#35658F">${A+13}°</text>
+          <g id="paraMarkSlot" opacity="0" pointer-events="none">
+            <rect x="196" y="132" width="48" height="40" fill="none" stroke="#1D7F70" stroke-width="1.6" stroke-dasharray="5 4"/>
+          </g>
+          <g id="paraHandle" transform="translate(${C.x+LEN},${C.y+42})" style="cursor:grab">
+            <circle r="22" fill="transparent"/><circle r="9" fill="#35658F" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <g id="paraBadge" transform="translate(54,52)" style="cursor:grab">
+            <rect x="-26" y="-22" width="52" height="44" rx="9" fill="#FFFDF7" stroke="#25211B" stroke-width="2"/>
+            <line x1="-12" y1="-8" x2="12" y2="-8" stroke="#1D7F70" stroke-width="3"/>
+            <line x1="-12" y1="8" x2="12" y2="8" stroke="#1D7F70" stroke-width="3"/>
+            <text y="5" text-anchor="middle" font-size="16" font-weight="900" fill="#1D7F70">∥</text>
+          </g>
+        </svg>
+        <div class="readout"><span>同位角 ∠1 = <b id="paraAng1b" style="color:#D99A12">${A}°</b></span><span>∠2 = <b id="paraAng2b" style="color:#35658F">${A+13}°</b></span></div>
+        <div class="mini-caption">两个角 <b id="paraDiff">差 13°</b> 时，两线不平行</div>
+      </div>`,
+      lead:"拖直线 b 的右端，让两个同位角相等。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        let sx=0, sy=0, ox=0, oy=0;
+        $("#paraHandle").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragB = true;
+          const p = toSvg(e); sx = p.x; sy = p.y;
+          const a = beta*Math.PI/180;
+          ox = C.x + LEN*Math.cos(a); oy = C.y + LEN*Math.sin(a);
+        }, {signal:state.abort.signal});
+        $("#paraBadge").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragMark = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragB && step === 0){
+            beta = clamp(Math.atan2(p.y-C.y, p.x-C.x)*180/Math.PI, -22, 24);
+            if(Math.abs(beta) < 1.5) beta = 0;
+            $("#paraAng2b").textContent = Math.round(A+beta) + "°";
+            draw();
+          }else if(dragMark && step === 1){
+            $("#paraBadge").setAttribute("transform", `translate(${p.x},${p.y})`);
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", e => {
+          if(dragMark && step === 1 && !dd.done){
+            const p = toSvg(e);
+            if(Math.hypot(p.x-220, p.y-152) < 42){
+              $("#paraBadge").setAttribute("transform", "translate(220,152)");
+              $("#paraBadge").style.cursor = "default";
+              $("#paraMarkSlot").setAttribute("opacity", "0");
+              dragMark = false;
+              setFeedback("<b>a ∥ b</b>。同位角相等，两条直线平行。", "good");
+              setTimeout(() => { if(!dd.done) passLevel(dd, `同位角都是 ${A}°，所以 a ∥ b。角的关系，可以判定线的关系。`); }, 650);
+              return;
+            }
+            $("#paraBadge").setAttribute("transform", "translate(54,52)");
+            setFeedback("把「∥」拖进两条线中间的虚线框。", "");
+          }
+          dragB = false; dragMark = false;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragB = false; dragMark = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第14站 · 07 平行线里的角（2 个动作） ================= */
+  VIEWS.parallel2 = function(d, v){
+    const A = [65,70,75][v%3];
+    const DY = 120, T = {x:140, y:86}, dx = DY/Math.tan(A*Math.PI/180);
+    const B = {x:T.x+dx, y:T.y+DY};
+    const D2R = Math.PI/180;
+    const C1 = {x:T.x+34*Math.cos(35*D2R), y:T.y+34*Math.sin(35*D2R)};
+    const C3 = {x:B.x-34*Math.cos(35*D2R), y:B.y-34*Math.sin(35*D2R)};
+    const C4 = {x:B.x+34*Math.cos(35*D2R), y:B.y-34*Math.sin(35*D2R)};
+    const STEPS = [
+      {name:"找内错角", instruction:"把 <b>"+A+"°</b> 的角片拖到下面 ∠3 的虚线扇区，看看内错角相等吗。"},
+      {name:"找同旁内角", instruction:"再把 <b>"+(180-A)+"°</b> 的角片拖到 ∠4，让同旁内角凑成 180°。"}
+    ];
+    let step = 0, busy = false, setStep = null;
+    function token(id, deg, x, y, color, hidden){
+      return `<g id="${id}" data-deg="${deg}" transform="translate(${x},${y})" style="cursor:grab${hidden?";opacity:.28;pointer-events:none":""}">
+        <path d="M0 0 L33 -9 A35 35 0 0 0 33 9 Z" fill="${color}" opacity=".38" stroke="${color}" stroke-width="1.5"/>
+        <circle r="18" fill="transparent"/>
+        <text y="4" text-anchor="middle" font-size="10.5" font-weight="900" fill="#25211B">${deg}°</text>
+      </g>`;
+    }
+    function bindTok(id, target, cb){
+      const g = $("#"+id); if(!g) return;
+      let moving=false, sx=0, sy=0, ox=0, oy=0;
+      g.addEventListener("pointerdown", e => {
+        if(d.done || busy) return;
+        e.preventDefault(); moving = true;
+        const r = $("#p2Svg").getBoundingClientRect(), sc = 320/r.width;
+        sx=(e.clientX-r.left)*sc; sy=(e.clientY-r.top)*sc;
+        const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute("transform"));
+        ox=+m[1]; oy=+m[2];
+        g.dataset.ox=ox; g.dataset.oy=oy;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!moving || d.done || busy) return;
+        const r = $("#p2Svg").getBoundingClientRect(), sc = 320/r.width;
+        const x = +g.dataset.ox + (e.clientX-r.left)*sc - sx;
+        const y = +g.dataset.oy + (e.clientY-r.top)*sc - sy;
+        g.setAttribute("transform", `translate(${x},${y})`);
+        g.dataset.tx=x; g.dataset.ty=y;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!moving) return; moving=false;
+        const x=+g.dataset.tx, y=+g.dataset.ty;
+        if(Math.hypot(x-target.x, y-target.y) < 36){
+          g.setAttribute("transform", `translate(${target.x},${target.y})`);
+          g.style.cursor = "default";
+          cb();
+        }else{
+          g.setAttribute("transform", `translate(${g.dataset.ox},${g.dataset.oy})`);
+          setFeedback("把角片放进虚线扇区，让顶点对准交点。", "");
+        }
+      }, {signal:state.abort.signal});
+    }
+    function step1(){
+      if(busy) return; busy=true;
+      setFeedback(`<b>∠3 = ${A}°</b>，和 ∠1 相等，这是内错角。`, "good");
+      setTimeout(() => {
+        if(d.done) return;
+        busy=false; step=1;
+        $("#p2Tok2").style.opacity = "1"; $("#p2Tok2").style.pointerEvents="auto";
+        $("#p2Target3").setAttribute("opacity","0");
+        $("#p2Stage").textContent = "再找同旁内角";
+        setStep(1, STEPS[1].instruction);
+      }, 800);
+    }
+    function step2(){
+      if(busy) return; busy=true;
+      $("#p2Target4").setAttribute("opacity","0");
+      setFeedback(`<b>${A}° + ${180-A}° = 180°</b>，同旁内角互补。`, "good");
+      setTimeout(() => { if(!d.done) passLevel(d, `两线平行：内错角相等，${A}°；同旁内角互补，${A}°+${180-A}°=180°。`); }, 700);
+    }
+    return {
+      title:"先平行，再推角",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">a ∥ b · ∠1 = ${A}°</div>
+        <svg class="board-svg" id="p2Svg" viewBox="0 0 320 230" preserveAspectRatio="xMidYMid meet" aria-label="平行线中的内错角和同旁内角">
+          <line x1="18" y1="86" x2="302" y2="86" stroke="#25211B" stroke-width="3"/>
+          <line x1="18" y1="206" x2="302" y2="206" stroke="#25211B" stroke-width="3"/>
+          <line x1="${T.x-56}" y1="${T.y-84}" x2="${B.x+34}" y2="${B.y+50}" stroke="#D94F2B" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <circle cx="${T.x}" cy="${T.y}" r="4" fill="#25211B"/><circle cx="${B.x}" cy="${B.y}" r="4" fill="#25211B"/>
+          <text x="286" y="79" font-size="10" font-weight="900" fill="#25211B">a</text>
+          <text x="286" y="199" font-size="10" font-weight="900" fill="#25211B">b</text>
+          <text x="${C1.x}" y="${C1.y}" text-anchor="middle" font-size="11" font-weight="900" fill="#D99A12">∠1</text>
+          <text x="${C3.x}" y="${C3.y}" text-anchor="middle" font-size="11" font-weight="900" fill="#1D7F70">∠3</text>
+          <text x="${C4.x}" y="${C4.y}" text-anchor="middle" font-size="11" font-weight="900" fill="#35658F">∠4</text>
+          <circle id="p2Target3" cx="${C3.x}" cy="${C3.y}" r="27" fill="none" stroke="#1D7F70" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle id="p2Target4" cx="${C4.x}" cy="${C4.y}" r="27" fill="none" stroke="#35658F" stroke-width="1.5" stroke-dasharray="4 4"/>
+          ${token("p2Tok1", A, 66, 40, "#1D7F70")}
+          ${token("p2Tok2", 180-A, 252, 40, "#35658F", true)}
+        </svg>
+        <div class="readout"><span id="p2Stage">先找内错角</span><span>∠1 = <b class="bigv" style="color:#D99A12">${A}°</b></span></div>
+        <div class="mini-caption">两线平行，内错角在“Z”形的两个拐角</div>
+      </div>`,
+      lead:`把 ${A}° 的角片拖到下面的 ∠3。`,
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        bindTok("p2Tok1", C3, step1);
+        bindTok("p2Tok2", C4, step2);
+      }
+    };
+  };
+
+
+  /* ================= 第15站 · 01 三根小棒围一围（2 个动作） ================= */
+  VIEWS.sides = function(d, v){
+    const TRIP = [[3,4,5],[5,5,6],[4,5,6]][v%3];
+    const a = TRIP[0], b = TRIP[1], base = TRIP[2];
+    const S = 30, A = {x:160-base*S/2, y:210}, B = {x:160+base*S/2, y:210};
+    const xA = (a*a - b*b + base*base)/(2*base);
+    const hA = Math.sqrt(Math.max(1, a*a - xA*xA));
+    const APEX = {x:A.x + xA*S, y:210 - hA*S};
+    const leftTarget = Math.atan2(A.y-APEX.y, APEX.x-A.x) * 180/Math.PI;
+    const rightTarget = Math.atan2(B.y-APEX.y, APEX.x-B.x) * 180/Math.PI;
+    const STEPS = [
+      {name:"接左短边", instruction:"拖住 <b>"+a+" 厘米</b>的左棒，把它绕 A 点转到上方，和另一根接上。"},
+      {name:"接右短边", instruction:"再拖 <b>"+b+" 厘米</b>的右棒，绕 B 点转到上方，让三根小棒围成三角形。"}
+    ];
+    let la = 115, ra = 65, step = 0, busy = false, dragL = false, dragR = false, setStep = null;
+    function end(pivot, len, deg){
+      const t = deg*Math.PI/180;
+      return {x:pivot.x + len*S*Math.cos(t), y:pivot.y - len*S*Math.sin(t)};
+    }
+    function draw(){
+      const el = end(A, a, la), er = end(B, b, ra);
+      $("#sideL").setAttribute("x2", el.x); $("#sideL").setAttribute("y2", el.y);
+      $("#sideLHandle").setAttribute("transform", `translate(${el.x},${el.y})`);
+      $("#sideR").setAttribute("x2", er.x); $("#sideR").setAttribute("y2", er.y);
+      $("#sideRHandle").setAttribute("transform", `translate(${er.x},${er.y})`);
+      $("#sideSum").textContent = step === 0 ? "? + ? > " + base : `${a} + ${b} > ${base}`;
+      $("#sideDist").textContent = step === 0 ? Math.round(Math.hypot(el.x-APEX.x, el.y-APEX.y)) + " 厘米缺口" : "接上了";
+    }
+    function toSvg(e){
+      const r = $("#sideSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    function checkSnap(which){
+      const isL = which === "L";
+      const pivot = isL ? A : B, len = isL ? a : b, ang = isL ? la : ra;
+      const e2 = end(pivot, len, ang);
+      if(Math.hypot(e2.x-APEX.x, e2.y-APEX.y) < 20){
+        if(isL) la = leftTarget; else ra = rightTarget;
+        draw();
+        if(isL){
+          busy = true;
+          setFeedback(`左棒 ${a} 厘米接上了，还差右棒。`, "good");
+          setTimeout(() => { if(d.done) return; busy = false; step = 1; setStep(1, STEPS[1].instruction); }, 750);
+        }else{
+          busy = true;
+          $("#sideApex").setAttribute("opacity", "1");
+          setFeedback(`<b>${a} + ${b} > ${base}</b>，两条短边够到了最长边，三角形围成了。`, "good");
+          setTimeout(() => { if(!d.done) passLevel(d, `两边之和 ${a}+${b}=${a+b}，大于第三边 ${base}，所以能围成三角形。`); }, 700);
+        }
+        return true;
+      }
+      return false;
+    }
+    return {
+      title:"三根小棒，能不能围成",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">最长边 ${base} 厘米 · 另外两根 ${a} 和 ${b} 厘米</div>
+        <svg class="board-svg" id="sideSvg" viewBox="0 0 320 252" preserveAspectRatio="xMidYMid meet" aria-label="三根小棒围三角形">
+          <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#25211B" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="${A.x}" cy="${A.y}" r="4" fill="#25211B"/><circle cx="${B.x}" cy="${B.y}" r="4" fill="#25211B"/>
+          <text x="${A.x-5}" y="${A.y+18}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">A</text>
+          <text x="${B.x+5}" y="${B.y+18}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">B</text>
+          <text x="${(A.x+B.x)/2}" y="${A.y+20}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7B7164">${base} 厘米</text>
+          <line id="sideL" x1="${A.x}" y1="${A.y}" x2="${end(A,a,la).x}" y2="${end(A,a,la).y}" stroke="#35658F" stroke-width="5" stroke-linecap="round"/>
+          <line id="sideR" x1="${B.x}" y1="${B.y}" x2="${end(B,b,ra).x}" y2="${end(B,b,ra).y}" stroke="#D99A12" stroke-width="5" stroke-linecap="round"/>
+          <g id="sideLHandle" transform="translate(${end(A,a,la).x},${end(A,a,la).y})" style="cursor:grab">
+            <circle r="22" fill="transparent"/><circle r="9" fill="#35658F" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <g id="sideRHandle" transform="translate(${end(B,b,ra).x},${end(B,b,ra).y})" style="cursor:grab">
+            <circle r="22" fill="transparent"/><circle r="9" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <g id="sideApex" opacity="0"><circle cx="${APEX.x}" cy="${APEX.y}" r="6" fill="#1D7F70"/><text x="${APEX.x}" y="${APEX.y-12}" text-anchor="middle" font-size="10" font-weight="900" fill="#1D7F70">接上了</text></g>
+        </svg>
+        <div class="readout"><span>两边之和 <b id="sideSum" style="color:var(--teal)">? + ? &gt; ${base}</b></span><span id="sideDist">还差一截</span></div>
+        <div class="mini-caption">短边接起来，要够得到最长边的两端</div>
+      </div>`,
+      lead:"先拖左棒，把它转到上方。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#sideL").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragL = true;
+        }, {signal:state.abort.signal});
+        $("#sideR").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragR = true;
+        }, {signal:state.abort.signal});
+        $("#sideLHandle").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragL = true;
+        }, {signal:state.abort.signal});
+        $("#sideRHandle").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragR = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragL && step === 0){
+            la = clamp(Math.atan2(A.y-p.y, p.x-A.x)*180/Math.PI, 20, 160); draw();
+            if(!checkSnap("L")) setFeedback("把左棒的自由端拖到三角形顶点附近，自动吸住。", "");
+          }else if(dragR && step === 1){
+            ra = clamp(Math.atan2(B.y-p.y, p.x-B.x)*180/Math.PI, 20, 160); draw();
+            if(!checkSnap("R")) setFeedback("把右棒的自由端也拖到顶点，让三边闭合。", "");
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragL = false; dragR = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragL = false; dragR = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第15站 · 02 三个角加起来（3 个动作） ================= */
+  VIEWS.angles = function(d, v){
+    const TRIP = [[50,60,70],[45,65,70],[40,60,80]][v%3];
+    const O = {x:160, y:258}, R = 66;
+    const names = ["∠A","∠B","∠C"];
+    let placed = 0, step = 0, busy = false, drag = null, setStep = null;
+    function pt(a, r){ return {x:O.x + r*Math.cos(a*Math.PI/180), y:O.y - r*Math.sin(a*Math.PI/180)}; }
+    function sectorPath(a1, a2, r){
+      let d = `M0 0 L${r*Math.cos(a1*Math.PI/180)} ${-r*Math.sin(a1*Math.PI/180)}`;
+      for(let a=a1; a>=a2; a-=4){
+        d += ` L${r*Math.cos(a*Math.PI/180)} ${-r*Math.sin(a*Math.PI/180)}`;
+      }
+      return d + " Z";
+    }
+    let start = 180;
+    const SLOT = [];
+    for(let i=0;i<3;i++){ SLOT.push({a1:start, a2:start-TRIP[i]}); start -= TRIP[i]; }
+    const COLORS = ["#1D7F70","#35658F","#D99A12"];
+    const STEPS = TRIP.map((t,i) => ({
+      name:"撕"+names[i],
+      instruction:`把 <b>${names[i]} = ${t}°</b> 的角片拖到下面半圆的缺口，顶点对准圆心。`
+    }));
+    function placedSVG(){
+      let out = "";
+      for(let i=0;i<placed;i++){
+        const s = SLOT[i];
+        out += `<path d="${sectorPath(s.a1,s.a2,R)}" transform="translate(${O.x},${O.y})" fill="${COLORS[i]}" opacity=".3" stroke="#25211B" stroke-width="1.5"/>`;
+        const mid = (s.a1+s.a2)/2, p = pt(mid, R-22);
+        out += `<text x="${p.x}" y="${p.y}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">${TRIP[i]}°</text>`;
+      }
+      return out;
+    }
+    function traySVG(){
+      if(placed >= 3) return "";
+      const i = placed, s = SLOT[i];
+      const ang = (s.a1+s.a2)/2;
+      return `<g id="angTok" style="cursor:grab">
+        <g transform="translate(160,54)">
+          <path d="${sectorPath(s.a1,s.a2,46)}" fill="${COLORS[i]}" opacity=".5" stroke="#25211B" stroke-width="2"/>
+          <circle r="26" fill="transparent"/>
+          <text y="5" text-anchor="middle" font-size="11" font-weight="900" fill="#25211B">${names[i]} ${TRIP[i]}°</text>
+        </g>
+      </g>`;
+    }
+    function refresh(){
+      $("#angSlots").innerHTML = placedSVG();
+      $("#angTray").innerHTML = traySVG();
+      $("#angSum").textContent = TRIP.slice(0,placed).reduce((s,x)=>s+x,0) + "°";
+      $("#angCount").textContent = placed;
+      bindToken();
+      padDraggables();
+    }
+    function bindToken(){
+      const g = $("#angTok"); if(!g) return;
+      let moving = false;
+      g.addEventListener("pointerdown", e => {
+        if(d.done || busy) return;
+        e.preventDefault(); moving = true;
+        $("#angTok > g").style.transform = "";
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!moving || d.done || busy) return;
+        const r = $("#angSvg").getBoundingClientRect(), sc = 320/r.width;
+        const x = (e.clientX-r.left)*sc, y = (e.clientY-r.top)*sc;
+        const inner = $("#angTok > g");
+        inner.setAttribute("transform", `translate(${x},${y})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", e => {
+        if(!moving) return; moving = false;
+        const r = $("#angSvg").getBoundingClientRect(), sc = 320/r.width;
+        const x = (e.clientX-r.left)*sc, y = (e.clientY-r.top)*sc;
+        if(Math.hypot(x-O.x, y-O.y) < 52){
+          placed++;
+          setFeedback(`<b>${names[placed-1]} ${TRIP[placed-1]}°</b> 拼进去了，现在是 <b>${TRIP.slice(0,placed).reduce((s,q)=>s+q,0)}°</b>。`, "good");
+          if(placed === 3){
+            refresh();
+            busy = true;
+            setTimeout(() => { if(!d.done) passLevel(d, `${TRIP.join("° + ")}° = 180°。三角形的三个内角，正好拼成一个平角。`); }, 700);
+          }else{
+            busy = true;
+            setTimeout(() => {
+              if(d.done) return;
+              busy = false; step = placed; refresh(); setStep(step, STEPS[step].instruction);
+            }, 650);
+          }
+        }else{
+          refresh();
+          setFeedback("把角片的顶点拖到圆心，让角正好嵌进半圆。", "");
+        }
+      }, {signal:state.abort.signal});
+    }
+    setTimeout(() => refresh(), 0);
+    return {
+      title:"三个角，拼成一个平角",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">三角形的三个内角 · 拖进半圆</div>
+        <svg class="board-svg" id="angSvg" style="max-width:232px" viewBox="0 0 320 312" preserveAspectRatio="xMidYMid meet" aria-label="三角形内角和拼成平角">
+          <line x1="${O.x-R-8}" y1="${O.y}" x2="${O.x+R+8}" y2="${O.y}" stroke="#25211B" stroke-width="2.5"/>
+          <circle cx="${O.x}" cy="${O.y}" r="3.5" fill="#25211B"/>
+          <g id="angSlots"></g>
+          <g id="angTray">${traySVG()}</g>
+          <text x="${O.x}" y="${O.y+20}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7B7164">把三个角拼在圆心的上方</text>
+        </svg>
+        <div class="readout"><span>已拼 <b class="bigv" id="angCount">0</b> / 3 个角</span><span>内角和 <b id="angSum" style="color:var(--teal)">0°</b></span></div>
+        <div class="mini-caption">拼满半圆，就是 180°</div>
+      </div>`,
+      lead:`先拖 ∠A ${TRIP[0]}° 的角片。`,
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        refresh();
+      }
+    };
+  };
+
+  /* ================= 第15站 · 03 把外角拆开（2 个动作） ================= */
+  VIEWS.exterior = function(d, v){
+    const ANG = [[40,75],[35,80],[45,70]][v%3];
+    const Bv = ANG[0], Cv = ANG[1], Av = 180 - Bv - Cv, EXT = 180 - Av;
+    const A = {x:160, y:58}, B = {x:78, y:194}, C = {x:252, y:194};
+    const dirAB = Math.atan2(B.y-A.y, B.x-A.x)*180/Math.PI;
+    const extEnd = (dirAB + 180 + 360) % 360;
+    const dirAC = Math.atan2(C.y-A.y, C.x-A.x)*180/Math.PI;
+    const STEPS = [
+      {name:"放进 ∠B", instruction:"把 <b>∠B = "+Bv+"°</b> 的角片拖进外角的右边，先填住一部分。"},
+      {name:"放进 ∠C", instruction:"再把 <b>∠C = "+Cv+"°</b> 的角片拼进去，看外角是不是正好填满。"}
+    ];
+    let placed = 0, busy = false, step = 0, setStep = null;
+    function pt(deg, r){ return {x:A.x + r*Math.cos(deg*Math.PI/180), y:A.y - r*Math.sin(deg*Math.PI/180)}; }
+    function sectorPath(a1, a2, r){
+      let d = `M0 0 L${r*Math.cos(a1*Math.PI/180)} ${-r*Math.sin(a1*Math.PI/180)}`;
+      for(let a=a1; a>=a2; a-=4) d += ` L${r*Math.cos(a*Math.PI/180)} ${-r*Math.sin(a*Math.PI/180)}`;
+      return d + " Z";
+    }
+    // 外角从 dirAC 转到 extEnd（顺时针）
+    const PartB = {a1:dirAC, a2:dirAC - Bv};
+    const PartC = {a1:dirAC - Bv, a2:dirAC - Bv - Cv};
+    const COLORS = ["#D99A12","#35658F"];
+    function drawSlots(){
+      let out = "";
+      for(let i=0;i<placed;i++){
+        const s = i === 0 ? PartB : PartC;
+        out += `<path d="${sectorPath(s.a1,s.a2,62)}" transform="translate(${A.x},${A.y})" fill="${COLORS[i]}" opacity=".34" stroke="#25211B" stroke-width="1.5"/>`;
+        const mid = (s.a1+s.a2)/2, lp = pt(mid, 44);
+        out += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">${i===0?Bv:Cv}°</text>`;
+      }
+      return out;
+    }
+    function tokenSVG(){
+      if(placed >= 2) return "";
+      const i = placed, s = i === 0 ? PartB : PartC, deg = i === 0 ? Bv : Cv;
+      return `<g id="extTok" style="cursor:grab">
+        <g transform="translate(${i===0?62:258},48)">
+          <path d="${sectorPath(s.a1,s.a2,44)}" fill="${COLORS[i]}" opacity=".55" stroke="#25211B" stroke-width="2"/>
+          <circle r="25" fill="transparent"/>
+          <text y="5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#25211B">${deg}°</text>
+        </g>
+      </g>`;
+    }
+    function refresh(){
+      $("#extSlots").innerHTML = drawSlots();
+      $("#extTray").innerHTML = tokenSVG();
+      $("#extSum").textContent = placed === 0 ? "0° / " + EXT + "°" : (placed === 1 ? Bv + "° / " + EXT + "°" : Bv + "° + " + Cv + "° = " + EXT + "°");
+      bindToken();
+      padDraggables();
+    }
+    function bindToken(){
+      const g = $("#extTok"); if(!g) return;
+      let moving = false;
+      g.addEventListener("pointerdown", e => {
+        if(d.done || busy) return;
+        e.preventDefault(); moving = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!moving || d.done || busy) return;
+        const r = $("#extSvg").getBoundingClientRect(), sc = 320/r.width;
+        const x = (e.clientX-r.left)*sc, y = (e.clientY-r.top)*sc;
+        $("#extTok > g").setAttribute("transform", `translate(${x},${y})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", e => {
+        if(!moving) return; moving = false;
+        const r = $("#extSvg").getBoundingClientRect(), sc = 320/r.width;
+        const x = (e.clientX-r.left)*sc, y = (e.clientY-r.top)*sc;
+        const i = placed, s = i === 0 ? PartB : PartC;
+        const mid = (s.a1+s.a2)/2, target = pt(mid, 40);
+        if(Math.hypot(x-target.x, y-target.y) < 38){
+          placed++;
+          if(placed === 1){
+            busy = true;
+            setFeedback(`<b>∠B = ${Bv}°</b> 先放进外角，还差 ∠C。`, "good");
+            setTimeout(() => { if(d.done) return; busy = false; step = 1; refresh(); setStep(1, STEPS[1].instruction); }, 700);
+          }else{
+            refresh();
+            $("#extDone").setAttribute("opacity","1");
+            setFeedback(`<b>${Bv}° + ${Cv}° = ${EXT}°</b>，外角正好被两个内角填满。`, "good");
+            setTimeout(() => { if(!d.done) passLevel(d, `三角形的外角等于两个不相邻内角之和：${Bv}°+${Cv}°=${EXT}°。`); }, 750);
+          }
+        }else{
+          refresh();
+          setFeedback("把角片拖进外角扇区，顶点对准 A。", "");
+        }
+      }, {signal:state.abort.signal});
+    }
+    setTimeout(() => refresh(), 0);
+    return {
+      title:"外角，是里面两个角的和",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">三角形 ∠A=${Av}° ∠B=${Bv}° ∠C=${Cv}°</div>
+        <svg class="board-svg" id="extSvg" viewBox="0 0 320 246" preserveAspectRatio="xMidYMid meet" aria-label="三角形的外角">
+          <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(53,101,143,.14)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="${B.x}" y1="${B.y}" x2="${A.x}" y2="${A.y}" stroke="#25211B" stroke-width="2.5"/>
+          <line x1="${A.x}" y1="${A.y}" x2="${pt(extEnd,72).x}" y2="${pt(extEnd,72).y}" stroke="#D94F2B" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <line x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}" stroke="#25211B" stroke-width="2.5"/>
+          <text x="${A.x}" y="${A.y-10}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#25211B">A</text>
+          <text x="${B.x-10}" y="${B.y+5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#25211B">B</text>
+          <text x="${C.x+10}" y="${C.y+5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#25211B">C</text>
+          <g id="extSlots"></g>
+          <g id="extTray">${tokenSVG()}</g>
+          <text id="extDone" opacity="0" x="${A.x+54}" y="${A.y+34}" font-size="10" font-weight="900" fill="#1D7F70">外角 ${EXT}°</text>
+        </svg>
+        <div class="readout"><span>外角 <b id="extSum" style="color:var(--teal)">0° / ${EXT}°</b></span><span>∠A 的补角</span></div>
+        <div class="mini-caption">把两个远角拼进外角，正好填满</div>
+      </div>`,
+      lead:`先把 ∠B ${Bv}° 的角片拖进外角。`,
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        refresh();
+      }
+    };
+  };
+
+
+  /* ================= 第15站 · 04 三角形里的特殊线（3 个动作） ================= */
+  VIEWS.lines = function(d, v){
+    const A = {x:[100,96,104][v%3], y:[60,56,64][v%3]}, B = {x:[50,46,54][v%3], y:200}, C = {x:[280,270,290][v%3], y:200};
+    const AB = Math.hypot(A.x-B.x, A.y-B.y), AC = Math.hypot(A.x-C.x, A.y-C.y);
+    const FOOT = 100, MID = (B.x+C.x)/2;
+    const BIS = B.x + (C.x-B.x) * AB/(AB+AC);
+    const TARGETS = [
+      {x:FOOT, name:"高", tip:"落到垂足，和 BC 垂直"},
+      {x:MID, name:"中线", tip:"落到 BC 的中点"},
+      {x:BIS, name:"角平分线", tip:"把顶角 A 分成相等的两半"}
+    ];
+    const STEPS = TARGETS.map((t,i) => ({
+      name:"找"+t.name,
+      instruction:`拖动 P，让 AP 的落点正好是${t.name}的落点：<b>${t.tip}</b>。`
+    }));
+    let px = clamp(FOOT+90, B.x+8, C.x-8), step = 0, busy = false, dragging = false, setStep = null;
+    function draw(){
+      const target = TARGETS[step] || TARGETS[2];
+      $("#lineAP").setAttribute("x2", px);
+      $("#lineP").setAttribute("transform", `translate(${px},${B.y})`);
+      $("#lineTarget").setAttribute("x1", target.x); $("#lineTarget").setAttribute("x2", target.x);
+      $("#lineKind").textContent = step === 0 ? "？" : TARGETS[step-1].name;
+      $("#linePos").textContent = Math.round(px);
+      $("#lineMarkH").setAttribute("opacity", step > 0 ? "1" : "0");
+      $("#lineMarkM").setAttribute("opacity", step > 1 ? "1" : "0");
+      $("#lineMarkB").setAttribute("opacity", step > 2 ? "1" : "0");
+      if(busy || d.done) return;
+      if(Math.abs(px-target.x) < 7){
+        busy = true;
+        if(step < 2){
+          setFeedback(`<b>${target.name}</b>：${target.tip}。`, "good");
+          setTimeout(() => {
+            if(d.done) return;
+            busy = false; step++;
+            px = step === 1 ? clamp(MID-55, B.x+8, C.x-8) : clamp(BIS+55, B.x+8, C.x-8);
+            draw();
+            setStep(step, STEPS[step].instruction);
+          }, 750);
+        }else{
+          setFeedback("<b>角平分线</b>把 ∠A 分成两个相等的角。", "good");
+          setTimeout(() => { if(!d.done) passLevel(d, "高落到垂足，中线落到中点，角平分线把顶角平分。看落点，就能分清三条线。"); }, 700);
+        }
+      }else{
+        setFeedback(`现在落点离${target.name}的落点还差 <b>${Math.round(Math.abs(px-target.x))}</b>，继续拖。`, "");
+      }
+    }
+    function toSvg(e){
+      const r = $("#lineSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"三条线，三个落点",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">同一个顶点 A，拖 P 换落点</div>
+        <svg class="board-svg" id="lineSvg" viewBox="0 0 320 242" preserveAspectRatio="xMidYMid meet" aria-label="三角形的高、中线、角平分线">
+          <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(53,101,143,.12)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <line id="lineTarget" x1="${FOOT}" y1="${B.y-10}" x2="${FOOT}" y2="${B.y+10}" stroke="#1D7F70" stroke-width="2" stroke-dasharray="4 4"/>
+          <line id="lineAP" x1="${A.x}" y1="${A.y}" x2="${px}" y2="${B.y}" stroke="#35658F" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${A.x}" cy="${A.y}" r="4" fill="#25211B"/>
+          <text x="${A.x-5}" y="${A.y-8}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">A</text>
+          <text x="${B.x-8}" y="${B.y+14}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">B</text>
+          <text x="${C.x+8}" y="${C.y+14}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">C</text>
+          <g id="lineMarkH" opacity="0"><polyline points="${FOOT+20},${B.y} ${FOOT+20},${B.y-20} ${FOOT},${B.y-20}" fill="none" stroke="#1D7F70" stroke-width="2.2"/></g>
+          <g id="lineMarkM" opacity="0"><line x1="${MID-5}" y1="${B.y+6}" x2="${MID+5}" y2="${B.y+6}" stroke="#D99A12" stroke-width="3"/></g>
+          <g id="lineMarkB" opacity="0"><path d="M${A.x+20} ${A.y+14} A24 24 0 0 0 ${A.x+13} ${A.y+35}" fill="none" stroke="#D94F2B" stroke-width="2"/><path d="M${A.x+16} ${A.y+38} A26 26 0 0 0 ${A.x+6} ${A.y+47}" fill="none" stroke="#D94F2B" stroke-width="2"/></g>
+          <g id="lineP" transform="translate(${px},${B.y})" style="cursor:grab">
+            <circle r="24" fill="transparent"/><circle r="10" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="readout"><span>这条线是：<b class="bigv" id="lineKind">？</b></span><span>落点 <b id="linePos">200</b></span></div>
+        <div class="mini-caption">看落点：垂直、中点、角平分</div>
+      </div>`,
+      lead:"先把 P 拖到垂足，做出一条高。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#lineP").addEventListener("pointerdown", e => {
+          if(dd.done || busy) return;
+          e.preventDefault(); dragging = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!dragging || dd.done || busy) return;
+          const p = toSvg(e);
+          px = clamp(p.x, B.x+6, C.x-6);
+          draw();
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragging = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragging = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第15站 · 05 为什么推不动（3 个动作） ================= */
+  VIEWS.stable = function(d, v){
+    const W = [185,200,170][v%3], H = [125,115,135][v%3];
+    const A = {x:160-W/2, y:70}, B0 = {x:160+W/2, y:70}, C = {x:160+W/2, y:70+H}, D = {x:160-W/2, y:70+H};
+    const STEPS = [
+      {name:"推歪它", instruction:"按住右上角 B，把它往左推，看看四边形会不会变形。"},
+      {name:"加斜撑", instruction:"把斜撑拖到四边形中间，沿对角线撑住。"},
+      {name:"再推一次", instruction:"再推一次 B，看看加了斜撑以后还推得动吗。"}
+    ];
+    let dx = 0, step = 0, busy = false, dragB = false, dragBrace = false, tried = 0, setStep = null;
+    function B(){ return {x:B0.x - dx, y:B0.y}; }
+    function drawQuad(){
+      const b = B();
+      $("#stabQuad").setAttribute("points", `${A.x},${A.y} ${b.x},${b.y} ${C.x},${C.y} ${D.x},${D.y}`);
+      $("#stabB").setAttribute("transform", `translate(${b.x},${b.y})`);
+      $("#stabVal").textContent = Math.round(dx) + "°";
+      $("#stabState").textContent = step < 1 ? "会变形" : (step === 2 ? "推不动" : "已加斜撑");
+    }
+    function toSvg(e){
+      const r = $("#stabSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"加一根斜撑，形状就锁住",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">四边形框架 · 右上角可推</div>
+        <svg class="board-svg" id="stabSvg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="四边形稳定性">
+          <polygon id="stabQuad" points="${A.x},${A.y} ${B0.x},${B0.y} ${C.x},${C.y} ${D.x},${D.y}" fill="rgba(53,101,143,.12)" stroke="#25211B" stroke-width="3" stroke-linejoin="round"/>
+          <line id="stabBrace" x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}" stroke="#1D7F70" stroke-width="4" stroke-linecap="round" opacity="0"/>
+          <g id="stabB" transform="translate(${B0.x},${B0.y})" style="cursor:grab">
+            <circle r="24" fill="transparent"/><circle r="10" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <g id="stabBraceTok" transform="translate(62,228)" style="cursor:grab">
+            <rect x="-25" y="-14" width="50" height="28" rx="6" fill="#FFFDF7" stroke="#25211B" stroke-width="2"/>
+            <line x1="-16" y1="8" x2="16" y2="-8" stroke="#1D7F70" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g id="stabLock" opacity="0"><text x="160" y="44" text-anchor="middle" font-size="12" font-weight="900" fill="#1D7F70">锁住了</text></g>
+        </svg>
+        <div class="readout"><span>变形 <b class="bigv" id="stabVal">0°</b></span><span id="stabState">会变形</span></div>
+        <div class="mini-caption">四边形没有斜撑，形状不固定</div>
+      </div>`,
+      lead:"先推一推右上角 B。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#stabB").addEventListener("pointerdown", e => {
+          if(dd.done || busy) return;
+          e.preventDefault(); dragB = true; tried = 0;
+          $("#stabB").style.filter = "brightness(.86)";
+        }, {signal:state.abort.signal});
+        $("#stabBraceTok").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragBrace = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragB && step === 0){
+            dx = clamp(p.x - B0.x, -46, 0) * -1;
+            drawQuad();
+            if(dx >= 30){
+              busy = true;
+              setFeedback("<b>四边形被推歪了</b>，形状变了。加一根斜撑试试。", "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                busy = false; step = 1;
+                $("#stabBraceTok").setAttribute("opacity","1");
+                setStep(1, STEPS[1].instruction);
+              }, 750);
+            }
+          }else if(dragB && step === 2){
+            tried += Math.abs(p.x - (B0.x - dx));
+            if(tried > 40 && !busy){
+              busy = true;
+              setFeedback("<b>推不动了</b>，斜撑把四边形分成了两个三角形。", "good");
+              setTimeout(() => { if(!dd.done) passLevel(d, "三角形最稳定；给四边形加一根对角线斜撑，就把它分成两个三角形，形状被锁住。"); }, 700);
+            }
+          }else if(dragBrace && step === 1){
+            $("#stabBraceTok").setAttribute("transform", `translate(${p.x},${p.y})`);
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", e => {
+          dragB = false;
+          if($("#stabB")) $("#stabB").style.filter = "";
+          if(dragBrace && step === 1 && !dd.done){
+            const p = toSvg(e);
+            if(p.x > A.x+30 && p.x < C.x-30 && p.y > A.y+20 && p.y < C.y-20){
+              dragBrace = false;
+              $("#stabBraceTok").style.display = "none";
+              $("#stabBrace").setAttribute("opacity", "1");
+              $("#stabLock").setAttribute("opacity","1");
+              dx = 0; step = 2; drawQuad();
+              setFeedback("斜撑撑住了。再推 B 试试。", "good");
+              setStep(2, STEPS[2].instruction);
+            }else{
+              $("#stabBraceTok").setAttribute("transform", "translate(62,228)");
+              setFeedback("把斜撑拖进四边形里面，沿对角线撑住。", "");
+            }
+          }
+          dragBrace = false;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragB = false; dragBrace = false; }, {signal:state.abort.signal});
+        drawQuad();
+      }
+    };
+  };
+
+  /* ================= 第15站 · 06 多边形拆成三角形（2–3 个动作） ================= */
+  VIEWS.poly = function(d, v){
+    const N = [5,6,5][v%3], R = 76, CX = 160, CY = 118;
+    const V = [];
+    for(let i=0;i<N;i++){
+      const a = -90 + i*360/N;
+      V.push({x:CX + R*Math.cos(a*Math.PI/180), y:CY + R*Math.sin(a*Math.PI/180)});
+    }
+    const TS = [];
+    for(let i=2;i<N-1;i++) TS.push(i);
+    const STEPS = TS.map((k,i) => ({
+      name:"连对角线",
+      instruction:`从顶点 A 拖一条对角线到第 <b>${i+1}</b> 个目标顶点，把多边形再分成一个三角形。`
+    }));
+    let placed = 0, busy = false, drag = false, setStep = null;
+    function triCount(){ return placed + 1; }
+    function draw(){
+      let extra = "";
+      for(let i=0;i<placed;i++){
+        extra += `<line x1="${V[0].x}" y1="${V[0].y}" x2="${V[TS[i]].x}" y2="${V[TS[i]].y}" stroke="#35658F" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+      }
+      $("#polyDiag").innerHTML = extra;
+      $("#polyDone").setAttribute("opacity", placed === TS.length ? "1" : "0");
+      $("#polyTri").textContent = triCount();
+      $("#polySum").textContent = triCount()*180 + "°";
+      $("#polyTarget").setAttribute("cx", V[TS[placed]] ? V[TS[placed]].x : 0);
+      $("#polyTarget").setAttribute("cy", V[TS[placed]] ? V[TS[placed]].y : 0);
+      $("#polyTarget").setAttribute("opacity", placed < TS.length ? "1" : "0");
+      $("#polyTok").style.display = placed === TS.length ? "none" : "";
+    }
+    function toSvg(e){
+      const r = $("#polySvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"从一个顶点，拆成三角形",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">${N} 边形 · 从 A 连对角线</div>
+        <svg class="board-svg" id="polySvg" viewBox="0 0 320 272" preserveAspectRatio="xMidYMid meet" aria-label="多边形拆成三角形">
+          <polygon points="${V.map(p=>p.x+","+p.y).join(" ")}" fill="rgba(53,101,143,.1)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <g id="polyDiag"></g>
+          <circle id="polyTarget" cx="${V[TS[0]].x}" cy="${V[TS[0]].y}" r="18" fill="none" stroke="#1D7F70" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="${V[0].x}" cy="${V[0].y}" r="4" fill="#25211B"/>
+          <text x="${V[0].x}" y="${V[0].y-10}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#25211B">A</text>
+          <g id="polyTok" transform="translate(60,242)" style="cursor:grab">
+            <rect x="-28" y="-13" width="56" height="26" rx="6" fill="#FFFDF7" stroke="#25211B" stroke-width="2"/>
+            <line x1="-18" y1="7" x2="18" y2="-7" stroke="#35658F" stroke-width="3"/>
+          </g>
+          <g id="polyDone" opacity="0"><text x="160" y="20" text-anchor="middle" font-size="11" font-weight="900" fill="#1D7F70">${TS.length} 条对角线 → ${TS.length+1} 个三角形</text></g>
+        </svg>
+        <div class="readout"><span>三角形 <b class="bigv" id="polyTri">1</b> 个</span><span>内角和 <b id="polySum" style="color:var(--teal)">180°</b></span></div>
+        <div class="mini-caption">每多一个三角形，就多一个 180°</div>
+      </div>`,
+      lead:"把对角线拖到虚线圆圈上。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#polyTok").addEventListener("pointerdown", e => {
+          if(dd.done || busy || placed >= TS.length) return;
+          e.preventDefault(); drag = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done || busy) return;
+          const p = toSvg(e);
+          $("#polyTok").setAttribute("transform", `translate(${p.x},${p.y})`);
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", e => {
+          if(!drag) return; drag = false;
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          const target = V[TS[placed]];
+          if(target && Math.hypot(p.x-target.x, p.y-target.y) < 26){
+            placed++;
+            draw();
+            $("#polyTok").setAttribute("transform", "translate(60,242)");
+            if(placed === TS.length){
+              busy = true;
+              setFeedback(`<b>${TS.length+1} 个三角形</b>，${(TS.length+1)} × 180° = ${(TS.length+1)*180}°。`, "good");
+              setTimeout(() => { if(!dd.done) passLevel(d, `${N} 边形从 A 连 ${TS.length} 条对角线，拆成 ${TS.length+1} 个三角形，内角和 = ${TS.length+1}×180° = ${(TS.length+1)*180}°。`); }, 750);
+            }else{
+              setFeedback(`又分出一个三角形，现在是 <b>${triCount()}</b> 个。`, "good");
+              busy = true;
+              setTimeout(() => { if(dd.done) return; busy = false; setStep(placed, STEPS[placed].instruction); }, 600);
+            }
+          }else{
+            $("#polyTok").setAttribute("transform", "translate(60,242)");
+            setFeedback("把对角线拖到虚线圆圈里的顶点。", "");
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { drag = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第15站 · 07 两边一样长（2 个动作） ================= */
+  VIEWS.iso = function(d, v){
+    const APEX = [50,40,60][v%3];
+    const BASE = (180 - APEX)/2;
+    const A = {x:160, y:48}, B = {x:65, y:205}, C = {x:255, y:205}, M = {x:160, y:205};
+    const STEPS = [
+      {name:"拖出对称轴", instruction:"把虚线折痕拖到三角形的<b>正中间</b>，让它经过顶点 A 和底边中点。"},
+      {name:"对折两半", instruction:"按住右半边，把它向左折过去，让两半完全重合。"}
+    ];
+    let axisX = 100, step = 0, busy = false, dragAxis = false, dragHalf = false, sx = 1, setStep = null;
+    function draw(){
+      const e = $("#isoAxis");
+      e.setAttribute("x1", axisX); e.setAttribute("x2", axisX);
+      e.setAttribute("opacity", axisX > 0 ? "1" : "0");
+      $("#isoAxisHandle").setAttribute("transform", `translate(${axisX},${A.y-4})`);
+      const g = $("#isoRight");
+      g.setAttribute("transform", `translate(${M.x},0) scale(${sx},1) translate(${-M.x},0)`);
+      $("#isoBaseB").setAttribute("opacity", sx < -0.9 ? "1" : "0");
+      $("#isoBaseC").setAttribute("opacity", sx < -0.9 ? "1" : "0");
+      $("#isoState").textContent = sx < -0.9 ? "两半重合" : "还没折";
+    }
+    function toSvg(e){
+      const r = $("#isoSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"对折一次，两半重合",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">等腰三角形 · 顶角 ${APEX}°</div>
+        <svg class="board-svg" id="isoSvg" viewBox="0 0 320 252" preserveAspectRatio="xMidYMid meet" aria-label="等腰三角形对折">
+          <polygon points="${A.x},${A.y} ${B.x},${B.y} ${M.x},${M.y}" fill="rgba(53,101,143,.2)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <g id="isoRight" style="cursor:grab">
+            <polygon points="${A.x},${A.y} ${C.x},${C.y} ${M.x},${M.y}" fill="rgba(217,154,18,.28)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+          <line id="isoAxis" x1="${axisX}" y1="${A.y-14}" x2="${axisX}" y2="${B.y+8}" stroke="#D94F2B" stroke-width="2.5" stroke-dasharray="7 5" style="cursor:grab"/>
+          <g id="isoAxisHandle" transform="translate(${axisX},${A.y-4})" style="cursor:grab">
+            <circle r="22" fill="transparent"/><circle r="8" fill="#D94F2B" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <text x="${A.x}" y="${A.y-10}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">A</text>
+          <text x="${B.x-8}" y="${B.y+15}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">B</text>
+          <text x="${C.x+8}" y="${C.y+15}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">C</text>
+          <text id="isoBaseB" opacity="0" x="${B.x+6}" y="${B.y-12}" font-size="10" font-weight="900" fill="#1D7F70">${BASE}°</text>
+          <text id="isoBaseC" opacity="0" x="${C.x+6}" y="${C.y-12}" font-size="10" font-weight="900" fill="#1D7F70">${BASE}°</text>
+        </svg>
+        <div class="readout"><span>两个底角 <b class="bigv" style="color:var(--teal)">${BASE}°</b></span><span id="isoState">还没折</span></div>
+        <div class="mini-caption">沿顶角平分线折，两腰完全重合</div>
+      </div>`,
+      lead:"先把红色折痕拖到正中间。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#isoAxis").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragAxis = true;
+        }, {signal:state.abort.signal});
+        $("#isoAxisHandle").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragAxis = true;
+        }, {signal:state.abort.signal});
+        $("#isoRight").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragHalf = true;
+        }, {signal:state.abort.signal});
+        let startX = 0;
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragAxis && step === 0){
+            axisX = clamp(p.x, 70, 250);
+            draw();
+            if(Math.abs(axisX - M.x) < 9){
+              axisX = M.x; draw();
+              busy = true;
+              setFeedback("<b>折痕正好经过顶点和底边中点</b>，这就是对称轴。", "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                busy = false; step = 1;
+                setStep(1, STEPS[1].instruction);
+              }, 800);
+            }
+          }else if(dragHalf && step === 1){
+            if(!startX) startX = p.x;
+            sx = clamp(1 + 2*(p.x-startX)/(C.x-M.x), -1, 1);
+            draw();
+            if(sx <= -0.86 && !busy){
+              sx = -1; draw(); busy = true;
+              setFeedback(`两半完全重合，<b>两个底角都是 ${BASE}°</b>。`, "good");
+              setTimeout(() => { if(!dd.done) passLevel(d, `等腰三角形沿对称轴对折，两半重合，所以两个底角相等，都是 ${BASE}°。`); }, 700);
+            }
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragAxis = false; dragHalf = false; startX = 0; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragAxis = false; dragHalf = false; startX = 0; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+
+  /* ================= 第16站 · 01 一模一样，怎么证明（2 个动作） ================= */
+  VIEWS.cong = function(d, v){
+    const ROT = [90,120,180][v%3];
+    const G = [{x:198,y:106},{x:190,y:112},{x:206,y:100}][v%3];
+    const LOCAL = [[-46,34],[44,34],[-12,-54]];
+    const PIECE0 = {x:80, y:206};
+    const STEPS = [
+      {name:"平移过去", instruction:"按住三角形，把它拖到虚线三角形的正上方，先让位置重合。"},
+      {name:"转到位", instruction:"再按住旋转钮，把三角形转到和虚线完全重合。"}
+    ];
+    let px = PIECE0.x, py = PIECE0.y, rot = 0, step = 0, busy = false, dragMove = false, dragRot = false, setStep = null;
+    let start = null;
+    function rp(pts, cx, cy, deg){
+      const a = deg*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
+      return pts.map(([x,y]) => `${(cx + x*c - y*s).toFixed(1)},${(cy + x*s + y*c).toFixed(1)}`).join(" ");
+    }
+    function draw(){
+      $("#congPiece").setAttribute("transform", `translate(${px},${py}) rotate(${rot})`);
+      const ka = rot*Math.PI/180;
+      $("#congKnob").setAttribute("transform", `translate(${px+64*Math.cos(ka)-20*Math.sin(ka)},${py+64*Math.sin(ka)+20*Math.cos(ka)})`);
+      const diff = ((rot-ROT)%360+360)%360;
+      const dist = Math.round(Math.hypot(px-G.x, py-G.y));
+      $("#congPos").textContent = dist < 2 ? "重合" : dist;
+      $("#congRot").textContent = diff < 2 ? "0°" : Math.round(Math.min(diff, 360-diff)) + "°";
+      $("#congGhost").setAttribute("fill", dist < 4 && diff < 2 ? "rgba(29,127,112,.3)" : "rgba(29,127,112,.1)");
+    }
+    function toSvg(e){
+      const r = $("#congSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"平移、旋转，直到完全重合",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">虚线是目标 · 实线会动</div>
+        <svg class="board-svg" id="congSvg" viewBox="0 0 320 270" preserveAspectRatio="xMidYMid meet" aria-label="平移旋转全等三角形">
+          <polygon id="congGhost" points="${rp(LOCAL,G.x,G.y,ROT)}" fill="rgba(29,127,112,.1)" stroke="#1D7F70" stroke-width="2" stroke-dasharray="6 5"/>
+          <text x="${G.x}" y="${G.y-72}" text-anchor="middle" font-size="9" font-weight="800" fill="#1D7F70">目标</text>
+          <g id="congPiece" transform="translate(${px},${py}) rotate(${rot})" style="cursor:grab">
+            <polygon points="${LOCAL.map(p=>p.join(",")).join(" ")}" fill="#EFB964" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="-46" cy="34" r="3" fill="#25211B"/><circle cx="44" cy="34" r="3" fill="#25211B"/><circle cx="-12" cy="-54" r="3" fill="#25211B"/>
+          </g>
+          <g id="congKnob" transform="translate(${px+64},${py+20})" style="cursor:grab">
+            <circle r="24" fill="transparent"/><circle r="10" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+            <text y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#25211B">↻</text>
+          </g>
+        </svg>
+        <div class="readout"><span>位置差 <b class="bigv" id="congPos">0</b></span><span>角度差 <b id="congRot" style="color:var(--teal)">0°</b></span></div>
+        <div class="mini-caption">先平移，再旋转；能完全重合就是全等</div>
+      </div>`,
+      lead:"先把三角形平移到虚线上面。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#congPiece").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragMove = true;
+          const p = toSvg(e); start = {x:p.x, y:p.y, px, py};
+        }, {signal:state.abort.signal});
+        $("#congKnob").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragRot = true;
+          const p = toSvg(e);
+          start = {ang:Math.atan2(p.y-py, p.x-px)*180/Math.PI, rot};
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragMove && step === 0){
+            px = clamp(start.px + (p.x-start.x), 30, 290);
+            py = clamp(start.py + (p.y-start.y), 40, 250);
+            draw();
+            if(Math.hypot(px-G.x, py-G.y) < 24){
+              px = G.x; py = G.y; draw(); busy = true;
+              setFeedback("<b>位置重合了。</b>但它还转着，需要再转一下。", "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                busy = false; step = 1;
+                setStep(1, STEPS[1].instruction);
+              }, 750);
+            }
+          }else if(dragRot && step === 1){
+            const a = Math.atan2(p.y-py, p.x-px)*180/Math.PI;
+            rot = (start.rot + a - start.ang + 360) % 360;
+            draw();
+            const diff = ((rot-ROT)%360+360)%360;
+            if(diff < 5 || diff > 355){
+              rot = ROT; draw(); busy = true;
+              setFeedback("<b>完全重合。</b>形状、大小都一样，这两个三角形全等。", "good");
+              setTimeout(() => { if(!dd.done) passLevel(d, "平移、旋转以后能完全重合，就是全等。重合时，对应边相等，对应角也相等。"); }, 700);
+            }
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragMove = false; dragRot = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragMove = false; dragRot = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第16站 · 02 三边定形状（3 个动作） ================= */
+  VIEWS.sss = function(d, v){
+    const T = [[[55,92],[142,92],[96,164]], [[50,88],[148,88],[92,170]], [[60,96],[138,96],[100,158]]][v%3];
+    const L = T.map(p=>({x:p[0],y:p[1]}));
+    const R = L.map(p=>({x:p.x+138,y:p.y}));
+    const PAIRS = [
+      {name:"AB 与 A′B′", m:{x:(L[0].x+L[1].x)/2, y:L[0].y}, m2:{x:(R[0].x+R[1].x)/2, y:R[0].y}, i:[0,1]},
+      {name:"BC 与 B′C′", m:{x:(L[1].x+L[2].x)/2, y:(L[1].y+L[2].y)/2}, m2:{x:(R[1].x+R[2].x)/2, y:(R[1].y+R[2].y)/2}, i:[1,2]},
+      {name:"CA 与 C′A′", m:{x:(L[2].x+L[0].x)/2, y:(L[2].y+L[0].y)/2}, m2:{x:(R[2].x+R[0].x)/2, y:(R[2].y+R[0].y)/2}, i:[2,0]}
+    ];
+    const STEPS = PAIRS.map((p,i)=>({name:"标第"+(i+1)+"组", instruction:`把「S」标记拖到左边三角形的 <b>${p.name.split(" 与 ")[0]}</b> 边上，两边同时打上等长标记。`}));
+    let placed = 0, busy = false, drag = false, setStep = null;
+    function tick(x1,y1,x2,y2,color){
+      const mx=(x1+x2)/2, my=(y1+y2)/2;
+      const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy)||1;
+      const nx=-dy/len, ny=dx/len;
+      return `<line x1="${mx-nx*6}" y1="${my-ny*6}" x2="${mx+nx*6}" y2="${my+ny*6}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    function marks(){
+      let out = "";
+      for(let i=0;i<placed;i++){
+        const p = PAIRS[i];
+        const a=L[p.i[0]], b=L[p.i[1]], c=R[p.i[0]], d=R[p.i[1]];
+        out += tick(a.x,a.y,b.x,b.y,"#D94F2B") + tick(c.x,c.y,d.x,d.y,"#D94F2B");
+      }
+      return out;
+    }
+    function draw(){
+      $("#sssMarks").innerHTML = marks();
+      const cur = PAIRS[placed];
+      $("#sssTarget").setAttribute("cx", cur ? cur.m.x : 0);
+      $("#sssTarget").setAttribute("cy", cur ? cur.m.y : 0);
+      $("#sssTarget").setAttribute("opacity", cur ? "1" : "0");
+      $("#sssCount").textContent = placed;
+      $("#sssState").textContent = placed === 3 ? "三组边相等 → SSS" : "已标 " + placed + " 组";
+      $("#sssTok").style.display = placed === 3 ? "none" : "";
+    }
+    function toSvg(e){
+      const r = $("#sssSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"三条边，够不够",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">两个三角形 · 给对应边打标记</div>
+        <svg class="board-svg" id="sssSvg" viewBox="0 0 320 238" preserveAspectRatio="xMidYMid meet" aria-label="SSS 判定">
+          <polygon points="${L.map(p=>p.x+","+p.y).join(" ")}" fill="rgba(53,101,143,.14)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="${R.map(p=>p.x+","+p.y).join(" ")}" fill="rgba(116,84,140,.14)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="${L[0].x-8}" y="${L[0].y-6}" font-size="9" font-weight="900" fill="#25211B">A</text>
+          <text x="${L[1].x+2}" y="${L[1].y-6}" font-size="9" font-weight="900" fill="#25211B">B</text>
+          <text x="${L[2].x-8}" y="${L[2].y+12}" font-size="9" font-weight="900" fill="#25211B">C</text>
+          <text x="${R[0].x-8}" y="${R[0].y-6}" font-size="9" font-weight="900" fill="#25211B">A′</text>
+          <text x="${R[1].x+2}" y="${R[1].y-6}" font-size="9" font-weight="900" fill="#25211B">B′</text>
+          <text x="${R[2].x-8}" y="${R[2].y+12}" font-size="9" font-weight="900" fill="#25211B">C′</text>
+          <g id="sssMarks"></g>
+          <circle id="sssTarget" cx="${PAIRS[0].m.x}" cy="${PAIRS[0].m.y}" r="17" fill="none" stroke="#1D7F70" stroke-width="2" stroke-dasharray="4 4"/>
+          <g id="sssTok" transform="translate(160,218)" style="cursor:grab">
+            <rect x="-24" y="-24" width="48" height="48" rx="9" fill="#FFFDF7" stroke="#25211B" stroke-width="2"/>
+            <text y="6" text-anchor="middle" font-size="19" font-weight="900" fill="#D94F2B">S</text>
+          </g>
+        </svg>
+        <div class="readout"><span>已标 <b class="bigv" id="sssCount">0</b> / 3 组</span><span id="sssState">还差三组边</span></div>
+        <div class="mini-caption">三组边分别相等，就是 SSS</div>
+      </div>`,
+      lead:"把 S 标记拖到 AB 边中点的虚线圆圈。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#sssTok").addEventListener("pointerdown", e => {
+          if(dd.done || busy || placed >= 3) return;
+          e.preventDefault(); drag = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done || busy) return;
+          const p = toSvg(e);
+          $("#sssTok").setAttribute("transform", `translate(${p.x},${p.y})`);
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", e => {
+          if(!drag) return; drag = false;
+          if(dd.done || busy) return;
+          const p = toSvg(e), cur = PAIRS[placed];
+          if(cur && Math.hypot(p.x-cur.m.x, p.y-cur.m.y) < 24){
+            placed++; draw();
+            $("#sssTok").setAttribute("transform", "translate(160,218)");
+            if(placed === 3){
+              busy = true;
+              setFeedback("<b>三组边分别相等</b>，两个三角形完全重合。", "good");
+              setTimeout(() => { if(!dd.done) passLevel(d, "三条边分别相等，两个三角形全等，这叫 SSS。三边一定，形状就不会再变。"); }, 750);
+            }else{
+              setFeedback(`第 ${placed} 组边标好了，继续下一组。`, "good");
+              busy = true;
+              setTimeout(() => { if(dd.done) return; busy = false; setStep(placed, STEPS[placed].instruction); }, 550);
+            }
+          }else{
+            $("#sssTok").setAttribute("transform", "translate(160,218)");
+            setFeedback("把 S 拖到左边三角形的边上，对准虚线圆圈。", "");
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { drag = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第16站 · 03 两边夹一角（2 个动作） ================= */
+  VIEWS.sas = function(d, v){
+    const T = [[[58,96],[145,96],[98,168]], [[52,90],[150,90],[94,174]], [[62,100],[142,100],[102,160]]][v%3];
+    const L = T.map(p=>({x:p[0],y:p[1]}));
+    const R = L.map(p=>({x:p.x+136,y:p.y}));
+    const mAC = {x:(L[0].x+L[2].x)/2, y:(L[0].y+L[2].y)/2};
+    const mAC2 = {x:(R[0].x+R[2].x)/2, y:(R[0].y+R[2].y)/2};
+    const STEPS = [
+      {name:"标第二边", instruction:"AB 已经标好了。把「S」拖到左边三角形的 <b>AC</b> 边上，标出第二组等边。"},
+      {name:"放夹角", instruction:"再把 <b>∠A</b> 的角片拖到顶点 A，把两条边中间的夹角标出来。"}
+    ];
+    let step = 0, busy = false, dragS = false, dragA = false, setStep = null;
+    function tick(a,b,color){
+      const mx=(a.x+b.x)/2, my=(a.y+b.y)/2, dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+      const nx=-dy/len, ny=dx/len;
+      return `<line x1="${mx-nx*6}" y1="${my-ny*6}" x2="${mx+nx*6}" y2="${my+ny*6}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    function draw(){
+      let marks = tick(L[0],L[1],"#D94F2B") + tick(R[0],R[1],"#D94F2B");
+      if(step >= 1) marks += tick(L[0],L[2],"#D94F2B") + tick(R[0],R[2],"#D94F2B");
+      if(step >= 2) marks += `<path d="M${L[0].x+20} ${L[0].y+16} A24 24 0 0 0 ${L[0].x+8} ${L[0].y+34}" fill="none" stroke="#1D7F70" stroke-width="2.5"/>
+        <path d="M${R[0].x+20} ${R[0].y+16} A24 24 0 0 0 ${R[0].x+8} ${R[0].y+34}" fill="none" stroke="#1D7F70" stroke-width="2.5"/>`;
+      $("#sasMarks").innerHTML = marks;
+      $("#sasStage").textContent = step === 0 ? "还差第二组边" : (step === 1 ? "还差夹角" : "两边夹一角");
+      $("#sasTargetS").setAttribute("opacity", step === 0 ? "1" : "0");
+      $("#sasTargetA").setAttribute("opacity", step === 1 ? "1" : "0");
+      $("#sasTokS").style.display = step === 0 ? "" : "none";
+      $("#sasTokA").style.display = step === 1 ? "" : "none";
+    }
+    function toSvg(e){
+      const r = $("#sasSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"两条边，要夹住那个角",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">已知 AB = A′B′ · 再补两组条件</div>
+        <svg class="board-svg" id="sasSvg" viewBox="0 0 320 238" preserveAspectRatio="xMidYMid meet" aria-label="SAS 判定">
+          <polygon points="${L.map(p=>p.x+","+p.y).join(" ")}" fill="rgba(53,101,143,.14)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="${R.map(p=>p.x+","+p.y).join(" ")}" fill="rgba(116,84,140,.14)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <g id="sasMarks"></g>
+          <circle id="sasTargetS" cx="${mAC.x}" cy="${mAC.y}" r="16" fill="none" stroke="#1D7F70" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle id="sasTargetA" cx="${L[0].x+16}" cy="${L[0].y+18}" r="19" fill="none" stroke="#1D7F70" stroke-width="2" stroke-dasharray="4 4"/>
+          <g id="sasTokS" transform="translate(58,216)" style="cursor:grab">
+            <rect x="-24" y="-22" width="48" height="44" rx="8" fill="#FFFDF7" stroke="#25211B" stroke-width="2"/>
+            <text y="6" text-anchor="middle" font-size="18" font-weight="900" fill="#D94F2B">S</text>
+          </g>
+          <g id="sasTokA" transform="translate(206,214)" style="cursor:grab;display:none">
+            <path d="M0 0 L-28 -20 A34 34 0 0 1 28 -20 Z" fill="#1D7F70" opacity=".4" stroke="#25211B" stroke-width="2"/>
+            <circle r="24" fill="transparent"/>
+            <text y="-4" text-anchor="middle" font-size="14" font-weight="900" fill="#25211B">∠</text>
+          </g>
+        </svg>
+        <div class="readout"><span id="sasStage">还差第二组边</span><span>条件 <b class="bigv" id="sasCount" style="color:var(--teal)">1</b></span></div>
+        <div class="mini-caption">两边 + 夹角，才能判定 SAS</div>
+      </div>`,
+      lead:"先把 S 拖到 AC 边。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#sasTokS").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragS = true;
+        }, {signal:state.abort.signal});
+        $("#sasTokA").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragA = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragS) $("#sasTokS").setAttribute("transform", `translate(${p.x},${p.y})`);
+          if(dragA) $("#sasTokA").setAttribute("transform", `translate(${p.x},${p.y})`);
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragS && step === 0){
+            dragS = false;
+            if(Math.hypot(p.x-mAC.x, p.y-mAC.y) < 24){
+              step = 1; draw();
+              $("#sasCount").textContent = "2";
+              $("#sasTokS").setAttribute("transform", "translate(58,216)");
+              setFeedback("第二组边标好了。再把夹角 ∠A 放进去。", "good");
+              setStep(1, STEPS[1].instruction);
+            }else{
+              $("#sasTokS").setAttribute("transform", "translate(58,216)");
+              setFeedback("把 S 拖到 AC 边的虚线圆圈。", "");
+            }
+          }else if(dragA && step === 1){
+            dragA = false;
+            if(Math.hypot(p.x-(L[0].x+16), p.y-(L[0].y+18)) < 26){
+              step = 2; draw();
+              $("#sasCount").textContent = "3";
+              setFeedback("<b>两边及夹角都相等</b>，两个三角形全等。", "good");
+              busy = true;
+              setTimeout(() => { if(!dd.done) passLevel(d, "两条边分别相等，并且它们的夹角也相等，两个三角形全等，这叫 SAS。夹角一定夹在两边中间。"); }, 750);
+            }else{
+              $("#sasTokA").setAttribute("transform", "translate(206,214)");
+              setFeedback("把角片拖到顶点 A 的虚线圆圈。", "");
+            }
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragS = false; dragA = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第16站 · 04 隔着池塘量距离（2 个动作） ================= */
+  VIEWS.apply = function(d, v){
+    const H = [80,72,88][v%3];
+    const A = {x:64,y:140-H/2}, B = {x:64,y:140+H/2};
+    const C = {x:256,y:140-H/2}, D = {x:256,y:140+H/2};
+    const E = {x:132,y:160}, F = {x:188,y:160};
+    const STEPS = [
+      {name:"量这岸", instruction:"把卷尺拖到左边的 AB 上，量出这岸可以量的边。"},
+      {name:"搬到对岸", instruction:"再把同样的卷尺拖到右边的 CD，看看对岸的边有多长。"}
+    ];
+    let step = 0, busy = false, drag1 = false, drag2 = false, setStep = null;
+    function draw(){
+      $("#applyState").textContent = step === 0 ? "先量 AB" : (step === 1 ? "再量 CD" : `AB = CD = ${H}`);
+      $("#applyLen").textContent = step === 0 ? "?" : `${H}`;
+      $("#applyT1").setAttribute("opacity", step > 0 ? "1" : "0");
+      $("#applyT2").setAttribute("opacity", step > 1 ? "1" : "0");
+      $("#applyT1").style.pointerEvents = "none";
+      $("#applyT2").style.pointerEvents = "none";
+    }
+    function toSvg(e){
+      const r = $("#applySvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"量不到的距离，用全等搬过来",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">池塘两边 · 两个全等三角形</div>
+        <svg class="board-svg" id="applySvg" viewBox="0 0 320 236" preserveAspectRatio="xMidYMid meet" aria-label="用全等三角形测距离">
+          <ellipse cx="160" cy="124" rx="58" ry="74" fill="rgba(53,101,143,.16)" stroke="#35658F" stroke-width="1.5"/>
+          <text x="160" y="128" text-anchor="middle" font-size="9" font-weight="800" fill="#35658F">池塘</text>
+          <polygon points="${A.x},${A.y} ${B.x},${B.y} ${E.x},${E.y}" fill="rgba(217,154,18,.2)" stroke="#25211B" stroke-width="2.2"/>
+          <polygon points="${C.x},${C.y} ${D.x},${D.y} ${F.x},${F.y}" fill="rgba(116,84,140,.18)" stroke="#25211B" stroke-width="2.2"/>
+          <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#25211B" stroke-width="4"/>
+          <line x1="${C.x}" y1="${C.y}" x2="${D.x}" y2="${D.y}" stroke="#25211B" stroke-width="4"/>
+          <text x="${A.x-8}" y="${A.y+2}" font-size="9" font-weight="900" fill="#25211B">A</text>
+          <text x="${B.x-8}" y="${B.y+2}" font-size="9" font-weight="900" fill="#25211B">B</text>
+          <text x="${C.x+8}" y="${C.y+2}" font-size="9" font-weight="900" fill="#25211B">C</text>
+          <text x="${D.x+8}" y="${D.y+2}" font-size="9" font-weight="900" fill="#25211B">D</text>
+          <g id="applyT1" opacity="0"><rect x="${A.x-4}" y="${A.y}" width="8" height="${H}" fill="#D94F2B"/></g>
+          <g id="applyT2" opacity="0"><rect x="${C.x-4}" y="${C.y}" width="8" height="${H}" fill="#D94F2B"/></g>
+          <g id="applyTok1" transform="translate(96,214)" style="cursor:grab">
+            <rect x="-13" y="-45" width="26" height="90" rx="5" fill="#FFFDF7" stroke="#25211B" stroke-width="2"/>
+            <line x1="0" y1="-32" x2="0" y2="32" stroke="#D94F2B" stroke-width="2" stroke-dasharray="3 3"/>
+          </g>
+          <g id="applyTok2" transform="translate(236,214)" style="cursor:grab;opacity:0;pointer-events:none">
+            <rect x="-13" y="-45" width="26" height="90" rx="5" fill="#FFFDF7" stroke="#25211B" stroke-width="2"/>
+            <line x1="0" y1="-32" x2="0" y2="32" stroke="#D94F2B" stroke-width="2" stroke-dasharray="3 3"/>
+          </g>
+        </svg>
+        <div class="readout"><span>AB / CD <b class="bigv" id="applyLen">?</b></span><span id="applyState">先量 AB</span></div>
+        <div class="mini-caption">对应边相等，对岸也能算出来</div>
+      </div>`,
+      lead:"把卷尺拖到左边的 AB 上。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#applyTok1").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); drag1 = true;
+        }, {signal:state.abort.signal});
+        $("#applyTok2").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); drag2 = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(drag1) $("#applyTok1").setAttribute("transform", `translate(${p.x},${p.y})`);
+          if(drag2) $("#applyTok2").setAttribute("transform", `translate(${p.x},${p.y})`);
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(drag1 && step === 0){
+            drag1 = false;
+            if(Math.hypot(p.x-A.x, p.y-140) < 30){
+              $("#applyTok1").setAttribute("transform", `translate(${A.x},140)`);
+              $("#applyTok1").style.cursor = "default";
+              step = 1; draw();
+              $("#applyTok2").style.opacity = "1"; $("#applyTok2").style.pointerEvents = "auto";
+              setFeedback(`这岸 AB = <b>${H}</b>。再去量对岸。`, "good");
+              setStep(1, STEPS[1].instruction);
+            }else{
+              $("#applyTok1").setAttribute("transform", "translate(96,214)");
+              setFeedback("把卷尺贴到 AB 上，和边平行。", "");
+            }
+          }else if(drag2 && step === 1){
+            drag2 = false;
+            if(Math.hypot(p.x-C.x, p.y-140) < 30){
+              $("#applyTok2").setAttribute("transform", `translate(${C.x},140)`);
+              $("#applyTok2").style.cursor = "default";
+              step = 2; draw();
+              setFeedback(`<b>CD = AB = ${H}</b>，对岸的边量出来了。`, "good");
+              busy = true;
+              setTimeout(() => { if(!dd.done) passLevel(d, `两个三角形全等，对应边相等。AB = ${H}，所以 CD 也等于 ${H}，不用过池塘也能量。`); }, 750);
+            }else{
+              $("#applyTok2").setAttribute("transform", "translate(236,214)");
+              setFeedback("把卷尺贴到对岸的 CD 上。", "");
+            }
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { drag1 = false; drag2 = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+
+  /* ================= 第16站 · 05 折一折，能重合（2 个动作） ================= */
+  VIEWS.axis = function(d, v){
+    const W = [170,186,204][v%3], H = [160,150,170][v%3];
+    const A = {x:160,y:48}, R = {x:160+W/2,y:48+H/2}, C = {x:160,y:48+H}, Lf = {x:160-W/2,y:48+H/2};
+    const STEPS = [
+      {name:"拖出折痕", instruction:"把红色折痕拖到图形<b>正中间</b>，让它把图形分成左右两半。"},
+      {name:"对折过去", instruction:"按住右半边，向左折过去，让两半完全重合。"}
+    ];
+    let axisX = 112, step = 0, busy = false, dragAxis = false, dragHalf = false, sx = 1, startX = 0, setStep = null;
+    function draw(){
+      $("#axisLine").setAttribute("x1", axisX); $("#axisLine").setAttribute("x2", axisX);
+      $("#axisHandle").setAttribute("transform", `translate(${axisX},${A.y-2})`);
+      $("#axisRight").setAttribute("transform", `translate(${C.x},0) scale(${sx},1) translate(${-C.x},0)`);
+      $("#axisState").textContent = sx < -0.9 ? "两半重合" : "还没折";
+      $("#axisDone").setAttribute("opacity", sx < -0.9 ? "1" : "0");
+    }
+    function toSvg(e){
+      const r = $("#axisSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"折痕，就是对称轴",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">风筝形 · 找它的对称轴</div>
+        <svg class="board-svg" id="axisSvg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="轴对称与对称轴">
+          <polygon points="${A.x},${A.y} ${Lf.x},${Lf.y} ${C.x},${C.y}" fill="rgba(53,101,143,.2)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          <g id="axisRight" style="cursor:grab">
+            <polygon points="${A.x},${A.y} ${R.x},${R.y} ${C.x},${C.y}" fill="rgba(217,154,18,.28)" stroke="#25211B" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+          <line id="axisLine" x1="${axisX}" y1="${A.y-14}" x2="${axisX}" y2="${C.y+10}" stroke="#D94F2B" stroke-width="2.5" stroke-dasharray="7 5" style="cursor:grab"/>
+          <g id="axisHandle" transform="translate(${axisX},${A.y-2})" style="cursor:grab">
+            <circle r="22" fill="transparent"/><circle r="8" fill="#D94F2B" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <g id="axisDone" opacity="0"><text x="160" y="242" text-anchor="middle" font-size="11" font-weight="900" fill="#1D7F70">左右两半完全重合</text></g>
+        </svg>
+        <div class="readout"><span>对称轴</span><span id="axisState">还没折</span></div>
+        <div class="mini-caption">沿折痕对折，两半能重合</div>
+      </div>`,
+      lead:"先把红色折痕拖到正中间。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#axisLine").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragAxis = true;
+        }, {signal:state.abort.signal});
+        $("#axisHandle").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragAxis = true;
+        }, {signal:state.abort.signal});
+        $("#axisRight").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragHalf = true; startX = 0;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragAxis && step === 0){
+            axisX = clamp(p.x, 80, 240); draw();
+            if(Math.abs(axisX-C.x) < 9){
+              axisX = C.x; draw(); busy = true;
+              setFeedback("<b>折痕经过顶点和底边中点</b>，这就是对称轴。", "good");
+              setTimeout(() => { if(dd.done) return; busy = false; step = 1; setStep(1, STEPS[1].instruction); }, 750);
+            }
+          }else if(dragHalf && step === 1){
+            if(!startX) startX = p.x;
+            sx = clamp(1 + 2*(p.x-startX)/W, -1, 1); draw();
+            if(sx <= -0.86 && !busy){
+              sx = -1; draw(); busy = true;
+              setFeedback("<b>左右两半完全重合</b>，这条折痕就是对称轴。", "good");
+              setTimeout(() => { if(!dd.done) passLevel(d, "沿一条直线对折，两半能完全重合，这个图形就是轴对称图形，这条直线就是对称轴。"); }, 700);
+            }
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragAxis = false; dragHalf = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragAxis = false; dragHalf = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第16站 · 06 到两端一样远（2 个动作） ================= */
+  VIEWS.bisector = function(d, v){
+    const P0 = [[70,250],[60,260],[80,242]][v%3];
+    const A = {x:P0[0], y:208}, B = {x:P0[1], y:208}, MID = (A.x+B.x)/2;
+    const STEPS = [
+      {name:"拖到中点", instruction:"把竖直的线拖到 AB 的<b>正中间</b>，让它经过中点并且和 AB 垂直。"},
+      {name:"线上取点", instruction:"再拖动 P，在线上换个位置，看看它到 A、B 的距离。"}
+    ];
+    let lx = A.x + 34, py = 80, step = 0, busy = false, dragL = false, dragP = false, startY = 0, setStep = null;
+    function draw(){
+      $("#bisLine").setAttribute("x1", lx); $("#bisLine").setAttribute("x2", lx);
+      $("#bisHandle").setAttribute("transform", `translate(${lx},62)`);
+      $("#bisP").setAttribute("transform", `translate(${MID},${py})`);
+      $("#bisSegA").setAttribute("x1", MID); $("#bisSegA").setAttribute("y1", py);
+      $("#bisSegA").setAttribute("x2", A.x); $("#bisSegA").setAttribute("y2", A.y);
+      $("#bisSegB").setAttribute("x1", MID); $("#bisSegB").setAttribute("y1", py);
+      $("#bisSegB").setAttribute("x2", B.x); $("#bisSegB").setAttribute("y2", B.y);
+      const pa = Math.round(Math.hypot(MID-A.x, py-A.y));
+      const pb = Math.round(Math.hypot(MID-B.x, py-B.y));
+      $("#bisPA").textContent = pa; $("#bisPB").textContent = pb;
+      $("#bisState").textContent = Math.abs(lx-MID) < 2 ? "垂直平分" : "还没到中点";
+      $("#bisMark").setAttribute("opacity", Math.abs(lx-MID) < 2 ? "1" : "0");
+    }
+    function toSvg(e){
+      const r = $("#bisSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"到两端一样远",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">线段 AB · 拖动中间的线</div>
+        <svg class="board-svg" id="bisSvg" viewBox="0 0 320 246" preserveAspectRatio="xMidYMid meet" aria-label="垂直平分线">
+          <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#25211B" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="${A.x}" cy="${A.y}" r="5" fill="#25211B"/><circle cx="${B.x}" cy="${B.y}" r="5" fill="#25211B"/>
+          <text x="${A.x-8}" y="${A.y+18}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">A</text>
+          <text x="${B.x+8}" y="${B.y+18}" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">B</text>
+          <g id="bisMark" opacity="0"><polyline points="${MID+18},${A.y} ${MID+18},${A.y-18} ${MID},${A.y-18}" fill="none" stroke="#1D7F70" stroke-width="2.2"/></g>
+          <line id="bisLine" x1="${lx}" y1="54" x2="${lx}" y2="${A.y+18}" stroke="#35658F" stroke-width="3" style="cursor:grab"/>
+          <g id="bisHandle" transform="translate(${lx},62)" style="cursor:grab">
+            <circle r="22" fill="transparent"/><circle r="8" fill="#35658F" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <g id="bisP" transform="translate(${MID},${py})" style="cursor:grab;opacity:.3;pointer-events:none">
+            <circle r="22" fill="transparent"/><circle r="10" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+          </g>
+          <line id="bisSegA" x1="${MID}" y1="${py}" x2="${A.x}" y2="${A.y}" stroke="#D99A12" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/>
+          <line id="bisSegB" x1="${MID}" y1="${py}" x2="${B.x}" y2="${B.y}" stroke="#D99A12" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/>
+        </svg>
+        <div class="readout"><span>PA = <b class="bigv" id="bisPA">0</b></span><span>PB = <b class="bigv" id="bisPB" style="color:var(--yes,#1D7F70)">0</b></span></div>
+        <div class="mini-caption" id="bisState">还没到中点</div>
+      </div>`,
+      lead:"先把线拖到 AB 的中点。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#bisLine").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragL = true;
+        }, {signal:state.abort.signal});
+        $("#bisHandle").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragL = true;
+        }, {signal:state.abort.signal});
+        $("#bisP").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragP = true; startY = py;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragL && step === 0){
+            lx = clamp(p.x, A.x+12, B.x-12); draw();
+            if(Math.abs(lx-MID) < 7){
+              lx = MID; draw(); busy = true;
+              setFeedback("<b>经过中点，又和 AB 垂直</b>，这是垂直平分线。", "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                busy = false; step = 1;
+                $("#bisP").style.opacity = "1"; $("#bisP").style.pointerEvents = "auto";
+                setStep(1, STEPS[1].instruction);
+              }, 750);
+            }
+          }else if(dragP && step === 1){
+            py = clamp(p.y, 58, A.y-18); draw();
+            if(Math.abs(py-startY) > 28 && !busy){
+              busy = true;
+              setFeedback(`<b>PA = PB = ${Math.round(Math.hypot(MID-A.x, py-A.y))}</b>，垂直平分线上的点到两端一样远。`, "good");
+              setTimeout(() => { if(!dd.done) passLevel(d, "垂直平分线上的任意一点，到线段两端的距离都相等。"); }, 700);
+            }
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragL = false; dragP = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragL = false; dragP = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第16站 · 07 将军饮马（2 个动作） ================= */
+  VIEWS.path = function(d, v){
+    const A = [{x:78,y:78},{x:92,y:70},{x:70,y:88}][v%3];
+    const B = [{x:258,y:104},{x:246,y:112},{x:266,y:96}][v%3];
+    const RIVER = 188;
+    const A2 = {x:A.x, y:2*RIVER-A.y};
+    const t = (RIVER-A2.y)/(B.y-A2.y);
+    const OPT = A2.x + t*(B.x-A2.x);
+    const PX0 = 150;
+    const STEPS = [
+      {name:"反射 A", instruction:"把 A 沿河岸反射到对岸 A′，拖到河下方的虚线点。"},
+      {name:"拉动 P", instruction:"拖动河岸上的 P，让折线 A→P→B 的长度最短。"}
+    ];
+    let step = 0, busy = false, dragA = false, dragP = false, px = PX0, startP = 0, setStep = null;
+    function draw(){
+      $("#pathA2").setAttribute("opacity", step > 0 ? "1" : "0");
+      $("#pathA2Line").setAttribute("opacity", step > 0 ? "1" : "0");
+      $("#pathStraight").setAttribute("opacity", step > 0 ? "1" : "0");
+      $("#pathP").setAttribute("transform", `translate(${px},${RIVER})`);
+      $("#pathAP").setAttribute("x1", A.x); $("#pathAP").setAttribute("y1", A.y);
+      $("#pathAP").setAttribute("x2", px); $("#pathAP").setAttribute("y2", RIVER);
+      $("#pathPB").setAttribute("x1", px); $("#pathPB").setAttribute("y1", RIVER);
+      $("#pathPB").setAttribute("x2", B.x); $("#pathPB").setAttribute("y2", B.y);
+      const len = Math.round(Math.hypot(px-A.x, RIVER-A.y) + Math.hypot(B.x-px, B.y-RIVER));
+      const best = Math.round(Math.hypot(B.x-A2.x, B.y-A2.y));
+      $("#pathLen").textContent = len;
+      $("#pathBest").textContent = best;
+      $("#pathGap").textContent = step === 0 ? "先反射 A" : (Math.abs(px-OPT) < 5 ? "最短" : "还差 " + Math.round(Math.abs(px-OPT)) + " 格");
+      if(step === 1 && Math.abs(px-OPT) < 5 && !busy && !d.done){
+        busy = true;
+        setFeedback(`<b>A→P→B = ${best}</b>，正好等于 A′B 这条直线。`, "good");
+        setTimeout(() => { if(!d.done) passLevel(d, "把 A 反射到对岸 A′，A→P→B 的长度就等于 A′B。折线被拉直，最短路径就找到了。"); }, 750);
+      }
+    }
+    function toSvg(e){
+      const r = $("#pathSvg").getBoundingClientRect(), sc = 320/r.width;
+      return {x:(e.clientX-r.left)*sc, y:(e.clientY-r.top)*sc};
+    }
+    return {
+      title:"把折线，拉成一条直线",
+      steps:STEPS,
+      stage:`<div class="panel tight">
+        <div class="panel-title">A、B 在河的同侧 · P 在河岸上</div>
+        <svg class="board-svg" id="pathSvg" style="max-width:232px" viewBox="0 0 320 312" preserveAspectRatio="xMidYMid meet" aria-label="将军饮马最短路径">
+          <rect x="0" y="${RIVER}" width="320" height="9" fill="rgba(53,101,143,.35)"/>
+          <text x="294" y="${RIVER-6}" font-size="9" font-weight="800" fill="#35658F">河岸</text>
+          <line id="pathA2Line" x1="${A.x}" y1="${A.y}" x2="${A2.x}" y2="${A2.y}" stroke="#7B7164" stroke-width="1.5" stroke-dasharray="5 5" opacity="0"/>
+          <line id="pathStraight" x1="${A2.x}" y1="${A2.y}" x2="${B.x}" y2="${B.y}" stroke="#1D7F70" stroke-width="2" stroke-dasharray="6 4" opacity="0"/>
+          <line id="pathAP" x1="${A.x}" y1="${A.y}" x2="${PX0}" y2="${RIVER}" stroke="#D94F2B" stroke-width="2.5"/>
+          <line id="pathPB" x1="${PX0}" y1="${RIVER}" x2="${B.x}" y2="${B.y}" stroke="#D94F2B" stroke-width="2.5"/>
+          <circle cx="${A.x}" cy="${A.y}" r="6" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+          <text x="${A.x-12}" y="${A.y-10}" font-size="10" font-weight="900" fill="#25211B">A</text>
+          <circle cx="${B.x}" cy="${B.y}" r="6" fill="#35658F" stroke="#25211B" stroke-width="2"/>
+          <text x="${B.x+10}" y="${B.y-8}" font-size="10" font-weight="900" fill="#25211B">B</text>
+          <g id="pathA2" opacity="0">
+            <circle cx="${A2.x}" cy="${A2.y}" r="6" fill="none" stroke="#1D7F70" stroke-width="2.5" stroke-dasharray="3 3"/>
+            <text x="${A2.x+10}" y="${A2.y+4}" font-size="10" font-weight="900" fill="#1D7F70">A′</text>
+          </g>
+          <g id="pathTok" transform="translate(206,246)" style="cursor:grab">
+            <circle r="22" fill="#FFFDF7" stroke="#25211B" stroke-width="2"/>
+            <text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#1D7F70">A′</text>
+          </g>
+          <g id="pathP" transform="translate(${PX0},${RIVER})" style="cursor:grab;opacity:.3;pointer-events:none">
+            <circle r="22" fill="transparent"/><circle r="9" fill="#D94F2B" stroke="#25211B" stroke-width="2"/>
+            <text y="-14" text-anchor="middle" font-size="9" font-weight="900" fill="#D94F2B">P</text>
+          </g>
+        </svg>
+        <div class="readout"><span>折线长 <b class="bigv" id="pathLen">0</b></span><span>最短 <b id="pathBest" style="color:var(--teal)">0</b> · <span id="pathGap">先反射 A</span></span></div>
+        <div class="mini-caption">反射后，A′B 是一条直线，两点之间线段最短</div>
+      </div>`,
+      lead:"先把 A 反射到河对岸的 A′。",
+      bind(dd, setStepApi){
+        setStep = setStepApi;
+        $("#pathTok").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0) return;
+          e.preventDefault(); dragA = true;
+        }, {signal:state.abort.signal});
+        $("#pathP").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 1) return;
+          e.preventDefault(); dragP = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(dd.done || busy) return;
+          const p = toSvg(e);
+          if(dragA && step === 0){
+            $("#pathTok").setAttribute("transform", `translate(${p.x},${p.y})`);
+            if(Math.hypot(p.x-A2.x, p.y-A2.y) < 26){
+              $("#pathTok").style.display = "none";
+              step = 1; draw();
+              $("#pathP").style.opacity = "1"; $("#pathP").style.pointerEvents = "auto";
+              setFeedback(`<b>A′ 找到了。</b>现在拖动 P，找最短的折线。`, "good");
+              setStep(1, STEPS[1].instruction);
+            }
+          }else if(dragP && step === 1){
+            px = clamp(p.x, A.x-10, B.x+10); draw();
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { dragA = false; dragP = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { dragA = false; dragP = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+
+  /* ---------------- 启动 ---------------- */
+  state.completed = loadProgress();
+  renderHome();
+})();
+</script>
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage) return;
+    const wide = window.innerWidth >= 960;
+    const maxH = Math.min(sc.clientHeight * (wide ? 0.72 : 0.58), 640);
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const availH = Math.max(240, sc.clientHeight - 24);
+    svgs.forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if(!vb || !vb.width || !vb.height) return;
+      const ratio = vb.width / vb.height;
+      let w = Math.min(availW, maxH * ratio);
+      let h = w / ratio;
+      for(let i = 0; i < 2; i++){
+        svg.style.width = w.toFixed(1) + "px";
+        svg.style.height = h.toFixed(1) + "px";
+        svg.style.maxHeight = "none";
+        const over = stage.scrollHeight - availH;
+        if(over <= 2 || h <= 220) break;
+        h = Math.max(220, h - over - 12);
+        w = h * ratio;
+      }
+    });
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

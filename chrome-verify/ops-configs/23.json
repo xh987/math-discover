@@ -1,0 +1,43 @@
+{
+  "levels": {
+    "bend": {
+      "actions": [
+        {"type":"drag","fromSel":"#bendKnob","to":[220,230],"wait":900},
+        {"type":"drag","fromSel":"#bendKnob","to":[250,230],"wait":900},
+        {"type":"drag","fromSel":"#bendKnob","to":[100,230],"wait":500}
+      ]
+    },
+    "open": {
+      "mis": {"type":"range","sel":"#aRange","value":1.5,"wait":500},
+      "actions": [
+        {"type":"range","sel":"#aRange","value":-1,"wait":950},
+        {"type":"range","sel":"#aRange","value":2,"wait":500}
+      ]
+    },
+    "shift": {
+      "actions": [
+        {"type":"drag","fromSel":"#shiftHandle","to":[126,232],"wait":900},
+        {"type":"drag","fromSel":"#shiftHandle","to":[126,254],"wait":500}
+      ]
+    },
+    "vertex": {
+      "actions": [
+        {"type":"drag","fromSel":"#bChip","toSel":"#divMachine","wait":850},
+        {"type":"drag","fromSel":"#hChip","toSel":"#vertexHSlot","wait":850},
+        {"type":"drag","fromSel":"#kChip","toSel":"#vertexKSlot","wait":500}
+      ]
+    },
+    "axis": {
+      "actions": [
+        {"type":"drag","fromSel":"#axisLine","to":[136,150],"wait":900},
+        {"type":"drag","fromSel":"#minLine","to":[160,215],"wait":500}
+      ]
+    },
+    "peak": {
+      "actions": [
+        {"type":"drag","fromSel":"#ball","to":[114,152],"wait":920},
+        {"type":"drag","fromSel":"#ball","to":[198,220],"wait":500}
+      ]
+    }
+  }
+}

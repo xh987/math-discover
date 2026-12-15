@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第21站 一次函数 · 分层操作版</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#D99A12; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:var(--blue);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+  .home{height:100%;display:flex;flex-direction:column;padding:15px 18px 10px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.13em;font-weight:800;color:var(--muted);}
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--blue);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:32px;line-height:1.12;letter-spacing:-.02em;margin:10px 0 5px;font-weight:900;
+  }
+  .home h1 em{color:var(--blue);font-style:normal;}
+  .home-sub{font-size:11.6px;line-height:1.55;color:#4C453A;margin:0;max-width:322px;}
+  .home-progress{margin-top:9px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--blue);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:7px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center;margin-top:6px;}
+  .station{
+    position:relative;min-height:74px;text-align:left;border:2px solid var(--ink);
+    border-top:4px solid var(--sc,var(--blue));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:7px 9px 6px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:64px;}
+  .station:nth-child(even){transform:translateY(9px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(11px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#EFF4FA;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:8.5px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--blue));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:14px;font-weight:800;line-height:1.2;margin:1px 0 1px;letter-spacing:-.01em;}
+  .st-inv{font-size:9px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--blue));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:1px;line-height:1.25;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:6px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .level{height:100%;display:flex;flex-direction:column;--accent:var(--blue);}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .ops-chip{
+    font-size:9px;letter-spacing:.06em;font-weight:800;color:#244E74;
+    background:#E2EAF3;border:1.5px solid #BFD2E4;border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:21px;line-height:1.22;margin:3px 0 3px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:11.4px;line-height:1.5;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .step-strip{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:nowrap;overflow:hidden;}
+  .step-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(37,33,27,.25);
+    border-radius:999px;padding:2px 7px 2px 3px;font-size:9px;font-weight:800;color:var(--muted);
+    background:#fff;transition:all .18s;white-space:nowrap;
+  }
+  .step-pill b{
+    width:14px;height:14px;border-radius:50%;background:rgba(37,33,27,.12);
+    display:flex;align-items:center;justify-content:center;font-size:8px;flex:none;
+  }
+  .step-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .step-pill.on b{background:rgba(255,255,255,.3);color:#fff;}
+  .step-pill.done{background:#E2EAF3;border-color:#BFD2E4;color:#244E74;}
+  .step-pill.done b{background:var(--blue);color:#fff;}
+  .step-arrow{color:rgba(37,33,27,.28);font-size:10px;font-weight:900;flex:none;}
+  .stage{margin-top:8px;}
+  .stage-pass .panel{border-color:var(--teal);box-shadow:3px 3px 0 var(--teal);background:#F5FBF8;}
+  .feedback{
+    margin-top:8px;min-height:44px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:7px 10px;font-size:11.2px;line-height:1.48;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:8px 17px 12px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+  .panel{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 10px;
+  }
+  .panel-title{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted);text-align:center;margin-bottom:4px;}
+  .mini-caption{font-size:9px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.35;}
+  .readout{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:6px;padding-top:5px;border-top:1.5px dashed rgba(37,33,27,.25);
+    font-size:10.6px;font-weight:800;color:#4A4338;line-height:1.25;
+  }
+  .readout .bigv{font-size:20px;line-height:1;color:var(--accent);margin-right:1px;font-variant-numeric:tabular-nums;}
+  .target-chip{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    border:1.5px solid var(--ink);background:#FFF3D6;border-radius:999px;
+    padding:3px 9px;font-size:10px;font-weight:800;margin:0 auto 4px;width:max-content;max-width:100%;
+  }
+  .live-formula{
+    text-align:center;font-size:16px;font-weight:900;letter-spacing:.02em;margin-top:5px;
+    font-variant-numeric:tabular-nums;
+  }
+  .board-svg{
+    display:block;width:100%;height:auto;margin:1px auto 0;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .board-svg.count{max-width:288px;}
+  .board-svg.stretch{max-width:250px;}
+  .board-svg.assemble{max-width:208px;}
+  .board-svg.solve{max-width:256px;}
+  .board-svg.inverse{max-width:296px;}
+  .board-svg.apply{max-width:278px;}
+  .board-svg.graph{max-width:296px;}
+  .board-svg.graphsm{max-width:222px;}
+  .range-grid{
+    display:grid;grid-template-columns:30px 1fr 34px;gap:2px 6px;align-items:center;
+    margin-top:3px;font-size:10.5px;font-weight:900;
+  }
+  .range-grid output{text-align:center;font-size:11.5px;font-weight:900;color:var(--accent);}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:22px;height:24px;margin-top:-9.5px;
+    border:2px solid var(--ink);border-radius:6px;background:var(--yellow);box-shadow:0 2px 0 var(--ink);
+  }
+  input[type=range]::-moz-range-track{height:8px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+  input[type=range]::-moz-range-thumb{width:22px;height:24px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);}
+  .count-grid{
+    display:grid;width:max-content;margin:0 auto;border:2.5px solid var(--ink);
+    border-radius:8px;overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .count-grid .cell{
+    position:relative;width:44px;height:44px;background:#fff;
+    border-right:1.5px solid rgba(37,33,27,.18);border-bottom:1.5px solid rgba(37,33,27,.18);
+    transition:background .1s;
+  }
+  .count-grid .cell.on{background:var(--blue);}
+  .count-grid .cell.on::after{
+    content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;
+    border-radius:50%;background:rgba(255,255,255,.9);
+  }
+  .machine-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;}
+  .m-out{border:1.5px solid rgba(37,33,27,.3);border-radius:8px;background:#fff;padding:4px 2px;min-height:40px;}
+  .m-out span{display:block;font-size:8px;font-weight:800;color:var(--muted);letter-spacing:.05em;}
+  .m-out b{display:block;font-size:16px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:17px 17px 14px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    min-width:80px;height:80px;margin:9px auto 8px;padding:0 10px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:23px;font-weight:900;
+    line-height:1;font-family:"Songti SC","STSong",serif;white-space:nowrap;
+  }
+  .comp-badge.small{font-size:17px;letter-spacing:.02em;}
+  .completion h2{font-size:22px;margin:0 0 6px;line-height:1.22;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:11.6px;line-height:1.6;color:#4A4338;margin:0 0 9px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:7px 10px;text-align:left;margin-bottom:11px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.2px;font-weight:800;line-height:1.45;}
+  .completion .btn{width:100%;min-height:42px;font-size:13px;}
+  .completion .btn+.btn{margin-top:7px;min-height:36px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .ops-chip{font-size:12px;padding:3px 12px;}
+    .mission h2{font-size:clamp(26px,2.5vw,34px);margin:5px 0 6px;}
+    .mission p{font-size:15px;line-height:1.62;}
+    .step-strip{gap:7px;margin-top:10px;flex-wrap:wrap;overflow:visible;}
+    .step-pill{font-size:12px;padding:3px 12px 3px 5px;gap:6px;}
+    .step-pill b{width:21px;height:21px;font-size:11px;}
+    .step-arrow{font-size:14px;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .panel{padding:14px 18px;border-radius:16px;}
+    .panel-title{font-size:12px;margin-bottom:8px;}
+    .mini-caption{font-size:12px;margin-top:7px;}
+    .readout{margin-top:10px;padding-top:9px;font-size:14px;gap:14px;}
+    .readout .bigv{font-size:27px;}
+    .target-chip{font-size:13px;padding:5px 14px;margin-bottom:6px;border-width:2px;}
+    .live-formula{font-size:23px;margin-top:8px;}
+    .range-grid{grid-template-columns:36px 1fr 46px;gap:6px 10px;font-size:13px;}
+    .range-grid output{font-size:15px;}
+    input[type=range]{height:56px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:32px;margin-top:-12.5px;border-radius:8px;}
+    input[type=range]::-moz-range-thumb{width:30px;height:32px;}
+    .stage .board-svg{width:100%;max-width:100%!important;height:auto;max-height:min(52vh,560px);margin-top:4px;}
+    .machine-wrap{gap:10px;}
+    .m-out{min-height:54px;padding:7px 4px;}
+    .m-out span{font-size:11px;}
+    .m-out b{font-size:22px;}
+    .count-grid{width:min(100%,420px);}
+    .count-grid .cell{min-width:64px;min-height:64px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{min-width:104px;height:104px;font-size:31px;}
+    .comp-badge.small{font-size:23px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.panel{width:100%;}
+    .stage .board-svg{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+
+  const $ = (s,r=document) => r.querySelector(s);
+  const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const NS = "http://www.w3.org/2000/svg";
+
+  function padDraggables(){
+    function placePad(g){
+      if(!g.isConnected) return;
+      let r = null;
+      for(const c of g.children){ if(c.dataset && c.dataset.hitpad){ r = c; break; } }
+      if(r) r.remove();
+      let bb; try{ bb = g.getBBox(); }catch(e){ return; }
+      if(!isFinite(bb.width) || !isFinite(bb.height)) return;
+      const w = Math.max(48, bb.width || 0), h = Math.max(48, bb.height || 0);
+      if(!r){
+        r = document.createElementNS(NS, "rect");
+        r.dataset.hitpad = "1";
+        r.setAttribute("fill", "#fff"); r.setAttribute("fill-opacity", "0");
+      }
+      r.setAttribute("x", bb.x + bb.width/2 - w/2);
+      r.setAttribute("y", bb.y + bb.height/2 - h/2);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      g.appendChild(r);
+    }
+    $$("#app svg").forEach(svg => $$("g", svg).forEach(g => {
+      if(g.dataset.hitpad || g.dataset.nopad) return;
+      const cs = getComputedStyle(g);
+      if(!/grab|resize|move/.test(cs.cursor)) return;
+      const p = g.parentElement;
+      if(p && p.tagName.toLowerCase() === "g" && getComputedStyle(p).cursor === cs.cursor) return;
+      g.dataset.hitpad = "1";
+      placePad(g);
+    }));
+    if(!padDraggables.timer){
+      padDraggables.timer = setInterval(() => {
+        $$("#app svg g[data-hitpad]").forEach(placePad);
+      }, 160);
+    }
+  }
+
+  const STORE_KEY = "math-inventor-st21-ops-v1";
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const STATION = {
+    no:"21",
+    levels:[
+      {id:"machine", no:"01", title:"一个进，一个出", invention:"函数", mini:"输入 x，唯一输出 y",
+       copy:{badge:"f(x)", cls:"small", title:"一个输入，只能配一个输出",
+         body:"把 1、2、3 依次放进机器，输出 3、5、7，每次都只有一个答案。这种“输入唯一对应输出”的关系，就是函数。",
+         take:"函数：一个 x，只对应一个 y。"}},
+      {id:"plot", no:"02", title:"把点连成直线", invention:"图象", mini:"两个点，拉一条直线",
+       copy:{badge:"直线", cls:"small", title:"一次函数的点，排成一条直线",
+         body:"(1,3) 和 (3,7) 两个点，把直线拉过去，所有满足 y=2x+1 的点都落在这条直线上。",
+         take:"一次函数的图象，是一条直线。"}},
+      {id:"slope", no:"03", title:"k 管方向", invention:"k 的意义", mini:"k 正上升，k 负下降",
+       copy:{badge:"k", cls:"", title:"k 决定直线往哪边斜",
+         body:"k > 0 时，x 变大 y 也变大，直线往上；k < 0 时，x 变大 y 变小，直线往下。k 是直线的方向。",
+         take:"k 定方向：正升负降。"}},
+      {id:"intercept", no:"04", title:"b 管起点", invention:"b 的意义", mini:"b 是 y 轴上的起点",
+       copy:{badge:"b", cls:"", title:"b 让整条直线上下平移",
+         body:"k 不变，只改 b，直线的倾斜一点没变，只是整体上下移动。b 就是直线与 y 轴交点的纵坐标。",
+         take:"b 定起点：直线与 y 轴交在哪里。"}},
+      {id:"twopoints", no:"05", title:"两点定一条直线", invention:"待定系数", mini:"调 k 和 b，穿过两点",
+       copy:{badge:"2x+1", cls:"small", title:"两个点，就定死了 k 和 b",
+         body:"直线要同时穿过 (0,1) 和 (2,5)。调 k 到 2、b 到 1，两个点都落在线上，解析式就是 y=2x+1。",
+         take:"两点代入，k 和 b 就唯一了。"}},
+      {id:"root", no:"06", title:"交点就是方程的解", invention:"函数与方程", mini:"直线碰 x 轴，解就出来了",
+       copy:{badge:"x=2", cls:"small", title:"直线和 x 轴的交点，就是方程的解",
+         body:"y=2x−4 与 x 轴交于 (2,0)，所以 2x−4=0 的解就是 x=2。方程的解，藏在图象的交点里。",
+         take:"与 x 轴交点的横坐标，就是方程的解。"}},
+      {id:"compare", no:"07", title:"谁在上面，谁更大", invention:"函数与不等式", mini:"交点分开两段，比大小",
+       copy:{badge:"x>3", cls:"small", title:"交点把图象分成两段",
+         body:"两条直线交于 x=3。左边 y₁ 在上，右边 y₂ 在上。所以 x>3 时，2x−2 > x+1。比大小，看谁在上面。",
+         take:"交点分界，谁在上方谁的值更大。"}}
+    ]
+  };
+  const N = STATION.levels.length;
+  const state = {completed:new Set(), current:null, data:{}, abort:null, variant:0};
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => STATION.levels.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  state.completed = loadProgress();
+
+  function setFeedback(html, cls){
+    const fb = $("#feedback");
+    if(!fb) return;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+    fb.innerHTML = html;
+  }
+  function passLevel(d, msg){
+    if(d.done) return;
+    d.done = true;
+    if(state.current){
+      state.completed.add(state.current);
+      saveProgress();
+      const tc = $(".tb-count");
+      if(tc) tc.textContent = state.completed.size + "/" + N;
+    }
+    setFeedback("<b>达标！</b>" + msg, "good");
+    $$(".step-pill").forEach(p => { p.classList.remove("on"); p.classList.add("done"); });
+    const stage = $(".stage");
+    if(stage) stage.classList.add("stage-pass");
+    const btn = $("#mainBtn");
+    if(btn){ btn.disabled = false; btn.textContent = "完成这一关 →"; }
+    requestAnimationFrame(() => { const fb = $("#feedback"); if(fb) fb.scrollIntoView({block:"nearest"}); });
+  }
+
+  function renderHome(){
+    if(state.abort) state.abort.abort();
+    state.current = null;
+    const colors = ["#35658F","#1D7F70","#74548C","#D94F2B","#4C7A43","#D99A12","#35658F"];
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">M</span> 数学发明家 / 一次函数站</div>
+          <span class="brand-tag">分层操作版 · 7 关</span>
+        </div>
+        <h1>一条直线，<br>能<em>预测</em>什么？</h1>
+        <p class="home-sub">没有选择题，也没有填空。拖输入、连直线、调 k 和 b、找交点，把一次函数一步一步亲手画出来。</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / N * 100}%"></div></div>
+          <span class="progress-label">已做出来 ${state.completed.size} / ${N}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 动手做</span><span class="ar">→</span>
+          <span><b>2</b> 看读数</span><span class="ar">→</span>
+          <span><b>3</b> 做达标</span>
+        </div>
+        <div class="map">
+          ${STATION.levels.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id)?"done":""} ${i===6?"wide":""}" data-id="${lv.id}" style="--sc:${colors[i]}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id)?"":"hollow"}">${state.completed.has(lv.id)?CHECK_ICON:""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">动手：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>`).join("")}
+        </div>
+        <div class="home-foot">
+          <span>7 关 · 深入版 · 不扣进度</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function openLevel(id){
+    state.current = id;
+    state.variant = 0;
+    state.data = {done:false};
+    renderLevel();
+  }
+  function nextLevelId(id){
+    const i = STATION.levels.findIndex(l => l.id === id);
+    return (i >= 0 && i < STATION.levels.length - 1) ? STATION.levels[i + 1].id : null;
+  }
+  function completeLevel(id){
+    state.completed.add(id);
+    saveProgress();
+    const lv = STATION.levels.find(l => l.id === id);
+    renderHome();
+    showCompletion(lv);
+  }
+  function showCompletion(lv){
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === N;
+    const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
+    const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
+    const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
+          <div class="comp-badge ${lv.copy.cls}">${lv.copy.badge}</div>
+          <h2>${lv.copy.title}</h2>
+          <p class="comp-body">${lv.copy.body}</p>
+          <div class="takeaway"><span>这说明什么</span><p>${lv.copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+          <button class="btn" id="compRetry">换个数字再来一次</button>
+          ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => { modalRoot.innerHTML = ""; if(next) openLevel(next); else renderHome(); });
+    $("#compRetry").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      state.current = lv.id;
+      state.variant = (state.variant || 0) + 1;
+      state.data = {done:false};
+      renderLevel();
+    });
+    const hb = $("#compHome"); if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+  const VIEWS = {};
+  function renderLevel(){
+    const lv = STATION.levels.find(l => l.id === state.current);
+    if(!lv){ renderHome(); return; }
+    if(state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const d = state.data;
+    const view = VIEWS[lv.id](d);
+    const hasSteps = view.steps && view.steps.length;
+    app.innerHTML = `
+      <div class="level screen-enter">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>第 ${STATION.no} 站 · 分层操作 · 第 ${lv.no} / ${String(N).padStart(2,"0")} 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/${N}</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.title}</span>
+              <span class="ops-chip">${hasSteps ? view.steps.length + " 个动作" : "动手操作"}</span>
+            </div>
+            <h2>${view.title}</h2>
+            <p id="missionText">${hasSteps ? view.steps[0].instruction : view.sub}</p>
+            ${hasSteps ? `<div class="step-strip" id="stepStrip">${view.steps.map((s,i)=>`
+              <span class="step-pill ${i===0?"on":""}" data-step="${i}"><b>${i+1}</b>${s.name}</span>${i<view.steps.length-1?'<span class="step-arrow">›</span>':""}
+            `).join("")}</div>` : ""}
+          </div>
+          <div class="stage">${view.stage}</div>
+          <div class="feedback" id="feedback">${view.lead}</div>
+        </div>
+        <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
+      </div>`;
+    const setStep = (idx, fb) => {
+      d.step = idx;
+      $$(".step-pill").forEach((p,i) => {
+        p.classList.toggle("done", i < idx);
+        p.classList.toggle("on", i === idx);
+      });
+      const mt = $("#missionText");
+      if(mt && hasSteps && view.steps[idx]) mt.innerHTML = view.steps[idx].instruction;
+      if(fb) setFeedback(fb, "");
+    };
+    $("#backBtn").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    view.bind(d, setStep);
+    padDraggables();
+    const btn = $("#mainBtn");
+    btn.onclick = () => { if(d.done) completeLevel(lv.id); };
+  }
+
+  const toSvg = (svg,e) => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  };
+
+  function gridLines(ox,oy,u){
+    const parts = [];
+    for(let i=-5;i<=5;i++){
+      parts.push(`<line x1="${ox+i*u}" y1="8" x2="${ox+i*u}" y2="242" stroke="rgba(37,33,27,.09)" stroke-width="1"/>`);
+      parts.push(`<line x1="8" y1="${oy-i*u}" x2="292" y2="${oy-i*u}" stroke="rgba(37,33,27,.09)" stroke-width="1"/>`);
+    }
+    parts.push(`<line x1="8" y1="${oy}" x2="292" y2="${oy}" stroke="rgba(37,33,27,.55)" stroke-width="1.5"/>`);
+    parts.push(`<line x1="${ox}" y1="8" x2="${ox}" y2="242" stroke="rgba(37,33,27,.55)" stroke-width="1.5"/>`);
+    parts.push(`<text x="288" y="${oy-5}" text-anchor="end" font-size="9" font-weight="800" fill="#7B7164">x</text>`);
+    parts.push(`<text x="${ox+6}" y="17" font-size="9" font-weight="800" fill="#7B7164">y</text>`);
+    for(let i=-5;i<=5;i++){
+      if(i===0) continue;
+      parts.push(`<text x="${ox+i*u}" y="${oy+11}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#A79A88">${i}</text>`);
+      parts.push(`<text x="${ox-4}" y="${oy-i*u+3}" text-anchor="end" font-size="7.5" font-weight="700" fill="#A79A88">${i}</text>`);
+    }
+    return parts.join("");
+  }
+
+  /* ================= 第 1 关：函数机器（3 个动作） ================= */
+  VIEWS.machine = function(d){
+    const STEPS = [
+      {name:"放 1", instruction:"把 <b>x = 1</b> 拖进输入口，看机器吐出什么。", go:"按住 1 号圆片，拖进左边的输入口。"},
+      {name:"放 2", instruction:"再放 <b>x = 2</b> 进去，输出会一样吗？", go:"拖 2 号圆片进输入口。"},
+      {name:"放 3", instruction:"最后放 <b>x = 3</b>，把三组结果凑齐。", go:"拖 3 号圆片进输入口。"}
+    ];
+    let step = 0, stepApi = null, drag = null;
+    const SLOT = {x:82, y:150};
+    const TOK = [{x:66,y:252},{x:160,y:252},{x:254,y:252}];
+
+    function snap(g, i){ g.setAttribute("transform", `translate(${SLOT.x-TOK[i].x},${SLOT.y-TOK[i].y})`); }
+    function reset(g, i){ g.setAttribute("transform", "translate(0,0)"); }
+    function bindToken(g, i){
+      let tx = 0, ty = 0, sx = 0, sy = 0, active = false;
+      g.addEventListener("pointerdown", e => {
+        if(d.done) return;
+        if(i !== step){ setFeedback(`先放第 ${step+1} 片。`, ""); return; }
+        e.preventDefault(); active = true; drag = i;
+        const p = toSvg($("#mcSvg"), e); sx = p.x; sy = p.y; tx = 0; ty = 0;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!active || d.done) return;
+        const p = toSvg($("#mcSvg"), e);
+        tx = clamp(p.x - sx, -200, 100); ty = clamp(p.y - sy, -240, 20);
+        g.setAttribute("transform", `translate(${tx},${ty})`);
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!active) return;
+        active = false;
+        const cx = TOK[i].x + tx, cy = TOK[i].y + ty;
+        if(Math.hypot(cx - SLOT.x, cy - SLOT.y) < 42){
+          snap(g, i);
+          const out = 2*(i+1)+1;
+          $("#mcOut").textContent = "y = " + out;
+          $("#mcIn").textContent = "x = " + (i+1);
+          $("#mcList").textContent = ["(1,3)","(1,3) (2,5)","(1,3) (2,5) (3,7)"][i];
+          $("#mcVal").textContent = "只有 " + out;
+          setFeedback(`输入 <b>${i+1}</b>，输出只有 <b>${out}</b>。一个 x 配一个 y。`, "good");
+          if(i === 2){ passLevel(d, "1→3，2→5，3→7，同一个 x 永远只得到一个 y。这种唯一对应的关系，就是函数。"); }
+          else{
+            step = i+1;
+            setTimeout(() => {
+              if(d.done) return;
+              reset(g, i);
+              $("#mcOut").textContent = "y = ?";
+              $("#mcIn").textContent = "x = ?";
+              stepApi(step, STEPS[step].go);
+            }, 650);
+          }
+        }else{
+          reset(g, i);
+          setFeedback("把圆片拖进左边虚线输入口，机器才会转起来。", "");
+        }
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => { active = false; reset(g, i); }, {signal:state.abort.signal});
+    }
+
+    return {
+      title:"一个 x 进去，只有一个 y 出来",
+      steps:STEPS,
+      stage:`<div class="panel">
+        <div class="panel-title">机器规则：y = 2x + 1</div>
+        <svg class="board-svg graph" id="mcSvg" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid meet" aria-label="函数机器">
+          <rect x="120" y="112" width="80" height="76" rx="10" fill="#25211B"/>
+          <text x="160" y="145" text-anchor="middle" font-size="12" font-weight="900" fill="#F8F3E8">机器</text>
+          <text x="160" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="#F7D98D">y = 2x + 1</text>
+          <circle cx="${SLOT.x}" cy="${SLOT.y}" r="32" fill="rgba(53,101,143,.1)" stroke="#35658F" stroke-width="1.6" stroke-dasharray="5 5"/>
+          <text id="mcIn" x="82" y="121" text-anchor="middle" font-size="10" font-weight="800" fill="#35658F">x = ?</text>
+          <circle cx="238" cy="150" r="32" fill="rgba(29,127,112,.1)" stroke="#1D7F70" stroke-width="1.6" stroke-dasharray="5 5"/>
+          <text id="mcOut" x="238" y="156" text-anchor="middle" font-size="13" font-weight="900" fill="#1D7F70">y = ?</text>
+          <text x="160" y="293" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7B7164" id="mcList">把圆片拖进左边虚线口</text>
+          <g id="tok0" style="cursor:grab"><circle cx="66" cy="252" r="26" fill="transparent"/><circle cx="66" cy="252" r="17" fill="#B9D3E8" stroke="#25211B" stroke-width="2"/><text x="66" y="257" text-anchor="middle" font-size="13" font-weight="900" fill="#25211B">1</text></g>
+          <g id="tok1" style="cursor:grab"><circle cx="160" cy="252" r="26" fill="transparent"/><circle cx="160" cy="252" r="17" fill="#CFE8DC" stroke="#25211B" stroke-width="2"/><text x="160" y="257" text-anchor="middle" font-size="13" font-weight="900" fill="#25211B">2</text></g>
+          <g id="tok2" style="cursor:grab"><circle cx="254" cy="252" r="26" fill="transparent"/><circle cx="254" cy="252" r="17" fill="#EFD9B0" stroke="#25211B" stroke-width="2"/><text x="254" y="257" text-anchor="middle" font-size="13" font-weight="900" fill="#25211B">3</text></g>
+        </svg>
+        <div class="readout">
+          <span>输入一个 x</span>
+          <span>输出 <b class="bigv" id="mcVal" style="font-size:13px">唯一 y</b></span>
+        </div>
+      </div>`,
+      lead:"先按住 1 号圆片，拖进左边的输入口。",
+      bind(dd, setStep){
+        stepApi = setStep;
+        bindToken($("#tok0"), 0);
+        bindToken($("#tok1"), 1);
+        bindToken($("#tok2"), 2);
+      }
+    };
+  };
+
+  /* ================= 第 2 关：两点连直线（2 个动作） ================= */
+  VIEWS.plot = function(d){
+    const OX = 150, OY = 125, U = 24;
+    const GX = x => OX + U*x, GY = y => OY - U*y;
+    const A = {x:-2, y:-1}, B = {x:2, y:3};
+    const STEPS = [
+      {name:"拉左端", instruction:"把直线的左端点拖到 <b>A(–2, –1)</b> 这个点上。", go:"按住左边圆点，拖到 A 点。"},
+      {name:"拉右端", instruction:"再把右端点拖到 <b>B(2, 3)</b>，两个点就定住一条直线。", go:"按住右边圆点，拖到 B 点。"}
+    ];
+    let step = 0, stepApi = null, drag = null;
+    let L = {x:-4, y:-3}, R = {x:4, y:4};
+
+    function draw(){
+      $("#plLine").setAttribute("x1", GX(L.x)); $("#plLine").setAttribute("y1", GY(L.y));
+      $("#plLine").setAttribute("x2", GX(R.x)); $("#plLine").setAttribute("y2", GY(R.y));
+      $("#plLA").setAttribute("cx", GX(L.x)); $("#plLA").setAttribute("cy", GY(L.y));
+      $("#plRA").setAttribute("cx", GX(R.x)); $("#plRA").setAttribute("cy", GY(R.y));
+      $("#plH1").setAttribute("transform", `translate(${GX(L.x)},${GY(L.y)})`);
+      $("#plH2").setAttribute("transform", `translate(${GX(R.x)},${GY(R.y)})`);
+      $("#plH1").style.opacity = step === 0 ? 1 : .35;
+      $("#plH2").style.opacity = step === 1 ? 1 : .5;
+      const k = (R.y - L.y) / (R.x - L.x);
+      $("#plRead").textContent = `A(–2, –1)、B(2, 3)，k = ${Number.isFinite(k) ? k.toFixed(2) : "?"}`;
+    }
+    function onDown(which, e){
+      if(d.done) return;
+      if(which !== step){ setFeedback(which === 0 ? "先把左端点拖到 A。" : "先拖左端点，再拖右端点。", ""); return; }
+      e.preventDefault(); drag = which;
+    }
+    function onMove(e){
+      if(drag === null || d.done) return;
+      const p = toSvg($("#plSvg"), e);
+      const x = clamp(Math.round((p.x - OX)/U), -5, 5);
+      const y = clamp(Math.round((OY - p.y)/U), -5, 5);
+      if(drag === 0) L = {x,y}; else R = {x,y};
+      draw();
+      setFeedback(`现在端点在第 (${x}, ${y}) 格。`, "");
+    }
+    function onUp(){
+      if(drag === null) return;
+      const which = drag; drag = null;
+      const t = which === 0 ? A : B;
+      const cur = which === 0 ? L : R;
+      if(cur.x === t.x && cur.y === t.y){
+        if(which === 0){
+          setFeedback("<b>A 点对准了</b>，再拖右端到 B。", "good");
+          step = 1; stepApi(1, STEPS[1].go); draw();
+        }else{
+          $("#plDone").style.opacity = "1";
+          setFeedback("<b>直线穿过两个点</b>：y = x + 1。", "good");
+          passLevel(d, "A(–2,–1) 和 B(2,3) 都在这条直线上，它的解析式就是 y = x + 1。两点定一条直线。");
+        }
+      }else{
+        setFeedback(which === 0 ? "左端点还没对准 A(–2, –1)。" : "右端点还没对准 B(2, 3)。", "");
+      }
+    }
+
+    return {
+      title:"两个点，拉出一条直线",
+      steps:STEPS,
+      stage:`<div class="panel">
+        <svg class="board-svg graph" id="plSvg" viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet" aria-label="拖动直线穿过两个点">
+          ${gridLines(OX,OY,U)}
+          <circle cx="${GX(A.x)}" cy="${GY(A.y)}" r="4" fill="#D94F2B"/>
+          <text x="${GX(A.x)-7}" y="${GY(A.y)+16}" text-anchor="end" font-size="10" font-weight="900" fill="#D94F2B">A</text>
+          <circle cx="${GX(B.x)}" cy="${GY(B.y)}" r="4" fill="#D94F2B"/>
+          <text x="${GX(B.x)+7}" y="${GY(B.y)-7}" font-size="10" font-weight="900" fill="#D94F2B">B</text>
+          <line id="plLine" x1="0" y1="0" x2="0" y2="0" stroke="#35658F" stroke-width="3" stroke-linecap="round"/>
+          <circle id="plLA" r="4" fill="#35658F"/>
+          <circle id="plRA" r="4" fill="#35658F"/>
+          <g id="plH1" style="cursor:grab"><circle r="28" fill="transparent"/><circle r="9" fill="#D99A12" stroke="#25211B" stroke-width="2"/></g>
+          <g id="plH2" style="cursor:grab"><circle r="28" fill="transparent"/><circle r="9" fill="#D99A12" stroke="#25211B" stroke-width="2"/></g>
+          <g id="plDone" opacity="0" pointer-events="none">
+            <text x="150" y="232" text-anchor="middle" font-size="11" font-weight="900" fill="#1D7F70">y = x + 1 穿过两个点</text>
+          </g>
+        </svg>
+        <div class="readout">
+          <span id="plRead">A(–2, –1)、B(2, 3)</span>
+          <span><b class="bigv" id="plK" style="font-size:12px">y = kx + b</b></span>
+        </div>
+        <div class="mini-caption">点对准格子，直线自动接住</div>
+      </div>`,
+      lead:"按住左边圆点，拖到 A 点。",
+      bind(dd, setStep){
+        stepApi = setStep;
+        $("#plH1").addEventListener("pointerdown", e => onDown(0, e), {signal:state.abort.signal});
+        $("#plH2").addEventListener("pointerdown", e => onDown(1, e), {signal:state.abort.signal});
+        window.addEventListener("pointermove", onMove, {signal:state.abort.signal});
+        window.addEventListener("pointerup", onUp, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { drag = null; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+/* ================= 第 3 关：k 管方向（2 个动作） ================= */
+  VIEWS.slope = function(d){
+    const OX = 150, OY = 125, U = 24, PX = 2;
+    const v = (state.variant || 0) % 2;
+    const K1 = v ? -2 : -1, K2 = v ? 1 : 2;
+    const STEPS = [
+      {name:"拖成下降", instruction:"把黄点往下拖，让直线 <b>往下斜</b>（k < 0）。", go:"按住黄点，往下拖。"},
+      {name:"拖成上升", instruction:"再把黄点往上拖，让直线 <b>往上斜</b>（k = 2）。", go:"按住黄点，往上拖到 k = 2。"}
+    ];
+    let step = 0, k = 1, stepApi = null, drag = false, busy = false;
+
+    function draw(){
+      const y1 = -k*5.5, y2 = k*5.5;
+      $("#slLine").setAttribute("x1", OX - U*5.5); $("#slLine").setAttribute("y1", OY + U*k*5.5);
+      $("#slLine").setAttribute("x2", OX + U*5.5); $("#slLine").setAttribute("y2", OY - U*k*5.5);
+      $("#slDot").setAttribute("cx", OX + U*PX); $("#slDot").setAttribute("cy", OY - U*k*PX);
+      $("#slH").setAttribute("transform", `translate(${OX + U*PX},${OY - U*k*PX})`);
+      $("#slK").textContent = "k = " + k;
+      $("#slDir").textContent = k > 0 ? "x 变大，y 也变大" : (k < 0 ? "x 变大，y 变小" : "y 不变");
+      $("#slSign").textContent = k > 0 ? "上升 ↗" : (k < 0 ? "下降 ↘" : "水平 →");
+    }
+    function check(){
+      if(step === 0 && k === K1){
+        busy = true; drag = false;
+        setFeedback(`<b>k = ${k}</b>，直线往下斜：x 越大，y 越小。`, "good");
+        setTimeout(() => {
+          if(d.done) return;
+          busy = false; step = 1;
+          $("#slChip").textContent = `目标：k = ${K2}`;
+          stepApi(1, STEPS[1].go); draw();
+        }, 650);
+      }else if(step === 1 && k === K2){
+        drag = false;
+        setFeedback(`<b>k = ${K2}</b>，直线往上斜。k 的正负，就是直线的方向。`, "good");
+        passLevel(d, "k > 0 时 y 随 x 增大而增大，直线上升；k < 0 时 y 随 x 增大而减小，直线下降。");
+      }
+    }
+
+    return {
+      title:"拖一拖，直线跟着转",
+      steps:STEPS,
+      stage:`<div class="panel">
+        <div class="target-chip" id="slChip">目标：k = ${K1}</div>
+        <svg class="board-svg graph" id="slSvg" viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet" aria-label="拖动直线看 k 的正负">
+          ${gridLines(OX,OY,U)}
+          <line id="slLine" x1="0" y1="0" x2="0" y2="0" stroke="#1D7F70" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${OX}" cy="${OY}" r="3.5" fill="#25211B"/>
+          <circle id="slDot" r="5" fill="#1D7F70"/>
+          <g id="slH" style="cursor:grab"><circle r="28" fill="transparent"/><circle r="9" fill="#D99A12" stroke="#25211B" stroke-width="2"/></g>
+        </svg>
+        <div class="readout">
+          <span><b id="slK">k = 1</b></span>
+          <span id="slDir">x 变大，y 也变大</span>
+        </div>
+        <div class="live-formula" id="slSign" style="font-size:12px;color:#7B7164;">上升 ↗</div>
+      </div>`,
+      lead:"按住黄点，先把它往下拖。",
+      bind(dd, setStep){
+        stepApi = setStep;
+        $("#slH").addEventListener("pointerdown", e => { if(dd.done || busy) return; e.preventDefault(); drag = true; }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done || busy) return;
+          const p = toSvg($("#slSvg"), e);
+          k = clamp(Math.round((OY - p.y) / (U*PX) * 2) / 2, -2, 2.5);
+          draw();
+          if(!(step === 0 && k === K1) && !(step === 1 && k === K2)){
+            setFeedback(`现在 k = ${k}，${k > 0 ? "直线往上斜" : (k < 0 ? "直线往下斜" : "直线是平的")}。`, "");
+          }
+          check();
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { drag = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { drag = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第 4 关：b 管起点（2 个动作） ================= */
+  VIEWS.intercept = function(d){
+    const OX = 150, OY = 125, U = 24;
+    const v = (state.variant || 0) % 2;
+    const B1 = v ? -3 : 3, B2 = v ? 2 : -2;
+    const STEPS = [
+      {name:"拖到 b=3", instruction:"把黄点沿 y 轴上下拖，让 b 走到 <b>3</b>。", go:"按住黄点，拖到 y 轴上方第 3 格。"},
+      {name:"拖到 b=−2", instruction:"再拖到 <b>b = −2</b>，看直线只是整体上下移动。", go:"按住黄点，往下拖到 −2。"}
+    ];
+    let step = 0, b = 0, stepApi = null, drag = false, busy = false;
+
+    function draw(){
+      $("#icLine").setAttribute("x1", OX - U*5.5); $("#icLine").setAttribute("y1", OY + U*(2*5.5 - b));
+      $("#icLine").setAttribute("x2", OX + U*5.5); $("#icLine").setAttribute("y2", OY - U*(2*5.5 + b));
+      $("#icDot").setAttribute("cx", OX); $("#icDot").setAttribute("cy", OY - U*b);
+      $("#icH").setAttribute("transform", `translate(${OX},${OY - U*b})`);
+      $("#icB").textContent = "b = " + b;
+      $("#icForm").textContent = "y = 2x " + (b >= 0 ? "+ " + b : "− " + Math.abs(b));
+      $("#icPt").textContent = `与 y 轴交于 (0, ${b})`;
+    }
+    function check(){
+      if(step === 0 && b === B1){
+        busy = true; drag = false;
+        setFeedback(`<b>b = ${B1}</b>，直线整条往上挪了。`, "good");
+        setTimeout(() => {
+          if(d.done) return;
+          busy = false; step = 1;
+          $("#icChip").textContent = `目标：b = ${B2}`;
+          stepApi(1, STEPS[1].go); draw();
+        }, 650);
+      }else if(step === 1 && b === B2){
+        drag = false;
+        setFeedback(`<b>b = ${B2}</b>，斜率没变，只是起点变了。`, "good");
+        passLevel(d, "b 是直线与 y 轴交点的纵坐标。k 不变、只改 b，直线只是整体上下平移。");
+      }
+    }
+
+    return {
+      title:"b 一变，直线整体搬家",
+      steps:STEPS,
+      stage:`<div class="panel">
+        <div class="target-chip" id="icChip">目标：b = ${B1}</div>
+        <svg class="board-svg graph" id="icSvg" viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet" aria-label="拖动直线看 b 的平移">
+          ${gridLines(OX,OY,U)}
+          <line id="icLine" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="3" stroke-linecap="round"/>
+          <circle id="icDot" r="5" fill="#D94F2B"/>
+          <g id="icH" style="cursor:grab"><circle r="28" fill="transparent"/><circle r="9" fill="#D99A12" stroke="#25211B" stroke-width="2"/></g>
+        </svg>
+        <div class="readout">
+          <span><b id="icB">b = 0</b></span>
+          <span id="icPt">与 y 轴交于 (0, 0)</span>
+        </div>
+        <div class="live-formula" id="icForm" style="font-size:14px;">y = 2x + 0</div>
+      </div>`,
+      lead:"按住 y 轴上的黄点上下拖。",
+      bind(dd, setStep){
+        stepApi = setStep;
+        $("#icH").addEventListener("pointerdown", e => { if(dd.done || busy) return; e.preventDefault(); drag = true; }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done || busy) return;
+          const p = toSvg($("#icSvg"), e);
+          b = clamp(Math.round((OY - p.y)/U), -4, 4);
+          draw();
+          if(!(step === 0 && b === B1) && !(step === 1 && b === B2)){
+            setFeedback(`现在 b = ${b}，直线与 y 轴交于 (0, ${b})。`, "");
+          }
+          check();
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { drag = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { drag = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第 5 关：两点定直线（2 个动作） ================= */
+  VIEWS.twopoints = function(d){
+    const OX = 150, OY = 120, U = 18;
+    const A = {x:0, y:1}, B = {x:2, y:5};
+    const STEPS = [
+      {name:"调 k", instruction:"拖 k 的滑块，让直线的 <b>倾斜对准</b>两个点。", go:"把 k 从 1 拖到 2。"},
+      {name:"调 b", instruction:"再拖 b 的滑块，让直线同时穿过 <b>A 和 B</b>。", go:"把 b 从 0 拖到 1。"}
+    ];
+    let step = 0, k = 1, b = 0, stepApi = null, busy = false;
+
+    function draw(){
+      $("#tpLine").setAttribute("x1", OX - U*6); $("#tpLine").setAttribute("y1", OY + U*(k*6 - b));
+      $("#tpLine").setAttribute("x2", OX + U*6); $("#tpLine").setAttribute("y2", OY - U*(k*6 + b));
+      const okA = Math.abs(k*A.x + b - A.y) < 0.01;
+      const okB = Math.abs(k*B.x + b - B.y) < 0.01;
+      $("#tpDotA").setAttribute("fill", okA ? "#1D7F70" : "#D94F2B");
+      $("#tpDotB").setAttribute("fill", okB ? "#1D7F70" : "#D94F2B");
+      $("#tpEq").textContent = `y = ${k}x ${b >= 0 ? "+ " + b : "− " + Math.abs(b)}`;
+      $("#tpA").textContent = okA ? "A 在线上 ✓" : "A 还不在线上";
+      $("#tpB").textContent = okB ? "B 在线上 ✓" : "B 还不在线上";
+      $("#tpK").textContent = k; $("#tpBv").textContent = b;
+    }
+    function check(){
+      if(step === 0 && k === 2){
+        busy = true;
+        setFeedback("<b>k = 2</b>，直线方向对了。再调 b，让它整体上下移到两个点上。", "good");
+        setTimeout(() => {
+          if(d.done) return;
+          busy = false; step = 1;
+          $("#tpBRange").disabled = false;
+          stepApi(1, STEPS[1].go);
+        }, 650);
+      }else if(step === 1 && k === 2 && b === 1){
+        setFeedback("<b>y = 2x + 1</b>，A、B 两个点都在线上。", "good");
+        passLevel(d, "把 A(0,1)、B(2,5) 代进 y=kx+b，解出 k=2、b=1。两个点，就把 k 和 b 定死了。");
+      }
+    }
+
+    return {
+      title:"调 k 调 b，穿过两个点",
+      steps:STEPS,
+      stage:`<div class="panel">
+        <div class="target-chip">目标：直线同时穿过 A(0,1) 和 B(2,5)</div>
+        <svg class="board-svg graphsm" id="tpSvg" viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet" aria-label="调 k 和 b 让直线穿过两点">
+          ${gridLines(OX,OY,U)}
+          <line id="tpLine" x1="0" y1="0" x2="0" y2="0" stroke="#74548C" stroke-width="3" stroke-linecap="round"/>
+          <circle id="tpDotA" cx="${OX+U*A.x}" cy="${OY-U*A.y}" r="5" fill="#D94F2B"/>
+          <text x="${OX+U*A.x-7}" y="${OY-U*A.y+15}" text-anchor="end" font-size="10" font-weight="900" fill="#D94F2B">A</text>
+          <circle id="tpDotB" cx="${OX+U*B.x}" cy="${OY-U*B.y}" r="5" fill="#D94F2B"/>
+          <text x="${OX+U*B.x+7}" y="${OY-U*B.y+12}" font-size="10" font-weight="900" fill="#D94F2B">B</text>
+        </svg>
+        <div class="range-grid">
+          <label for="tpKRange">k</label>
+          <input id="tpKRange" type="range" min="-3" max="3" step="1" value="1" aria-label="k">
+          <output id="tpK">1</output>
+          <label for="tpBRange">b</label>
+          <input id="tpBRange" type="range" min="-4" max="4" step="1" value="0" aria-label="b" disabled>
+          <output id="tpBv">0</output>
+        </div>
+        <div class="readout">
+          <span id="tpA">A 还不在线上</span>
+          <span id="tpB">B 还不在线上</span>
+        </div>
+        <div class="live-formula" id="tpEq" style="font-size:14px;">y = 1x + 0</div>
+      </div>`,
+      lead:"先拖 k，让方向对上两个点。",
+      bind(dd, setStep){
+        stepApi = setStep;
+        $("#tpKRange").addEventListener("input", e => {
+          if(dd.done || busy) return;
+          k = +e.target.value; draw(); check();
+        }, {signal:state.abort.signal});
+        $("#tpBRange").addEventListener("input", e => {
+          if(dd.done || busy) return;
+          b = +e.target.value; draw(); check();
+        }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+/* ================= 第 6 关：交点就是方程的解（2 个动作） ================= */
+  VIEWS.root = function(d){
+    const OX = 150, OY = 125, U = 24;
+    const STEPS = [
+      {name:"上下拖线", instruction:"上下拖直线，让它和 x 轴交在 <b>x = 2</b>。", go:"按住 y 轴上的黄点，把直线往下拖。"},
+      {name:"拖扫描线", instruction:"再把竖着的扫描线拖到交点，读出方程的解。", go:"按住底部的黄点，拖到 x = 2。"}
+    ];
+    let step = 0, b = 1, s = -3, stepApi = null, drag = null, busy = false;
+
+    function draw(){
+      $("#rtLine").setAttribute("x1", OX - U*5.5); $("#rtLine").setAttribute("y1", OY + U*(2*5.5 - b));
+      $("#rtLine").setAttribute("x2", OX + U*5.5); $("#rtLine").setAttribute("y2", OY - U*(2*5.5 + b));
+      $("#rtH").setAttribute("transform", `translate(${OX},${OY - U*b})`);
+      $("#rtScan").setAttribute("x1", OX + U*s); $("#rtScan").setAttribute("x2", OX + U*s);
+      $("#rtScanH").setAttribute("transform", `translate(${OX + U*s},232)`);
+      $("#rtX").textContent = "x = " + s;
+      const yv = 2*s + b;
+      $("#rtY").textContent = "y = " + yv;
+      $("#rtEq").textContent = `2x ${b >= 0 ? "+ " + b : "− " + Math.abs(b)} = 0`;
+      $("#rtH").style.opacity = step === 0 ? 1 : .35;
+      $("#rtScanH").style.opacity = step === 1 ? 1 : .35;
+      $("#rtCross").setAttribute("opacity", step === 1 && s === 2 ? 1 : 0);
+    }
+    function check(){
+      if(step === 0 && b === -4){
+        busy = true; drag = null;
+        setFeedback("<b>交点在 x = 2</b> 了。现在把扫描线拖过去，读出解。", "good");
+        setTimeout(() => {
+          if(d.done) return;
+          busy = false; step = 1;
+          $("#rtChip").textContent = "目标：把扫描线拖到交点";
+          stepApi(1, STEPS[1].go); draw();
+        }, 650);
+      }else if(step === 1 && s === 2){
+        drag = null;
+        setFeedback("<b>2×2 − 4 = 0</b>，所以方程 2x − 4 = 0 的解是 x = 2。", "good");
+        passLevel(d, "直线 y=2x−4 与 x 轴交于 (2,0)，交点横坐标 2 就是方程 2x−4=0 的解。");
+      }
+    }
+
+    return {
+      title:"直线碰到 x 轴，解就出来了",
+      steps:STEPS,
+      stage:`<div class="panel">
+        <div class="target-chip" id="rtChip">目标：让交点落在 x = 2</div>
+        <svg class="board-svg graph" id="rtSvg" viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet" aria-label="拖直线和扫描线找方程的解">
+          ${gridLines(OX,OY,U)}
+          <line id="rtLine" x1="0" y1="0" x2="0" y2="0" stroke="#35658F" stroke-width="3" stroke-linecap="round"/>
+          <line id="rtScan" x1="0" y1="10" x2="0" y2="232" stroke="#74548C" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle id="rtCross" cx="${OX+2*U}" cy="${OY}" r="6" fill="#D94F2B" opacity="0"/>
+          <g id="rtH" style="cursor:grab"><circle r="28" fill="transparent"/><circle r="9" fill="#D99A12" stroke="#25211B" stroke-width="2"/></g>
+          <g id="rtScanH" style="cursor:grab"><circle r="28" fill="transparent"/><rect x="-8" y="-8" width="16" height="16" rx="3" fill="#74548C" stroke="#25211B" stroke-width="2"/></g>
+        </svg>
+        <div class="readout">
+          <span id="rtEq">2x + 1 = 0</span>
+          <span><b class="bigv" id="rtX" style="font-size:14px">x = –3</b></span>
+        </div>
+        <div class="live-formula" id="rtY" style="font-size:12px;color:#7B7164;">y = –5</div>
+      </div>`,
+      lead:"按住 y 轴上的黄点，把直线往下拖。",
+      bind(dd, setStep){
+        stepApi = setStep;
+        const svg = $("#rtSvg");
+        $("#rtH").addEventListener("pointerdown", e => {
+          if(dd.done || busy || step !== 0){ if(step === 1) setFeedback("先让交点落在 x = 2，再来拖扫描线。", ""); return; }
+          e.preventDefault(); drag = "line";
+        }, {signal:state.abort.signal});
+        $("#rtScanH").addEventListener("pointerdown", e => {
+          if(dd.done || busy) return;
+          if(step === 0){ setFeedback("先把直线上下拖，让交点落在 x = 2。", ""); return; }
+          e.preventDefault(); drag = "scan";
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done || busy) return;
+          const p = toSvg(svg, e);
+          if(drag === "line"){
+            b = clamp(Math.round((OY - p.y)/U), -4, 4); draw();
+            if(b !== -4) setFeedback(`现在交点在 x = ${(-b/2).toFixed(1)}，继续拖到 x = 2。`, "");
+            check();
+          }else{
+            s = clamp(Math.round((p.x - OX)/U), -5, 5); draw();
+            if(s !== 2) setFeedback(s < 2 ? "继续往右拖，靠近交点。" : "过了，往回一点到 x = 2。", "");
+            check();
+          }
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { drag = null; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { drag = null; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  /* ================= 第 7 关：谁在上面谁更大（2 个动作） ================= */
+  VIEWS.compare = function(d){
+    const OX = 150, OY = 125, U = 18;
+    const STEPS = [
+      {name:"找交点", instruction:"拖扫描线，找到两条直线的 <b>交点</b>。", go:"按住底部黄点，把扫描线拖到 x = 3。"},
+      {name:"看右边", instruction:"继续往右拖，看交点右边哪条线在上面。", go:"把扫描线拖到 x = 5。"}
+    ];
+    let step = 0, s = -2, stepApi = null, drag = false, busy = false;
+
+    function draw(){
+      const y1 = s + 1, y2 = 2*s - 2;
+      $("#cpScan").setAttribute("x1", OX + U*s); $("#cpScan").setAttribute("x2", OX + U*s);
+      $("#cpScanH").setAttribute("transform", `translate(${OX + U*s},232)`);
+      $("#cpD1").setAttribute("cx", OX + U*s); $("#cpD1").setAttribute("cy", OY - U*y1);
+      $("#cpD2").setAttribute("cx", OX + U*s); $("#cpD2").setAttribute("cy", OY - U*y2);
+      $("#cpX").textContent = "x = " + s;
+      $("#cpY1").textContent = "y₁ = " + y1;
+      $("#cpY2").textContent = "y₂ = " + y2;
+      $("#cpWho").textContent = s < 3 ? "y₁ 在上" : (s > 3 ? "y₂ 在上" : "两条线一样高");
+      $("#cpWho").style.color = s < 3 ? "#35658F" : (s > 3 ? "#D94F2B" : "#1D7F70");
+    }
+    function check(){
+      if(step === 0 && s === 3){
+        busy = true; drag = false;
+        setFeedback("<b>交点在 x = 3</b>，两条线在这里一样高。继续往右。", "good");
+        setTimeout(() => {
+          if(d.done) return;
+          busy = false; step = 1;
+          $("#cpChip").textContent = "目标：把扫描线拖到 x = 5";
+          stepApi(1, STEPS[1].go); draw();
+        }, 650);
+      }else if(step === 1 && s === 5){
+        drag = false;
+        setFeedback("<b>x > 3 时 y₂ 在上面</b>，也就是 2x−2 > x+1。", "good");
+        passLevel(d, "两条直线交于 x=3。交点左边 y₁ 在上，右边 y₂ 在上。所以 x>3 时，2x−2 > x+1。");
+      }
+    }
+
+    return {
+      title:"交点把图象分成两段",
+      steps:STEPS,
+      stage:`<div class="panel">
+        <div class="target-chip" id="cpChip">目标：先找到两条线的交点</div>
+        <svg class="board-svg graph" id="cpSvg" viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet" aria-label="拖动扫描线比较两条直线">
+          ${gridLines(OX,OY,U)}
+          <line x1="${OX - U*5.5}" y1="${OY + U*(5.5 - 1)}" x2="${OX + U*5.5}" y2="${OY - U*(5.5 + 1)}" stroke="#35658F" stroke-width="2.6"/>
+          <line x1="${OX - U*5.5}" y1="${OY - U*(2*(-5.5) - 2)}" x2="${OX + U*5.5}" y2="${OY - U*(2*5.5 - 2)}" stroke="#D94F2B" stroke-width="2.6"/>
+          <line id="cpScan" x1="0" y1="10" x2="0" y2="232" stroke="#74548C" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle id="cpD1" r="6" fill="#35658F" stroke="#fff" stroke-width="1.5"/>
+          <circle id="cpD2" r="6" fill="#D94F2B" stroke="#fff" stroke-width="1.5"/>
+          <g id="cpScanH" style="cursor:grab"><circle r="28" fill="transparent"/><rect x="-8" y="-8" width="16" height="16" rx="3" fill="#74548C" stroke="#25211B" stroke-width="2"/></g>
+        </svg>
+        <div style="display:flex;justify-content:center;gap:14px;font-size:9.5px;font-weight:800;margin-top:2px;">
+          <span style="color:#35658F">━ y₁ = x + 1</span>
+          <span style="color:#D94F2B">━ y₂ = 2x − 2</span>
+        </div>
+        <div class="readout">
+          <span id="cpWho">y₁ 在上</span>
+          <span><b class="bigv" id="cpX" style="font-size:14px">x = –2</b></span>
+        </div>
+        <div class="live-formula" style="font-size:11.5px;color:#7B7164;"><span id="cpY1">y₁ = –1</span>　·　<span id="cpY2">y₂ = –6</span></div>
+      </div>`,
+      lead:"按住底部黄点，把扫描线往右拖。",
+      bind(dd, setStep){
+        stepApi = setStep;
+        $("#cpScanH").addEventListener("pointerdown", e => {
+          if(dd.done || busy) return; e.preventDefault(); drag = true;
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointermove", e => {
+          if(!drag || dd.done || busy) return;
+          const p = toSvg($("#cpSvg"), e);
+          s = clamp(Math.round((p.x - OX)/U), -5, 5);
+          draw();
+          if(!(step === 0 && s === 3) && !(step === 1 && s === 5)){
+            setFeedback(s < 3 ? "扫描线在交点左边：y₁ 更高。" : (s > 3 ? "扫描线在交点右边：y₂ 更高。" : "已经到交点，继续往右。"), "");
+          }
+          check();
+        }, {signal:state.abort.signal});
+        window.addEventListener("pointerup", () => { drag = false; }, {signal:state.abort.signal});
+        window.addEventListener("pointercancel", () => { drag = false; }, {signal:state.abort.signal});
+        draw();
+      }
+    };
+  };
+
+  renderHome();
+})();
+</script>
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage) return;
+    const wide = window.innerWidth >= 960;
+    const maxH = Math.min(sc.clientHeight * (wide ? 0.72 : 0.58), 640);
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const availH = Math.max(240, sc.clientHeight - 24);
+    svgs.forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if(!vb || !vb.width || !vb.height) return;
+      const ratio = vb.width / vb.height;
+      let w = Math.min(availW, maxH * ratio);
+      let h = w / ratio;
+      for(let i = 0; i < 2; i++){
+        svg.style.width = w.toFixed(1) + "px";
+        svg.style.height = h.toFixed(1) + "px";
+        svg.style.maxHeight = "none";
+        const over = stage.scrollHeight - availH;
+        if(over <= 2 || h <= 220) break;
+        h = Math.max(220, h - over - 12);
+        w = h * ratio;
+      }
+    });
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

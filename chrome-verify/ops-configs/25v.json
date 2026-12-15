@@ -1,0 +1,48 @@
+{
+  "levels": {
+    "events": {
+      "actions": [
+        {"type":"drag","fromSel":".evCard[data-card='0']","to":[57,229],"wait":850},
+        {"type":"drag","fromSel":".evCard[data-card='1']","to":[157,229],"wait":850},
+        {"type":"drag","fromSel":".evCard[data-card='2']","to":[257,229],"wait":500}
+      ]
+    },
+    "line": {
+      "actions": [
+        {"type":"drag","fromSel":".lnCard[data-card='0']","to":[40,158],"wait":850},
+        {"type":"drag","fromSel":".lnCard[data-card='1']","to":[280,158],"wait":850},
+        {"type":"drag","fromSel":".lnCard[data-card='2']","to":[160,158],"wait":500}
+      ]
+    },
+    "spinner": {
+      "actions": [
+        {"type":"drag","fromSel":"#spBound","to":[231,193],"wait":1200},
+        {"type":"drag","from":[210,90],"to":[240,60],"wait":1300}
+      ]
+    },
+    "bag": {
+      "actions": [
+        {"type":"drag","fromSel":".bagBall[data-ball='2']","to":[160,255],"wait":900},
+        {"type":"drag","fromSel":".bagBall[data-ball='3']","to":[160,255],"wait":500}
+      ]
+    },
+    "draw": {
+      "actions": [
+        {"type":"drag","fromSel":".drawBall[data-ball='0']","to":[244,88],"wait":900},
+        {"type":"drag","fromSel":".drawBall[data-ball='1']","to":[244,150],"wait":600}
+      ]
+    },
+    "toss": {
+      "actions": [
+        {"type":"drag","fromSel":"#tossKnob","to":[44,117],"wait":900},
+        {"type":"drag","fromSel":"#tossKnob","to":[44,224],"wait":700}
+      ]
+    },
+    "fair": {
+      "actions": [
+        {"type":"drag","fromSel":"#fairBound","to":[160,213],"wait":1200},
+        {"type":"drag","from":[205,80],"to":[235,50],"wait":1300}
+      ]
+    }
+  }
+}

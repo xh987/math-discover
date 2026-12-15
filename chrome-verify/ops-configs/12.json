@@ -1,0 +1,64 @@
+{
+  "levels": {
+    "letter": {
+      "mis": {"type":"drag","fromSel":"#bar1","to":[160,160],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#bar1","to":[160,87],"wait":900},
+        {"type":"drag","fromSel":"#stamp","to":[160,87],"wait":900}
+      ],
+      "notes": "用字母表示数：一根进轨，再盖 ×3"
+    },
+    "value": {
+      "mis": {"type":"drag","fromSel":"#disc1","to":[160,45],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#disc1","to":[160,82],"wait":900},
+        {"type":"drag","fromSel":"#disc2","to":[160,82],"wait":900}
+      ],
+      "notes": "代入求值：两次把数装进字母槽"
+    },
+    "like": {
+      "mis": {"type":"drag","fromSel":"#g2","to":[160,160],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#g2","to":[64,48],"wait":900},
+        {"type":"drag","fromSel":"#g4","to":[70,138],"wait":900},
+        {"type":"drag","fromSel":"#g6","to":[70,196],"wait":900}
+      ],
+      "notes": "合并同类项：同款叠一起，异款分开"
+    },
+    "bracket": {
+      "mis": {"type":"drag","fromSel":"#stampA","to":[160,120],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#stampA","to":[83,69],"wait":900},
+        {"type":"drag","fromSel":"#stampB","to":[83,182],"wait":900}
+      ],
+      "notes": "去括号：×2 和 ×(−1) 各盖一次"
+    },
+    "polyAdd": {
+      "mis": {"type":"drag","fromSel":"#pBracket","to":[94,120],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#pBracket","to":[94,208],"wait":900},
+        {"type":"drag","fromSel":"#p3","to":[79,61],"wait":900},
+        {"type":"drag","fromSel":"#p4","to":[183,61],"wait":900}
+      ],
+      "notes": "整式加法：打开括号，合并 x 和数"
+    },
+    "polySub": {
+      "mis": {"type":"drag","fromSel":"#minusCard","to":[160,120],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#minusCard","to":[230,208],"wait":900},
+        {"type":"drag","fromSel":"#s3","to":[79,61],"wait":900},
+        {"type":"drag","fromSel":"#s4","to":[186,61],"wait":900}
+      ],
+      "notes": "整式减法：减号进括号，每一项变号"
+    },
+    "perimeter": {
+      "mis": {"type":"drag","fromSel":"#longCard","to":[160,120],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#longCard","to":[160,42],"wait":900},
+        {"type":"drag","fromSel":"#wideCard","to":[66,94],"wait":900},
+        {"type":"drag","fromSel":"#perCard","to":[160,98],"wait":900}
+      ],
+      "notes": "周长：贴长、贴宽、沿边走一圈"
+    }
+  }
+}

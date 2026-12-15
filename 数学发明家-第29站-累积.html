@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第29站 累积</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#E7A81E; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:#1D7F70;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.12em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  .home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);}
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--teal);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:33px;line-height:1.12;letter-spacing:-.02em;margin:11px 0 6px;font-weight:900;
+  }
+  .home h1 em{color:var(--teal);font-style:normal;}
+  .home-sub{font-size:12px;line-height:1.58;color:#4C453A;margin:0;max-width:315px;}
+  .home-progress{margin-top:11px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+  .station{
+    position:relative;min-height:92px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--teal));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 9px 7px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:76px;}
+  .station:nth-child(even){transform:translateY(11px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(13px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#EDF6F3;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--teal));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--teal));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  .level{height:100%;display:flex;flex-direction:column;--accent:#1D7F70;}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .rounds{display:flex;gap:5px;align-items:center;}
+  .rounds i{
+    width:7px;height:7px;border-radius:50%;border:1.5px solid var(--accent);
+    background:transparent;display:block;
+  }
+  .rounds i.on{background:var(--accent);}
+  .rounds i.now{box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);}
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:23px;line-height:1.25;margin:4px 0 4px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:12.5px;line-height:1.63;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .stage{margin-top:11px;}
+  .feedback{
+    margin-top:10px;min-height:48px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:8px 10px;font-size:11.8px;line-height:1.58;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  .viz{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:10px 11px;
+  }
+  .eq{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:19px;font-weight:700;text-align:center;line-height:1.65;letter-spacing:.01em;padding:2px 0;
+  }
+  .eq small{display:block;font-family:"PingFang SC","Hiragino Sans GB",sans-serif;font-size:10px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:2px;}
+
+  .slab{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none;}
+  .mini-lab{font-size:8.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);margin:2px 0 3px;}
+  .readouts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .chip{font-size:10px;font-weight:800;border:1.5px solid rgba(37,33,27,.28);border-radius:7px;background:#fff;padding:3px 6px;color:#4C453A;}
+  .chip b{color:var(--accent);font-size:11px;}
+  .chip.hot{background:#E5F1EA;border-color:var(--teal);}
+  .goal{
+    font-size:10.5px;font-weight:800;color:#4C453A;margin-top:7px;
+    background:#FFF3D6;border:1.5px dashed rgba(29,127,112,.55);border-radius:8px;padding:6px 8px;line-height:1.5;
+  }
+  .goal b{color:var(--teal);}
+  .ctl{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;font-weight:800;color:var(--muted);}
+  .ctl input[type=range]{flex:1;accent-color:var(--accent);height:44px;}
+  .ctl .val{min-width:48px;text-align:right;color:var(--accent);font-size:12px;}
+  .segs{display:flex;gap:6px;margin-top:8px;}
+  .seg{flex:1;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:11px;font-weight:800;padding:7px 4px;cursor:pointer;box-shadow:0 2px 0 var(--ink);}
+  .seg:active{transform:translateY(2px);box-shadow:none;}
+  .seg.on{background:var(--accent);color:#fff;}
+  .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .badge2{font-size:9.5px;font-weight:800;border:1.5px dashed rgba(37,33,27,.28);border-radius:999px;padding:3px 8px;color:var(--muted);}
+  .badge2.on{background:#E5F1EA;border-style:solid;border-color:var(--teal);color:#196355;}
+
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:19px 18px 16px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    width:84px;height:84px;margin:10px auto 9px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:22px;font-weight:700;
+    line-height:1;font-family:"Songti SC","STSong",serif;
+  }
+  .completion h2{font-size:22px;margin:0 0 7px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:12px;line-height:1.65;color:#4A4338;margin:0 0 11px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:8px 10px;text-align:left;margin-bottom:13px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  .why-block{
+    margin-top:9px;border:1.5px solid rgba(37,33,27,.22);border-left:4px solid var(--accent);
+    border-radius:8px;background:#FFF9E8;padding:8px 10px;
+  }
+  .why-block span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:3px;}
+  .why-block p{margin:0;font-size:11.5px;line-height:1.6;color:#3D372E;font-weight:700;}
+  .why-again{
+    margin-top:7px;border:1.5px dashed rgba(37,33,27,.5);border-radius:8px;background:transparent;
+    min-height:44px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;color:var(--ink);
+    box-shadow:0 2px 0 rgba(37,33,27,.25);
+  }
+  .why-again:active{transform:translateY(2px);box-shadow:none;}
+  .modal-why{
+    border:1.5px solid rgba(37,33,27,.3);border-left:4px solid var(--accent,#1D7F70);
+    border-radius:9px;background:#FFF9E8;padding:7px 9px;text-align:left;margin:0 0 10px;
+  }
+  .modal-why span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .modal-why p{margin:0;font-size:11px;line-height:1.55;color:#3D3730;font-weight:700;}
+  .completion .btn.why-modal{box-shadow:none;border-width:1.5px;background:transparent;border-style:dashed;min-height:44px;font-size:11.5px;}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .rounds{gap:8px;}
+    .rounds i{width:11px;height:11px;border-width:2px;}
+    .mission h2{font-size:clamp(27px,2.6vw,36px);margin:6px 0 7px;}
+    .mission p{font-size:15.5px;line-height:1.65;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .viz{padding:16px 20px;border-radius:16px;}
+    .viz-lab{font-size:12px;margin-bottom:8px;}
+    .mini-lab{font-size:11.5px;margin:2px 0 4px;}
+    .eq{font-size:26px;}
+    .eq small{font-size:13px;}
+    .slab{max-height:min(52vh,560px);}
+    .readouts{gap:8px;margin-top:10px;}
+    .chip{font-size:13px;padding:5px 10px;border-radius:9px;}
+    .chip b{font-size:15px;}
+    .goal{font-size:14px;margin-top:10px;padding:9px 12px;line-height:1.55;}
+    .ctl{gap:12px;margin-top:12px;font-size:13px;}
+    .ctl input[type=range]{height:56px;touch-action:none;}
+    .ctl .val{min-width:74px;font-size:16px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:32px;margin-top:-12.5px;border:2px solid var(--ink);border-radius:8px;background:var(--yellow);box-shadow:0 2px 0 var(--ink);}
+    .segs{gap:10px;margin-top:12px;}
+    .seg{min-height:52px;font-size:14px;border-radius:11px;}
+    .badges{gap:8px;margin-top:10px;}
+    .badge2{font-size:12.5px;padding:4px 11px;}
+    .pairboard{gap:14px;margin-top:8px;}
+    .paircol{gap:10px;}
+    .plabel{font-size:12px;}
+    .pcard{min-height:58px;font-size:16px;border-radius:11px;}
+    .why-block{margin-top:14px;padding:11px 14px;}
+    .why-block span{font-size:10px;}
+    .why-block p{font-size:14px;}
+    .why-again{min-height:52px;font-size:13.5px;padding:8px 14px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{width:106px;height:106px;font-size:28px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .modal-why span{font-size:10px;}
+    .modal-why p{font-size:13.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.viz{width:100%;}
+    .slab{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+
+  const STORE_KEY = "math-inventor-station-29-v1";
+  const STATION = {
+    no:"29", short:"累积",
+    q:"把一点点<br><em>加起来</em>是什么？",
+    sub:"一片不规则的面积，可以先切成很多小条，再把小条一条条加起来。这一站，我们让“加”从粗略变得越来越精确。"
+  };
+
+  const LEVELS = [
+    {id:"bars",  no:"01", title:"一条一条加起来", tag:"切成小矩形", invention:"求和逼近", color:"#1D7F70", badge:"Σ", mini:"矩形越多，和越接近真面积"},
+    {id:"left",  no:"02", title:"左端点还是右端点", tag:"从哪边量高", invention:"上和与下和", color:"#35658F", badge:"L / R", mini:"两组和把真面积夹在中间"},
+    {id:"area",  no:"03", title:"面积变成函数", tag:"从 0 累到 x", invention:"累积函数", color:"#D94F2B", badge:"A(x)", mini:"终点一动，累积跟着变"},
+    {id:"dist",  no:"04", title:"速度的累积是路程", tag:"v–t 图下的面积", invention:"面积就是路程", color:"#74548C", badge:"t²", mini:"速度乘时间，一段段加起来"},
+    {id:"sign",  no:"05", title:"面积也会抵消", tag:"轴上方与下方", invention:"净面积", color:"#4C7A43", badge:"+ −", mini:"在轴下方，累积是负的"}
+  ];
+
+  const COPY = {
+    bars:{title:"你用小矩形量出了面积", body:"把曲线下的区域切成 n 条细长矩形，把面积一条条加起来。n 越大，矩形越细，和越接近真正的面积 1/3。", take:"切细、相加，就能逼近面积。"},
+    left:{title:"你找到了上和与下和", body:"同一个 n，用左端点量偏高，用右端点量偏低，真面积被夹在两个和之间。n 越大，两边的差距越小。", take:"一个偏大、一个偏小，真值夹在中间。"},
+    area:{title:"你把面积看成了函数", body:"从 0 累积到 x，面积 A(x) = x³/3 随 x 一起长大。每移动一下终点，累积就多出薄薄一条。", take:"累积到哪，面积就到哪。"},
+    dist:{title:"你用面积算出了路程", body:"速度 v = 2t 时，v–t 图下的三角形面积就是路程。到 t = 3 秒，面积是 9，路程就是 9 米。", take:"速度图下的面积，就是走过的路程。"},
+    sign:{title:"你分清了净面积和总面积", body:"x 轴下方的面积算负的。净面积正负抵消，总面积只算大小。同一个区域，两种读法给出两个数。", take:"轴下为负，净面积会抵消。"}
+  };
+
+  const state = {completed:new Set(), current:null, round:0, data:{}};
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => LEVELS.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  state.completed = loadProgress();
+
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const levelById = id => LEVELS.find(l => l.id === id);
+
+  function frame(o){
+    const W = o.W || 300, H = o.H || 200, P = o.P == null ? 16 : o.P;
+    const xmin=o.xmin, xmax=o.xmax, ymin=o.ymin, ymax=o.ymax;
+    const X = x => P + (x - xmin) / (xmax - xmin) * (W - 2*P);
+    const Y = y => H - P - (y - ymin) / (ymax - ymin) * (H - 2*P);
+    const invX = px => xmin + (px - P) / (W - 2*P) * (xmax - xmin);
+    return {W,H,P,xmin,xmax,ymin,ymax,X,Y,invX};
+  }
+  function grid(fr){
+    let g = "";
+    const sx = fr.stepX || 1, sy = fr.stepY || 1;
+    for(let x = Math.ceil(fr.xmin/sx)*sx; x <= fr.xmax + 1e-9; x += sx){
+      g += `<line x1="${fr.X(x).toFixed(1)}" y1="${fr.Y(fr.ymin).toFixed(1)}" x2="${fr.X(x).toFixed(1)}" y2="${fr.Y(fr.ymax).toFixed(1)}" stroke="rgba(37,33,27,.085)" stroke-width="1"/>`;
+    }
+    for(let y = Math.ceil(fr.ymin/sy)*sy; y <= fr.ymax + 1e-9; y += sy){
+      g += `<line x1="${fr.X(fr.xmin).toFixed(1)}" y1="${fr.Y(y).toFixed(1)}" x2="${fr.X(fr.xmax).toFixed(1)}" y2="${fr.Y(y).toFixed(1)}" stroke="rgba(37,33,27,.085)" stroke-width="1"/>`;
+    }
+    if(fr.ymin <= 0 && fr.ymax >= 0){
+      const y0 = fr.Y(0);
+      g += `<line x1="${fr.X(fr.xmin)}" y1="${y0}" x2="${fr.X(fr.xmax)}" y2="${y0}" stroke="#25211B" stroke-width="1.6"/>`;
+    }
+    if(fr.xmin <= 0 && fr.xmax >= 0){
+      const x0 = fr.X(0);
+      g += `<line x1="${x0}" y1="${fr.Y(fr.ymin)}" x2="${x0}" y2="${fr.Y(fr.ymax)}" stroke="#25211B" stroke-width="1.6"/>`;
+    }
+    return g;
+  }
+  function curve(fr, f, x0, x1, color){
+    let d = "";
+    const n = 140;
+    for(let i = 0; i <= n; i++){
+      const x = x0 + (x1 - x0) * i / n;
+      d += (i ? "L" : "M") + fr.X(x).toFixed(1) + " " + fr.Y(f(x)).toFixed(1);
+    }
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function bindDrag(svg, W, H, onMove){
+    let on = false;
+    const go = e => {
+      const r = svg.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width * W;
+      const py = (e.clientY - r.top) / r.height * H;
+      onMove(px, py);
+    };
+    svg.addEventListener("pointerdown", e => {
+      on = true;
+      try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+      go(e); e.preventDefault();
+    });
+    svg.addEventListener("pointermove", e => { if(on) go(e); });
+    svg.addEventListener("pointerup", () => { on = false; });
+    svg.addEventListener("pointercancel", () => { on = false; });
+  }
+  function point(p, color, r){
+    r = r || 6;
+    return `<circle cx="${p[0]}" cy="${p[1]}" r="${r+5}" fill="${color}" opacity=".15"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${color}" stroke="#25211B" stroke-width="2"/>`;
+  }
+
+  function rectsHTML(fr, n, mode, f, color){
+    let s = "";
+    const dx = 1 / n;
+    for(let k = 0; k < n; k++){
+      const x0 = k * dx, x1 = x0 + dx;
+      const sample = mode === "right" ? x1 : x0;
+      const h = f(sample);
+      const yy = fr.Y(h), yy0 = fr.Y(0);
+      s += `<rect x="${fr.X(x0).toFixed(1)}" y="${yy.toFixed(1)}" width="${(fr.X(x1)-fr.X(x0)).toFixed(1)}" height="${(yy0-yy).toFixed(1)}" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width=".7"/>`;
+    }
+    return s;
+  }
+  function leftSum(n){ let s = 0; for(let k = 0; k < n; k++) s += (k/n)*(k/n); return s/n; }
+  function rightSum(n){ let s = 0; for(let k = 1; k <= n; k++) s += (k/n)*(k/n); return s/n; }
+
+  /* ---------- 每关 3 轮：参数选择（换个数字再来一次） ---------- */
+  const VAR = {bars:0, left:0, area:0, dist:0, sign:0};
+  const OPTS = {
+    bars:[{n:8},{n:6},{n:10}],
+    left:[{n:4},{n:6},{n:8}],
+    area:[{t:1.5},{t:2},{t:1.8}],
+    dist:[{t:2},{t:3},{t:2.5}],
+    sign:[{b:1.5},{b:2},{b:1.8}]
+  };
+  const pick = id => OPTS[id][VAR[id]];
+  function sumL(f, n){ let s = 0; for(let k = 0; k < n; k++) s += f(k/n) / n; return s; }
+  function rectsF(fr, n, f, color){
+    let s = "";
+    const dx = 1 / n;
+    for(let k = 0; k < n; k++){
+      const x0 = k * dx, x1 = x0 + dx;
+      const h = f(x0), yy = fr.Y(h), yy0 = fr.Y(0);
+      s += `<rect x="${fr.X(x0).toFixed(1)}" y="${yy.toFixed(1)}" width="${(fr.X(x1)-fr.X(x0)).toFixed(1)}" height="${(yy0-yy).toFixed(1)}" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width=".6"/>`;
+    }
+    return s;
+  }
+
+  function rBars(getO){
+    return {
+      title:"先用矩形铺满",
+      sub:"曲线下方从 0 到 1 的面积不好直接算。先切成 n 条小矩形，把它们的面积加起来。",
+      hint:"拖动滑块，让矩形越来越细，看矩形和靠近真值。",
+      ok:"n 越大，矩形越细，和越接近曲线下的真实面积。切细再相加，就是累积的第一步。",
+      build(stage, d, api){
+        const o = getO();
+        const fr = frame({W:300,H:200,P:16,xmin:0,xmax:1,ymin:0,ymax:o.ymax});
+        stage.innerHTML = `
+          <svg viewBox="0 0 300 200" class="slab" role="img" aria-label="矩形逼近面积">
+            <g>${grid(fr)}</g>
+            <g id="bars"></g>
+            ${curve(fr, o.f, 0, 1, "#1D7F70")}
+            <line x1="${fr.X(0)}" y1="${fr.Y(o.trueVal)}" x2="${fr.X(1)}" y2="${fr.Y(o.trueVal)}" stroke="#D94F2B" stroke-width="1.2" stroke-dasharray="5 4"/>
+          </svg>
+          <div class="readouts">
+            <span class="chip">条数 n <b id="nv">4</b></span>
+            <span class="chip">矩形和 <b id="sv">0</b></span>
+            <span class="chip">真值 <b>${o.trueVal.toFixed(3)}</b></span>
+          </div>
+          <div class="ctl"><span>粗</span><input type="range" id="rg" min="1" max="40" step="1" value="4"><span>细</span><span class="val" id="rgv">4</span></div>
+          <div class="goal">把矩形条数拖到 <b>${o.targetN} 条以上</b>，看和怎样靠近 ${o.trueVal.toFixed(3)}。</div>`;
+        let n = 4;
+        function draw(){
+          $("#bars").innerHTML = rectsF(fr, n, o.f, "#1D7F70");
+          $("#nv").textContent = n;
+          $("#sv").textContent = sumL(o.f, n).toFixed(3);
+          if(n >= o.targetN) api.solve(`切成 ${n} 条，矩形和是 ${sumL(o.f,n).toFixed(3)}，已经贴近真值 ${o.trueVal.toFixed(3)}。`);
+        }
+        $("#rg").addEventListener("input", e => {
+          if(d.solved) return;
+          n = Number(e.target.value);
+          $("#rgv").textContent = n;
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+  function rLeft(getN){
+    return {
+      title:"从左边量，还是右边量",
+      sub:"每一条矩形的高度，可以取左端点，也可以取右端点。切换看看：一个总是偏大，一个总是偏小。",
+      hint:"两种都试一次，并把条数拖到目标以上。",
+      ok:"左端点的和偏小，右端点的和偏大，真面积被夹在中间。n 越大，两边越靠近。",
+      build(stage, d, api){
+        const targetN = getN();
+        const fr = frame({W:300,H:200,P:16,xmin:0,xmax:1,ymin:0,ymax:1});
+        stage.innerHTML = `
+          <svg viewBox="0 0 300 200" class="slab" role="img" aria-label="左右端点矩形">
+            <g>${grid(fr)}</g>
+            <g id="bars"></g>
+            ${curve(fr, x=>x*x, 0, 1, "#35658F")}
+          </svg>
+          <div class="segs">
+            <button class="seg on" id="segL">左端点</button>
+            <button class="seg" id="segR">右端点</button>
+          </div>
+          <div class="readouts">
+            <span class="chip">当前 <b id="modev">左端点</b></span>
+            <span class="chip">n <b id="nv">4</b></span>
+            <span class="chip">左端点和 <b id="lv">0</b></span>
+            <span class="chip">右端点和 <b id="rv">0</b></span>
+            <span class="chip">差 <b id="gapv">0</b></span>
+          </div>
+          <div class="ctl"><span>粗</span><input type="range" id="rg" min="1" max="40" step="1" value="4"><span>细</span><span class="val" id="rgv">4</span></div>
+          <div class="badges">
+            <span class="badge2" id="bL">试过左端点</span>
+            <span class="badge2" id="bR">试过右端点</span>
+          </div>
+          <div class="goal">两种都试一次，并把条数拖到 <b>${targetN} 条以上</b>。</div>`;
+        let n = 4, mode = "left";
+        const tried = {left:true, right:false};
+        function draw(){
+          $("#bars").innerHTML = rectsHTML(fr, n, mode, x=>x*x, "#35658F");
+          const L = leftSum(n), R = rightSum(n);
+          $("#modev").textContent = mode === "left" ? "左端点" : "右端点";
+          $("#nv").textContent = n;
+          $("#lv").textContent = L.toFixed(3);
+          $("#rv").textContent = R.toFixed(3);
+          $("#gapv").textContent = (R-L).toFixed(3);
+          $("#bL").className = "badge2" + (tried.left ? " on" : "");
+          $("#bR").className = "badge2" + (tried.right ? " on" : "");
+          if(tried.left && tried.right && n >= targetN) api.solve(`n = ${n} 时，左端点和 ${L.toFixed(3)}、右端点和 ${R.toFixed(3)}，真值被夹在中间。`);
+        }
+        function setMode(m){
+          mode = m; tried[m] = true;
+          $("#segL").classList.toggle("on", m === "left");
+          $("#segR").classList.toggle("on", m === "right");
+          draw();
+        }
+        $("#segL").addEventListener("click", () => { if(!d.solved) setMode("left"); });
+        $("#segR").addEventListener("click", () => { if(!d.solved) setMode("right"); });
+        $("#rg").addEventListener("input", e => {
+          if(d.solved) return;
+          n = Number(e.target.value);
+          $("#rgv").textContent = n;
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+  function rArea(getO){
+    return {
+      title:"从 0 一直累到 x",
+      sub:"把累积的终点从 0 拖到 x。阴影面积会跟着长大，下面的小图把“面积 A(x)”描成一条曲线。",
+      hint:"拖动终点，把面积累积到目标位置。",
+      ok:"面积本身也是一个随 x 变化的函数：终点越远，累积越多。",
+      build(stage, d, api){
+        const o = getO();
+        const top = frame({W:300,H:158,P:14,xmin:0,xmax:o.xmax,ymin:0,ymax:o.ymax});
+        const bot = frame({W:300,H:100,P:12,xmin:0,xmax:o.xmax,ymin:0,ymax:o.amax});
+        stage.innerHTML = `
+          <svg id="lab" class="slab" viewBox="0 0 300 158" role="img" aria-label="拖动终点累积面积">
+            <defs><clipPath id="c29c"><rect x="12" y="8" width="276" height="142"/></clipPath></defs>
+            <g>${grid(top)}</g>
+            <path id="shade" d="" fill="#D94F2B" fill-opacity=".2"/>
+            <g clip-path="url(#c29c)">
+              ${curve(top, o.f, 0, o.xmax, "#D94F2B")}
+              <line id="vln" x1="0" y1="0" x2="0" y2="0" stroke="#74548C" stroke-width="1.8" stroke-dasharray="4 3"/>
+            </g>
+            <g id="ppt"></g>
+            <text id="plab" font-size="9" font-weight="800" fill="#D94F2B">x</text>
+          </svg>
+          <div class="mini-lab">累积面积 A(x) 描在这里 ↓</div>
+          <svg viewBox="0 0 300 100" role="img" aria-label="累积函数">
+            <g>${grid(bot)}</g>
+            <g id="trace"></g>
+            <g id="dpt"></g>
+          </svg>
+          <div class="readouts">
+            <span class="chip">x <b id="xv">0</b></span>
+            <span class="chip">A(x) <b id="av">0</b></span>
+          </div>
+          <div class="goal">拖动终点，把 x 拖到 <b>${o.target.toFixed(2)}</b> 附近。</div>`;
+        let x = 0.4;
+        const seen = {};
+        function draw(){
+          const y = o.f(x);
+          let dd = `M${top.X(0)} ${top.Y(0)} L${top.X(x)} ${top.Y(0)} L${top.X(x)} ${top.Y(y)}`;
+          for(let i = 100; i >= 0; i--){
+            const xx = x * i / 100;
+            dd += ` L${top.X(xx)} ${top.Y(o.f(xx))}`;
+          }
+          dd += " Z";
+          $("#shade").setAttribute("d", dd);
+          $("#vln").setAttribute("x1", top.X(x)); $("#vln").setAttribute("y1", top.Y(0));
+          $("#vln").setAttribute("x2", top.X(x)); $("#vln").setAttribute("y2", top.Y(y));
+          $("#ppt").innerHTML = point([top.X(x), top.Y(y)], "#D94F2B", 6);
+          $("#plab").setAttribute("x", top.X(x) + 7); $("#plab").setAttribute("y", top.Y(y) - 8);
+          const A = o.A(x);
+          $("#xv").textContent = x.toFixed(2);
+          $("#av").textContent = A.toFixed(3);
+          const b = Math.round(x * 10) / 10;
+          seen[b] = true;
+          const keys = Object.keys(seen).map(Number).sort((a,c)=>a-c);
+          $("#trace").innerHTML = keys.map(k => `<circle cx="${bot.X(k)}" cy="${bot.Y(o.A(k))}" r="2.8" fill="#74548C"/>`).join("");
+          $("#dpt").innerHTML = `<circle cx="${bot.X(x)}" cy="${bot.Y(A)}" r="4.5" fill="#74548C" stroke="#25211B" stroke-width="1.6"/>`;
+          if(x >= o.target - 0.05) api.solve(`终点到 x = ${x.toFixed(2)} 时，累积面积 A(x) = ${A.toFixed(3)}。`);
+        }
+        bindDrag($("#lab"), 300, 158, (px) => {
+          if(d.solved) return;
+          let nx = top.invX(px);
+          nx = Math.round(nx * 50) / 50;
+          x = Math.min(o.xmax, Math.max(0.05, nx));
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+  function rDist(getO){
+    return {
+      title:"速度图下的面积",
+      sub:"速度随时间变化。v–t 图下方的面积，就是从 0 到 t 走过的路程。拖动终点试试。",
+      hint:"把终点拖到目标时间，看路程累积到多少。",
+      ok:"速度累积起来就是路程；v–t 图下的面积越大，走得越远。",
+      build(stage, d, api){
+        const o = getO();
+        const fr = frame({W:300,H:190,P:16,xmin:0,xmax:o.xmax,ymin:0,ymax:o.vmax});
+        stage.innerHTML = `
+          <svg id="lab" class="slab" viewBox="0 0 300 190" role="img" aria-label="速度图下的面积">
+            <g>${grid(fr)}</g>
+            <path id="shade" d="" fill="#74548C" fill-opacity=".22"/>
+            ${curve(fr, o.v, 0, o.xmax, "#74548C")}
+            <line id="vln" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <g id="ppt"></g>
+          </svg>
+          <div class="readouts">
+            <span class="chip">t <b id="tv">0</b> s</span>
+            <span class="chip">速度 <b id="vv">0</b> m/s</span>
+            <span class="chip">路程 <b id="sv">0</b> m</span>
+          </div>
+          <div class="goal">把终点拖到 <b>t = ${o.target.toFixed(1)}</b> 附近，看路程累积到多少。</div>`;
+        let t = 0.8;
+        function draw(){
+          const v = o.v(t), D = o.D(t);
+          let dd = `M${fr.X(0)} ${fr.Y(0)} L${fr.X(t)} ${fr.Y(0)} L${fr.X(t)} ${fr.Y(v)}`;
+          for(let i = 100; i >= 0; i--){
+            const xx = t * i / 100;
+            dd += ` L${fr.X(xx)} ${fr.Y(o.v(xx))}`;
+          }
+          dd += " Z";
+          $("#shade").setAttribute("d", dd);
+          $("#vln").setAttribute("x1", fr.X(t)); $("#vln").setAttribute("y1", fr.Y(0));
+          $("#vln").setAttribute("x2", fr.X(t)); $("#vln").setAttribute("y2", fr.Y(v));
+          $("#ppt").innerHTML = point([fr.X(t), fr.Y(v)], "#D94F2B", 6);
+          $("#tv").textContent = t.toFixed(2);
+          $("#vv").textContent = v.toFixed(2);
+          $("#sv").textContent = D.toFixed(2);
+          if(t >= o.target - 0.05) api.solve(`到 t = ${t.toFixed(2)} 秒，面积累积的路程是 ${D.toFixed(2)} 米。`);
+        }
+        bindDrag($("#lab"), 300, 190, (px) => {
+          if(d.solved) return;
+          let nx = fr.invX(px);
+          nx = Math.round(nx * 50) / 50;
+          t = Math.min(o.xmax, Math.max(0.05, nx));
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+  function rSignArea(getO){
+    return {
+      title:"轴下方的那一块",
+      sub:"直线穿过 x 轴。x 轴下方的面积算负的。拖动终点 b，切换“净面积”和“总面积”。",
+      hint:"把 b 拖到目标，并把两种读法都切换一次。",
+      ok:"轴下方的面积会把净面积拉小；总面积只看大小，所以更大。",
+      build(stage, d, api){
+        const o = getO();
+        const fr = frame({W:300,H:200,P:16,xmin:0,xmax:o.bmax+0.2,ymin:-(o.c+0.3),ymax:o.bmax-o.c+0.3});
+        stage.innerHTML = `
+          <svg id="lab" class="slab" viewBox="0 0 300 200" role="img" aria-label="净面积与总面积">
+            <g>${grid(fr)}</g>
+            <g id="regions"></g>
+            <line x1="${fr.X(0)}" y1="${fr.Y(-o.c)}" x2="${fr.X(o.bmax)}" y2="${fr.Y(o.bmax-o.c)}" stroke="#4C7A43" stroke-width="2.6" stroke-linecap="round"/>
+            <line id="vln" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <g id="ppt"></g>
+          </svg>
+          <div class="segs">
+            <button class="seg on" id="segNet">净面积</button>
+            <button class="seg" id="segTot">总面积</button>
+          </div>
+          <div class="readouts">
+            <span class="chip" id="cNet">净面积 <b id="netv">0</b></span>
+            <span class="chip" id="cTot">总面积 <b id="totv">0</b></span>
+          </div>
+          <div class="ctl"><span>b</span><input type="range" id="rg" min="0" max="${o.bmax}" step="0.1" value="0.3"><span class="val" id="rgv">0.30</span></div>
+          <div class="goal">把 b 拖到 <b>${o.target.toFixed(1)}</b>，并切换看过两种面积读法。</div>`;
+        let b = 0.3, view = "net";
+        const tried = {net:true, tot:false};
+        function draw(){
+          const end = Math.max(0, b);
+          let below = "", above = "";
+          const one = Math.min(o.c, end);
+          if(one > 0) below = `M${fr.X(0)} ${fr.Y(0)} L${fr.X(one)} ${fr.Y(0)} L${fr.X(one)} ${fr.Y(one-o.c)} Z`;
+          if(end > o.c) above = `M${fr.X(o.c)} ${fr.Y(0)} L${fr.X(end)} ${fr.Y(0)} L${fr.X(end)} ${fr.Y(end-o.c)} Z`;
+          let html = "";
+          if(below) html += `<path d="${below}" fill="#D94F2B" fill-opacity=".24" stroke="#D94F2B" stroke-width="1"/>`;
+          if(above) html += `<path d="${above}" fill="#4C7A43" fill-opacity=".22" stroke="#4C7A43" stroke-width="1"/>`;
+          $("#regions").innerHTML = html;
+          $("#vln").setAttribute("x1", fr.X(end)); $("#vln").setAttribute("y1", fr.Y(-(o.c+0.3)));
+          $("#vln").setAttribute("x2", fr.X(end)); $("#vln").setAttribute("y2", fr.Y(o.bmax-o.c+0.3));
+          $("#ppt").innerHTML = point([fr.X(end), fr.Y(end-o.c)], "#D94F2B", 6);
+          let net = 0, tot = 0;
+          const n = 300;
+          for(let i = 0; i < n; i++){
+            const x = end * (i + 0.5) / n;
+            const v = x - o.c;
+            net += v * end / n;
+            tot += Math.abs(v) * end / n;
+          }
+          $("#netv").textContent = net.toFixed(2);
+          $("#totv").textContent = tot.toFixed(2);
+          $("#cNet").classList.toggle("hot", view === "net");
+          $("#cTot").classList.toggle("hot", view === "tot");
+          $("#cNet").style.opacity = view === "net" ? "1" : ".55";
+          $("#cTot").style.opacity = view === "tot" ? "1" : ".55";
+          if(end >= o.target - 0.05 && tried.net && tried.tot) api.solve(`到 b = ${end.toFixed(1)}，净面积 ${net.toFixed(2)}，总面积 ${tot.toFixed(2)}。轴下方的面积把净面积拉小了。`);
+        }
+        function setView(v){
+          view = v; tried[v] = true;
+          $("#segNet").classList.toggle("on", v === "net");
+          $("#segTot").classList.toggle("on", v === "tot");
+          draw();
+        }
+        $("#segNet").addEventListener("click", () => { if(!d.solved) setView("net"); });
+        $("#segTot").addEventListener("click", () => { if(!d.solved) setView("tot"); });
+        $("#rg").addEventListener("input", e => {
+          if(d.solved) return;
+          b = Number(e.target.value);
+          $("#rgv").textContent = b.toFixed(2);
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+
+  const ROUNDS = {
+    bars:[
+      rBars(()=>({f:x=>x*x, trueVal:1/3, targetN:pick("bars").n, ymax:1, })),
+      rBars(()=>({f:x=>x*x, trueVal:1/3, targetN:16, ymax:1})),
+      rBars(()=>({f:x=>x*x*x, trueVal:1/4, targetN:26, ymax:1}))
+    ],
+    left:[
+      rLeft(()=>pick("left").n),
+      rLeft(()=>10),
+      rLeft(()=>20)
+    ],
+    area:[
+      rArea(()=>({f:x=>x, A:x=>x*x/2, xmax:2, ymax:2.2, amax:2.2, target:pick("area").t})),
+      rArea(()=>({f:x=>x*x, A:x=>x*x*x/3, xmax:2, ymax:4.2, amax:2.9, target:2})),
+      rArea(()=>({f:x=>x*x, A:x=>x*x*x/3, xmax:3, ymax:9.4, amax:9.4, target:3}))
+    ],
+    dist:[
+      rDist(()=>({v:x=>2, D:x=>2*x, xmax:4.2, vmax:2.6, target:pick("dist").t})),
+      rDist(()=>({v:x=>2*x, D:x=>x*x, xmax:3.2, vmax:6.6, target:3})),
+      rDist(()=>({v:x=>x*x, D:x=>x*x*x/3, xmax:3.2, vmax:10.4, target:3}))
+    ],
+    sign:[
+      rSignArea(()=>({c:0.5, bmax:2, target:pick("sign").b})),
+      rSignArea(()=>({c:1, bmax:3, target:3})),
+      rSignArea(()=>({c:1, bmax:4, target:4}))
+    ]
+  };
+
+  function renderHome(){
+    state.current = null;
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">积</span> 数学发明家 / 微积分线</div>
+          <span class="brand-tag">第 ${STATION.no} 站 · 5 关</span>
+        </div>
+        <h1>${STATION.q}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / LEVELS.length * 100}%"></div></div>
+          <span class="progress-label">已发明 ${state.completed.size} / ${LEVELS.length}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b>切小条</span><span class="ar">→</span>
+          <span><b>2</b>加起来</span><span class="ar">→</span>
+          <span><b>3</b>看累积</span>
+        </div>
+        <div class="map">
+          ${LEVELS.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id) ? "done" : ""} ${i === 4 ? "wide" : ""}" data-id="${lv.id}" style="--sc:${lv.color}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id) ? "" : "hollow"}">${state.completed.has(lv.id) ? CHECK_ICON : ""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">发明：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+        <div class="home-foot">
+          <span>微积分线 4 / 6 · 无需联网</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的发明记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function shell(lv, opts){
+    const total = ROUNDS[lv.id].length;
+    const rounds = Array.from({length:total}, (_,i) => `<i class="${i < state.round ? "on" : (i === state.round ? "on now" : "")}"></i>`).join("");
+    return `
+      <div class="level screen-enter" style="--accent:${lv.color}">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>${STATION.short} · 第 ${lv.no} / 05 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/5</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.tag}</span>
+              <div class="rounds" aria-hidden="true">${rounds}</div>
+            </div>
+            <h2>${opts.title}</h2>
+            <p>${opts.sub}</p>
+          </div>
+          <div class="stage"><div class="viz" id="stageInner">${opts.stage || ""}</div></div>
+          <div class="feedback ${opts.cls || ""}" id="feedback" aria-live="polite">${opts.feedback}</div>
+        </div>
+        <div class="actionbar">${opts.action}</div>
+      </div>`;
+  }
+  function bindBack(){
+    const b = $("#backBtn");
+    if(b) b.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+  function openLevel(id){
+    const lv = levelById(id);
+    if(!lv) return;
+    state.current = id; state.round = 0; state.data = {};
+    renderLevel();
+  }
+  function nextLevelId(id){
+    const i = LEVELS.findIndex(l => l.id === id);
+    return (i >= 0 && i < LEVELS.length - 1) ? LEVELS[i+1].id : null;
+  }
+  function completeLevel(id){
+    const lv = levelById(id);
+    state.completed.add(id); saveProgress(); renderHome(); showCompletion(lv);
+  }
+  function setFeedback(html, cls){
+    const f = $("#feedback");
+    if(!f) return;
+    f.innerHTML = html;
+    f.className = "feedback" + (cls ? " " + cls : "");
+  }
+
+  function renderLevel(){
+    const lv = levelById(state.current);
+    if(!lv){ renderHome(); return; }
+    const list = ROUNDS[lv.id];
+    const r = list[state.round];
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round; d.solved = false;
+    }
+    const solved = d.solved;
+    app.innerHTML = shell(lv, {
+      title:r.title,
+      sub:r.sub,
+      stage:"",
+      feedback:solved ? `<b>明白了。</b>${r.ok}` : r.hint,
+      cls:solved ? "good" : "",
+      action:`<button class="btn primary" id="mainBtn" ${solved ? "" : "disabled"}>${solved ? (state.round === list.length-1 ? "完成这一关 →" : "继续 →") : "动手试试"}</button>`
+    });
+    bindBack();
+    const main = $("#mainBtn");
+    main.onclick = () => {
+      if(!d.solved) return;
+      if(state.round >= list.length - 1) completeLevel(lv.id);
+      else { state.round++; renderLevel(); }
+    };
+    const api = {
+      solve(msg){
+        if(d.solved) return;
+        d.solved = true;
+        setFeedback(`<b>明白了。</b>${msg || r.ok}`, "good");
+        main.disabled = false;
+        main.textContent = state.round === list.length - 1 ? "完成这一关 →" : "继续 →";
+        const sc = $(".level-scroll");
+        if(sc) sc.scrollTo({top:sc.scrollHeight, behavior:"smooth"});
+      },
+      note(msg, cls){ if(!d.solved) setFeedback(msg, cls || "warn"); }
+    };
+    r.build($("#stageInner"), d, api);
+  }
+
+  function showCompletion(lv){
+    const copy = COPY[lv.id];
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === LEVELS.length;
+    const colors = ["#1D7F70","#35658F","#D94F2B","#74548C","#4C7A43"];
+    const confetti = Array.from({length:16}, (_,i) => {
+      const left = Math.random() * 92 + 3;
+      const delay = Math.random() * .5;
+      const dur = 1.2 + Math.random() * .8;
+      const bg = colors[i % colors.length];
+      return `<i style="left:${left}%;--dur:${dur}s;animation-delay:${delay}s;background:${bg};transform:rotate(${Math.random()*180}deg)"></i>`;
+    }).join("");
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? "5 / 5 · 整站完成" : "这一关完成 · " + lv.no + " / 05"}</div>
+          <div class="comp-badge">${lv.badge}</div>
+          <h2>${copy.title}</h2>
+          <p class="comp-body">${copy.body}</p>
+          <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到累积站"}</button>
+          ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      if(next) openLevel(next); else renderHome();
+    });
+    const hb = $("#compHome");
+    if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+  /* ---------- 这说明什么 · 换个数字再来一次 ---------- */
+  const WHY = {
+    bars:"切得越细，矩形和越贴近曲线下的真实面积。",
+    left:"左端点和偏小、右端点和偏大，真值被夹在中间；n 越大两边越靠近。",
+    area:"终点走到哪，累积面积就长到哪；面积本身也是随 x 变化的函数。",
+    dist:"v–t 图下的面积，就是速度累积出来的路程。",
+    sign:"轴下方的面积算负的，会把净面积拉小；总面积只看大小。"
+  };
+  const REROLL = {
+    bars(){ VAR.bars = (VAR.bars + 1) % OPTS.bars.length; },
+    left(){ VAR.left = (VAR.left + 1) % OPTS.left.length; },
+    area(){ VAR.area = (VAR.area + 1) % OPTS.area.length; },
+    dist(){ VAR.dist = (VAR.dist + 1) % OPTS.dist.length; },
+    sign(){ VAR.sign = (VAR.sign + 1) % OPTS.sign.length; }
+  };
+
+  let lastCompletedId = null;
+  const __origCompleteLevel = completeLevel;
+  completeLevel = function(id){ lastCompletedId = id; return __origCompleteLevel(id); };
+
+  function whyBlockHTML(id){
+    const why = WHY[id];
+    if(!why) return "";
+    return `<div class="why-block"><span>这说明什么</span><p>${why}</p><button type="button" class="why-again" data-again="${id}">换个数字再来一次</button></div>`;
+  }
+  function tryInsertWhy(){
+    const fb = document.querySelector("#feedback.good");
+    const host = document.querySelector(".level");
+    if(!fb || !host || host.querySelector(".why-block")) return;
+    const id = state.current;
+    if(!id) return;
+    const html = whyBlockHTML(id);
+    if(html) fb.insertAdjacentHTML("afterend", html);
+  }
+  function tryInsertModalWhy(){
+    const comp = modalRoot.querySelector(".completion");
+    if(!comp || comp.querySelector(".modal-why")) return;
+    const id = lastCompletedId;
+    const why = id && WHY[id];
+    if(!why) return;
+    const lv = levelById(id);
+    comp.style.setProperty("--accent", (lv && lv.color) || "#1D7F70");
+    const take = comp.querySelector(".takeaway");
+    if(take) take.insertAdjacentHTML("beforebegin", `<div class="modal-why"><span>这说明什么</span><p>${why}</p></div>`);
+    const btns = comp.querySelectorAll(".btn");
+    if(btns.length) btns[btns.length-1].insertAdjacentHTML("afterend", `<button class="btn why-modal" id="compAgain" data-again="${id}">换个数字再来一次</button>`);
+  }
+  const whyObserver = new MutationObserver(() => { tryInsertWhy(); tryInsertModalWhy(); });
+  whyObserver.observe(app, { childList:true, subtree:true });
+  whyObserver.observe(modalRoot, { childList:true, subtree:true });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("[data-again]");
+    if(!btn) return;
+    const id = btn.dataset.again;
+    if(REROLL[id]) REROLL[id]();
+    modalRoot.innerHTML = "";
+    openLevel(id);
+  });
+
+  window.__mathStation = {
+    openLevel, renderHome, state,
+    levels: LEVELS.map(l => l.id),
+    rounds: Object.fromEntries(LEVELS.map(l => [l.id, ROUNDS[l.id].length])),
+    reset(){ state.completed.clear(); saveProgress(); renderHome(); }
+  };
+  renderHome();
+})();
+</script>
+
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = Array.from(document.querySelectorAll(".stage svg")).filter(s => { const vb = s.viewBox && s.viewBox.baseVal; return vb && vb.width && vb.height; });
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; s.style.maxHeight = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage || !svgs.length) return;
+    const wide = window.innerWidth >= 960;
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const singleCap = wide ? 460 : 560;
+    const items = svgs.map(svg => {
+      const vb = svg.viewBox.baseVal;
+      const ratio = vb.width / vb.height;
+      const h = Math.min(availW / ratio, singleCap);
+      return { svg, ratio, h, w: h * ratio };
+    });
+    const apply = () => items.forEach(it => {
+      it.svg.style.width = it.w.toFixed(1) + "px";
+      it.svg.style.height = it.h.toFixed(1) + "px";
+      it.svg.style.maxHeight = "none";
+    });
+    for(let round = 0; round < 5; round++){
+      apply();
+      const sr = sc.getBoundingClientRect(), tr = stage.getBoundingClientRect();
+      const over = Math.max(stage.scrollHeight - (sc.clientHeight - 24), tr.bottom - (sr.bottom - 6), sc.scrollHeight - sc.clientHeight);
+      if(over <= 2) break;
+      const sum = items.reduce((a, it) => a + it.h, 0);
+      if(sum <= items.length * 170) break;
+      items.forEach(it => {
+        it.h = Math.max(170, it.h - over * (it.h / sum) - 8);
+        it.w = it.h * it.ratio;
+      });
+    }
+    apply();
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

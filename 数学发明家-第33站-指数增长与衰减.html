@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第29站 累积</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#E7A81E; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:#1D7F70;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.12em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  .home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);}
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--teal);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:33px;line-height:1.12;letter-spacing:-.02em;margin:11px 0 6px;font-weight:900;
+  }
+  .home h1 em{color:var(--teal);font-style:normal;}
+  .home-sub{font-size:12px;line-height:1.58;color:#4C453A;margin:0;max-width:315px;}
+  .home-progress{margin-top:11px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+  .station{
+    position:relative;min-height:92px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--teal));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 9px 7px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:76px;}
+  .station:nth-child(even){transform:translateY(11px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(13px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#EDF6F3;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--teal));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--teal));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  .level{height:100%;display:flex;flex-direction:column;--accent:#1D7F70;}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .rounds{display:flex;gap:5px;align-items:center;}
+  .rounds i{
+    width:7px;height:7px;border-radius:50%;border:1.5px solid var(--accent);
+    background:transparent;display:block;
+  }
+  .rounds i.on{background:var(--accent);}
+  .rounds i.now{box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);}
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:23px;line-height:1.25;margin:4px 0 4px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:12.5px;line-height:1.63;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .stage{margin-top:11px;}
+  .feedback{
+    margin-top:10px;min-height:48px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:8px 10px;font-size:11.8px;line-height:1.58;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  .viz{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:10px 11px;
+  }
+  .eq{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:19px;font-weight:700;text-align:center;line-height:1.65;letter-spacing:.01em;padding:2px 0;
+  }
+  .eq small{display:block;font-family:"PingFang SC","Hiragino Sans GB",sans-serif;font-size:10px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:2px;}
+
+  .slab{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none;}
+  .mini-lab{font-size:8.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);margin:2px 0 3px;}
+  .readouts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .chip{font-size:10px;font-weight:800;border:1.5px solid rgba(37,33,27,.28);border-radius:7px;background:#fff;padding:3px 6px;color:#4C453A;}
+  .chip b{color:var(--accent);font-size:11px;}
+  .chip.hot{background:#E5F1EA;border-color:var(--teal);}
+  .goal{
+    font-size:10.5px;font-weight:800;color:#4C453A;margin-top:7px;
+    background:#FFF3D6;border:1.5px dashed rgba(29,127,112,.55);border-radius:8px;padding:6px 8px;line-height:1.5;
+  }
+  .goal b{color:var(--teal);}
+  .ctl{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;font-weight:800;color:var(--muted);}
+  .ctl input[type=range]{flex:1;accent-color:var(--accent);height:26px;}
+  .ctl .val{min-width:48px;text-align:right;color:var(--accent);font-size:12px;}
+  .segs{display:flex;gap:6px;margin-top:8px;}
+  .seg{flex:1;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:11px;font-weight:800;padding:7px 4px;cursor:pointer;box-shadow:0 2px 0 var(--ink);}
+  .seg:active{transform:translateY(2px);box-shadow:none;}
+  .seg.on{background:var(--accent);color:#fff;}
+  .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .badge2{font-size:9.5px;font-weight:800;border:1.5px dashed rgba(37,33,27,.28);border-radius:999px;padding:3px 8px;color:var(--muted);}
+  .badge2.on{background:#E5F1EA;border-style:solid;border-color:var(--teal);color:#196355;}
+
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:19px 18px 16px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    width:84px;height:84px;margin:10px auto 9px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:22px;font-weight:700;
+    line-height:1;font-family:"Songti SC","STSong",serif;
+  }
+  .completion h2{font-size:22px;margin:0 0 7px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:12px;line-height:1.65;color:#4A4338;margin:0 0 11px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:8px 10px;text-align:left;margin-bottom:13px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ---------- 这说明什么 · 再来一次 ---------- */
+  .why-block{
+    margin-top:9px;border:1.5px solid rgba(37,33,27,.22);border-left:4px solid var(--accent);
+    border-radius:8px;background:#FFF9E8;padding:8px 10px;
+  }
+  .why-block span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:3px;}
+  .why-block p{margin:0;font-size:11.5px;line-height:1.6;color:#3D372E;font-weight:700;}
+  .why-again{
+    margin-top:7px;border:1.5px dashed rgba(37,33,27,.5);border-radius:8px;background:transparent;
+    min-height:30px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;color:var(--ink);
+    box-shadow:0 2px 0 rgba(37,33,27,.25);
+  }
+  .why-again:active{transform:translateY(2px);box-shadow:none;}
+  .modal-why{
+    border:1.5px solid rgba(37,33,27,.3);border-left:4px solid var(--accent,#1D7F70);
+    border-radius:9px;background:#FFF9E8;padding:7px 9px;text-align:left;margin:0 0 10px;
+  }
+  .modal-why span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .modal-why p{margin:0;font-size:11px;line-height:1.55;color:#3D3730;font-weight:700;}
+  .completion .btn.why-modal{box-shadow:none;border-width:1.5px;background:transparent;border-style:dashed;min-height:38px;font-size:11.5px;}
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .rounds{gap:8px;}
+    .rounds i{width:11px;height:11px;border-width:2px;}
+    .mission h2{font-size:clamp(27px,2.6vw,36px);margin:6px 0 7px;}
+    .mission p{font-size:15.5px;line-height:1.65;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .viz{padding:16px 20px;border-radius:16px;}
+    .viz-lab{font-size:12px;margin-bottom:8px;}
+    .mini-lab{font-size:11.5px;margin:2px 0 4px;}
+    .eq{font-size:26px;}
+    .eq small{font-size:13px;}
+    .slab{max-height:min(52vh,560px);}
+    .readouts{gap:8px;margin-top:10px;}
+    .chip{font-size:13px;padding:5px 10px;border-radius:9px;}
+    .chip b{font-size:15px;}
+    .goal{font-size:14px;margin-top:10px;padding:9px 12px;line-height:1.55;}
+    .ctl{gap:12px;margin-top:12px;font-size:13px;}
+    .ctl input[type=range]{height:56px;touch-action:none;}
+    .ctl .val{min-width:74px;font-size:16px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:32px;margin-top:-12.5px;border:2px solid var(--ink);border-radius:8px;background:var(--yellow);box-shadow:0 2px 0 var(--ink);}
+    .segs{gap:10px;margin-top:12px;}
+    .seg{min-height:52px;font-size:14px;border-radius:11px;}
+    .badges{gap:8px;margin-top:10px;}
+    .badge2{font-size:12.5px;padding:4px 11px;}
+    .pairboard{gap:14px;margin-top:8px;}
+    .paircol{gap:10px;}
+    .plabel{font-size:12px;}
+    .pcard{min-height:58px;font-size:16px;border-radius:11px;}
+    .why-block{margin-top:14px;padding:11px 14px;}
+    .why-block span{font-size:10px;}
+    .why-block p{font-size:14px;}
+    .why-again{min-height:52px;font-size:13.5px;padding:8px 14px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{width:106px;height:106px;font-size:28px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .modal-why span{font-size:10px;}
+    .modal-why p{font-size:13.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.viz{width:100%;}
+    .slab{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+
+  const STORE_KEY = "math-inventor-station-33-v1";
+  const STATION = {
+    no:"33", short:"指数增长与衰减", mark:"e",
+    q:"一直乘下去<br><em>会变成什么</em>",
+    sub:"每次乘同一个数，增长会越来越快，衰减会越来越慢。这一站，我们认识指数，也认识那个特别的底数 e。",
+    howto:["定因子","看趋势","做预测"],
+    foot:"微积分线 8 / 9 · 无需联网"
+  };
+
+  const LEVELS = [
+    {id:"multiply", no:"01", title:"每次都乘同一个数", tag:"乘同一个因子", invention:"指数增长", color:"#D94F2B", badge:"×a", mini:"步数越多，值长得越快"},
+    {id:"e", no:"02", title:"e 是怎么来的", tag:"(1 + 1/n)ⁿ", invention:"自然常数 e", color:"#35658F", badge:"e", mini:"n 越大，越靠近 2.718…"},
+    {id:"growdecay", no:"03", title:"增长还是衰减", tag:"a > 1 还是 0 < a < 1", invention:"指数衰减", color:"#4C7A43", badge:"0<a<1", mini:"底数决定变大还是变小"},
+    {id:"halflife", no:"04", title:"半衰期", tag:"剩一半要多久", invention:"半衰期", color:"#74548C", badge:"½", mini:"每过一个半衰期，只剩一半"},
+    {id:"model", no:"05", title:"指数模型", tag:"P = P₀ · aᵗ", invention:"指数模型", color:"#B8820A", badge:"P(t)", mini:"调好参数，就能往前预测"}
+  ];
+
+  const COPY = {
+    multiply:{title:"你看见了指数增长", body:"每次都乘同一个因子 a，值就按 aᵗ 长大。a > 1 时越乘越快，a < 1 时越乘越小。", take:"固定的乘法因子，会长出指数曲线。"},
+    e:{title:"你遇见了自然常数 e", body:"(1 + 1/n)ⁿ 随着 n 变大，越来越靠近 2.71828…。这个极限就是 e，它是连续增长的“天然底数”。", take:"e ≈ 2.718，是连续复利长出来的数。"},
+    growdecay:{title:"你分清了增长和衰减", body:"底数大于 1，每一步都变大，是指数增长；底数在 0 和 1 之间，每一步都变小，是指数衰减。", take:"底数大于 1 就长，小于 1 就缩。"},
+    halflife:{title:"你会用半衰期了", body:"半衰期是剩下原来一半所需的时间。每过一个半衰期，数量就乘 1/2。碳14、药物浓度，都靠它推算。", take:"半衰期，就是“打对折”所需的时间。"},
+    model:{title:"你能用指数模型预测了", body:"人口、药物浓度、细菌数量，都可以写成 P = P₀ · aᵗ。定好起点和因子，就能算出未来的值。", take:"起点乘上增长因子，就是未来的预测。"}
+  };
+
+  const ROUNDS = {
+    multiply:[
+      {title:"每次都乘同一个因子",
+       sub:"第 0 年有 1 个单位。每年乘同一个因子 a，第 t 年的数量就是 aᵗ。拖动 a，看柱子怎么长。",
+       hint:"把因子调到目标值，观察柱子的高度。",
+       ok:"因子调对时，第 6 年的数量正好落在目标上。因子越大，柱子长得越快。",
+       build(stage, d, api){
+         const aT = VAR.multiplyA;
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="每年翻倍的柱子">
+             <g id="gridg"></g>
+             <g id="bars"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">因子 a <b id="av">1.40</b></span>
+             <span class="chip">第 3 年 <b id="v3">2.74</b></span>
+             <span class="chip hot">第 6 年 <b id="v6">7.53</b></span>
+           </div>
+           ${ctl("ra","每年乘",1,2.2,0.02,1.4)}
+           <div class="goal">把因子调到 <b>${aT.toFixed(1)}</b>，看第 6 年的数量。</div>`;
+         let a = 1.4;
+         function draw(){
+           const ymax = Math.max(2, Math.pow(a, 6) * 1.12);
+           const fr = frame({W:300,H:176,P:16,xmin:0,xmax:6.4,ymin:0,ymax,stepY: ymax > 40 ? 10 : (ymax > 10 ? 2 : 1)});
+           $("#gridg").innerHTML = grid(fr);
+           let s = "";
+           for(let t = 0; t <= 6; t++){
+             const v = Math.pow(a, t);
+             const x0 = fr.X(t + 0.12), x1 = fr.X(t + 0.82);
+             s += `<rect x="${x0.toFixed(1)}" y="${fr.Y(v).toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${(fr.Y(0)-fr.Y(v)).toFixed(1)}" fill="#D94F2B" fill-opacity=".24" stroke="#D94F2B" stroke-width="1"/>`;
+             s += `<text x="${((x0+x1)/2).toFixed(1)}" y="${(fr.Y(fr.ymin)+12).toFixed(1)}" font-size="8" font-weight="800" text-anchor="middle" fill="#7B7164">${t}</text>`;
+           }
+           $("#bars").innerHTML = s;
+           $("#av").textContent = a.toFixed(2);
+           $("#v3").textContent = Math.pow(a,3).toFixed(2);
+           $("#v6").textContent = Math.pow(a,6).toFixed(2);
+           if(Math.abs(a-aT) < 0.03) api.solve();
+         }
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(2)); draw(); });
+         draw();
+       }
+      },
+      {title:"每次乘 3 呢",
+       sub:"把因子换成 3，五年就是 1、3、9、27、81、243。增长更猛。",
+       hint:"把 a 拖到 3，看第 5 年的高度。",
+       ok:"a = 3 时，5 年长到 243。因子越大，指数曲线越陡。",
+       build(stage, d, api){
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="每次乘三">
+             <g id="gridg"></g>
+             <g id="bars"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">因子 a <b id="av">1.80</b></span>
+             <span class="chip">第 3 年 <b id="v3">5.83</b></span>
+             <span class="chip hot">第 5 年 <b id="v5">18.90</b></span>
+           </div>
+           ${ctl("ra","每年乘",1,3,0.05,1.8)}
+           <div class="goal">把因子调到 <b>3</b>。</div>`;
+         let a = 1.8;
+         function draw(){
+           const ymax = Math.max(2, Math.pow(a, 5) * 1.12);
+           const fr = frame({W:300,H:176,P:16,xmin:0,xmax:5.4,ymin:0,ymax,stepY: ymax > 50 ? 20 : (ymax > 10 ? 5 : 1)});
+           $("#gridg").innerHTML = grid(fr);
+           let s = "";
+           for(let t = 0; t <= 5; t++){
+             const v = Math.pow(a, t);
+             const x0 = fr.X(t + 0.14), x1 = fr.X(t + 0.84);
+             s += `<rect x="${x0.toFixed(1)}" y="${fr.Y(v).toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${(fr.Y(0)-fr.Y(v)).toFixed(1)}" fill="#D94F2B" fill-opacity=".24" stroke="#D94F2B" stroke-width="1"/>`;
+             s += `<text x="${((x0+x1)/2).toFixed(1)}" y="${(fr.Y(fr.ymin)+12).toFixed(1)}" font-size="8" font-weight="800" text-anchor="middle" fill="#7B7164">${t}</text>`;
+           }
+           $("#bars").innerHTML = s;
+           $("#av").textContent = a.toFixed(2);
+           $("#v3").textContent = Math.pow(a,3).toFixed(2);
+           $("#v5").textContent = Math.pow(a,5).toFixed(2);
+           if(a >= 2.98) api.solve();
+         }
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(2)); draw(); });
+         draw();
+       }
+      },
+      {title:"五年后要到 64",
+       sub:"现在起点是 2，每年乘 a，五年后要长到 64。这个 a 应该是多少？",
+       hint:"2 × a⁵ = 64，a⁵ = 32。试试 a = 2。",
+       ok:"a = 2：2 × 2⁵ = 2 × 32 = 64。五年翻五倍，就是每年翻倍。",
+       build(stage, d, api){
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="五年长到 64">
+             <g id="gridg"></g>
+             <g id="bars"></g>
+             <g id="goalLine"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">因子 a <b id="av">1.70</b></span>
+             <span class="chip">起点 <b>2</b></span>
+             <span class="chip hot">五年后 <b id="v5">28.4</b></span>
+           </div>
+           ${ctl("ra","每年乘",1.4,2.6,0.02,1.7)}
+           <div class="goal">把五年后的值调到 <b>64</b>。</div>`;
+         let a = 1.7;
+         function draw(){
+           const ymax = Math.max(20, 2*Math.pow(a,5) * 1.12);
+           const fr = frame({W:300,H:176,P:16,xmin:0,xmax:5.4,ymin:0,ymax,stepY: ymax > 80 ? 20 : (ymax > 20 ? 10 : 2)});
+           $("#gridg").innerHTML = grid(fr);
+           $("#goalLine").innerHTML = `<line x1="${fr.X(0)}" y1="${fr.Y(64)}" x2="${fr.X(5)}" y2="${fr.Y(64)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+           let s = "";
+           for(let t = 0; t <= 5; t++){
+             const v = 2*Math.pow(a, t);
+             const x0 = fr.X(t + 0.14), x1 = fr.X(t + 0.84);
+             s += `<rect x="${x0.toFixed(1)}" y="${fr.Y(v).toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${(fr.Y(0)-fr.Y(v)).toFixed(1)}" fill="#D94F2B" fill-opacity=".24" stroke="#D94F2B" stroke-width="1"/>`;
+             s += `<text x="${((x0+x1)/2).toFixed(1)}" y="${(fr.Y(fr.ymin)+12).toFixed(1)}" font-size="8" font-weight="800" text-anchor="middle" fill="#7B7164">${t}</text>`;
+           }
+           $("#bars").innerHTML = s;
+           $("#av").textContent = a.toFixed(2);
+           $("#v5").textContent = (2*Math.pow(a,5)).toFixed(1);
+           if(Math.abs(2*Math.pow(a,5) - 64) < 1.5) api.solve();
+         }
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(2)); draw(); });
+         draw();
+       }
+      }
+    ],
+    e:[
+      {title:"把 n 越调越大",
+       sub:"(1 + 1/n)ⁿ 是“一年分 n 次复利”的结果。拖动 n，看它停在哪个数附近。",
+       hint:"把 n 拖到 100 以上，值会靠近 2.718。",
+       ok:"n 越大，(1 + 1/n)ⁿ 越靠近 2.71828…，也就是 e。分得越细，越接近连续增长。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:1,xmax:205,ymin:2,ymax:2.8});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="n 越大越接近 e">
+             <g>${grid(fr)}</g>
+             <path d="" fill="none" stroke="#35658F" stroke-width="2.6" id="ec"/>
+             <line x1="${fr.X(1)}" y1="${fr.Y(Math.E)}" x2="${fr.X(205)}" y2="${fr.Y(Math.E)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>
+             <g id="ppt"></g>
+             <text x="${fr.X(120)}" y="${fr.Y(Math.E)-6}" font-size="9" font-weight="800" fill="#D94F2B">e ≈ 2.718</text>
+           </svg>
+           <div class="readouts">
+             <span class="chip">n <b id="nv">5</b></span>
+             <span class="chip">(1+1/n)ⁿ <b id="vv">2.488</b></span>
+             <span class="chip hot">离 e 还差 <b id="ev">0.230</b></span>
+           </div>
+           ${ctl("rn","分 n 次",1,200,1,5)}
+           <div class="goal">把 n 拖到 <b>100 以上</b>。</div>`;
+         let n = 5;
+         function draw(){
+           let s = "";
+           for(let i=0;i<=100;i++){
+             const t = 1 + 204*i/100;
+             const v = Math.pow(1+1/t, t);
+             s += (i?"L":"M") + fr.X(t).toFixed(1) + " " + fr.Y(v).toFixed(1);
+           }
+           $("#ec").setAttribute("d", s);
+           const v = Math.pow(1+1/n, n);
+           $("#ppt").innerHTML = point([fr.X(n), fr.Y(v)], "#35658F", 5);
+           $("#nv").textContent = n;
+           $("#vv").textContent = v.toFixed(3);
+           $("#ev").textContent = (Math.E - v).toFixed(3);
+           if(n >= 100) api.solve();
+         }
+         onCtl("rn", v => { if(d.solved) return; n = v; setVal("rn", String(v)); draw(); });
+         draw();
+       }
+      },
+      {title:"一年复利 365 次",
+       sub:"银行每年结算、每月结算、每天结算，结果不一样。把 n 拖到 365，看一年的本息和。",
+       hint:"把 n 拖到 300 以上，看结果贴近多少。",
+       ok:"每天复利时，(1 + 1/365)³⁶⁵ ≈ 2.7146。再快也超不过 e，但会无限靠近它。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:1,xmax:370,ymin:2,ymax:2.8});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="每天复利">
+             <g>${grid(fr)}</g>
+             <path d="" fill="none" stroke="#35658F" stroke-width="2.6" id="ec"/>
+             <line x1="${fr.X(1)}" y1="${fr.Y(Math.E)}" x2="${fr.X(370)}" y2="${fr.Y(Math.E)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">一年分 <b id="nv">12</b> 次</span>
+             <span class="chip">本息 <b id="vv">2.613</b></span>
+             <span class="chip hot">e <b>2.718</b></span>
+           </div>
+           ${ctl("rn","复利次数",1,365,1,12)}
+           <div class="goal">把复利次数拖到 <b>300 以上</b>。</div>`;
+         let n = 12;
+         function draw(){
+           let s = "";
+           for(let i=0;i<=120;i++){
+             const t = 1 + 369*i/120;
+             const v = Math.pow(1+1/t, t);
+             s += (i?"L":"M") + fr.X(t).toFixed(1) + " " + fr.Y(v).toFixed(1);
+           }
+           $("#ec").setAttribute("d", s);
+           const v = Math.pow(1+1/n, n);
+           $("#ppt").innerHTML = point([fr.X(n), fr.Y(v)], "#35658F", 5);
+           $("#nv").textContent = n;
+           $("#vv").textContent = v.toFixed(3);
+           if(n >= 300) api.solve();
+         }
+         onCtl("rn", v => { if(d.solved) return; n = v; setVal("rn", String(v)); draw(); });
+         draw();
+       }
+      },
+      {title:"离 e 不到 0.05",
+       sub:"把 (1 + 1/n)ⁿ 与 e 的差距压到 0.05 以下。这次不需要拖到最大。",
+       hint:"把 n 拖到 30 以上，误差就够了。",
+       ok:"n 只要到 30 左右，差距就小于 0.05。指数逼近 e 的速度，比想象中快。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:1,xmax:205,ymin:2,ymax:2.8});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="误差小于 0.05">
+             <g>${grid(fr)}</g>
+             <path d="" fill="none" stroke="#35658F" stroke-width="2.6" id="ec"/>
+             <line x1="${fr.X(1)}" y1="${fr.Y(Math.E)}" x2="${fr.X(205)}" y2="${fr.Y(Math.E)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">n <b id="nv">5</b></span>
+             <span class="chip">值 <b id="vv">2.488</b></span>
+             <span class="chip hot">误差 <b id="ev">0.230</b></span>
+           </div>
+           ${ctl("rn","分 n 次",1,200,1,5)}
+           <div class="goal">把误差压到 <b>0.05 以下</b>。</div>`;
+         let n = 5;
+         function draw(){
+           let s = "";
+           for(let i=0;i<=100;i++){
+             const t = 1 + 204*i/100;
+             const val = Math.pow(1+1/t, t);
+             s += (i?"L":"M") + fr.X(t).toFixed(1) + " " + fr.Y(val).toFixed(1);
+           }
+           $("#ec").setAttribute("d", s);
+           const v = Math.pow(1+1/n, n);
+           $("#ppt").innerHTML = point([fr.X(n), fr.Y(v)], "#35658F", 5);
+           $("#nv").textContent = n;
+           $("#vv").textContent = v.toFixed(3);
+           $("#ev").textContent = (Math.E - v).toFixed(3);
+           if(Math.E - v < 0.05) api.solve();
+         }
+         onCtl("rn", v => { if(d.solved) return; n = v; setVal("rn", String(v)); draw(); });
+         draw();
+       }
+      }
+    ],
+    growdecay:[
+      {title:"底数决定长还是缩",
+       sub:"y = aᵗ。a 大于 1，柱子越来越高；a 小于 1，柱子越来越矮。把 a 调到 1.5。",
+       hint:"把 a 拖到 1.5，并选择“增长”。",
+       ok:"a = 1.5 > 1，每一步都变大，是指数增长。底数就是判断增长还是衰减的开关。",
+       build(stage, d, api){
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="底数决定增长衰减">
+             <g id="gridg"></g>
+             <g id="bars"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">底数 a <b id="av">0.70</b></span>
+             <span class="chip">第 5 年 <b id="v5">0.17</b></span>
+           </div>
+           <div class="segs">
+             <button class="seg" data-v="grow">增长</button>
+             <button class="seg" data-v="decay">衰减</button>
+           </div>
+           ${ctl("ra","底数 a",0.5,2,0.05,0.7)}
+           <div class="goal">把 a 调到 <b>1.5</b>，并选出“增长”。</div>`;
+         let a = 0.7, pick = null;
+         function draw(){
+           const ymax = Math.max(1.2, Math.pow(a,5) * 1.15);
+           const fr = frame({W:300,H:176,P:16,xmin:0,xmax:5.4,ymin:0,ymax,stepY: ymax > 10 ? 5 : (ymax > 3 ? 1 : 0.2)});
+           $("#gridg").innerHTML = grid(fr);
+           let s = "";
+           for(let t = 0; t <= 5; t++){
+             const v = Math.pow(a, t);
+             const x0 = fr.X(t + 0.14), x1 = fr.X(t + 0.84);
+             s += `<rect x="${x0.toFixed(1)}" y="${fr.Y(v).toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${(fr.Y(0)-fr.Y(v)).toFixed(1)}" fill="${a>=1?"#4C7A43":"#D94F2B"}" fill-opacity=".24" stroke="${a>=1?"#4C7A43":"#D94F2B"}" stroke-width="1"/>`;
+             s += `<text x="${((x0+x1)/2).toFixed(1)}" y="${(fr.Y(fr.ymin)+12).toFixed(1)}" font-size="8" font-weight="800" text-anchor="middle" fill="#7B7164">${t}</text>`;
+           }
+           $("#bars").innerHTML = s;
+           $("#av").textContent = a.toFixed(2);
+           $("#v5").textContent = Math.pow(a,5).toFixed(2);
+           if(a >= 1.45 && pick === "grow") api.solve();
+         }
+         $$(".seg").forEach(b => b.addEventListener("click", () => {
+           if(d.solved) return;
+           pick = b.dataset.v;
+           $$(".seg").forEach(o => o.classList.toggle("on", o === b));
+           if(pick === "decay") api.note("a = 1.5 大于 1，每一步都在变大，再想想。");
+           draw();
+         }));
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(2)); draw(); });
+         draw();
+       }
+      },
+      {title:"每次减半，几次到 0.1 以下",
+       sub:"a = 0.5，每步只剩一半。拖动年数 t，找第一次低于 0.1 的位置。",
+       hint:"4 年后是 0.0625，第一次小于 0.1。",
+       ok:"第 4 年剩 0.0625，第一次低于 0.1。衰减不是一次到位，而是一步步乘下去。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:6.4,ymin:0,ymax:1.05});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="每次减半">
+             <g>${grid(fr)}</g>
+             <g id="bars"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">年数 t <b id="tv">1</b></span>
+             <span class="chip">剩余 <b id="vv">0.500</b></span>
+             <span class="chip hot">目标 <b>&lt; 0.1</b></span>
+           </div>
+           ${ctl("rt","年数 t",0,6,1,1)}
+           <div class="goal">把 t 拖到剩余 <b>小于 0.1</b> 的第一年。</div>`;
+         let t = 1;
+         function draw(){
+           let s = "";
+           for(let k = 0; k <= 6; k++){
+             const v = Math.pow(0.5, k);
+             const x0 = fr.X(k + 0.14), x1 = fr.X(k + 0.84);
+             const on = k === t;
+             s += `<rect x="${x0.toFixed(1)}" y="${fr.Y(v).toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${(fr.Y(0)-fr.Y(v)).toFixed(1)}" fill="#D94F2B" fill-opacity="${on?".4":".18"}" stroke="#D94F2B" stroke-width="1"/>`;
+             s += `<text x="${((x0+x1)/2).toFixed(1)}" y="${(fr.Y(fr.ymin)+12).toFixed(1)}" font-size="8" font-weight="800" text-anchor="middle" fill="#7B7164">${k}</text>`;
+           }
+           $("#bars").innerHTML = s;
+           $("#tv").textContent = t;
+           $("#vv").textContent = Math.pow(0.5,t).toFixed(3);
+           if(Math.pow(0.5,t) < 0.1) api.solve();
+         }
+         onCtl("rt", v => { if(d.solved) return; t = v; setVal("rt", String(v)); draw(); });
+         draw();
+       }
+      },
+      {title:"药物还剩多少",
+       sub:"服药后，体内药物每小时剩 80%。初始 100 mg，拖动时间，看什么时候降到 50 mg 以下。",
+       hint:"大约 3.1 小时后，浓度降到 50 mg 附近。",
+       ok:"100 × 0.8ᵗ 在 t ≈ 3.2 小时时降到 50 mg 以下。衰减曲线先陡后缓。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:8.4,ymin:0,ymax:110});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="药物浓度">
+             <g>${grid(fr)}</g>
+             ${curve(fr, t=>100*Math.pow(0.8,t), 0, 8.2, "#4C7A43", 2.8)}
+             <line x1="${fr.X(0)}" y1="${fr.Y(50)}" x2="${fr.X(8.2)}" y2="${fr.Y(50)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>
+             <line id="vl" stroke="#4C7A43" stroke-width="1.6" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">时间 <b id="tv">1.0</b> h</span>
+             <span class="chip">浓度 <b id="dv">80.0</b> mg</span>
+             <span class="chip hot">目标 <b>50</b></span>
+           </div>
+           ${ctl("rt","时间 t",0,8,0.1,1)}
+           <div class="goal">把浓度拖到 <b>50 mg 以下</b>。</div>`;
+         let t = 1;
+         function draw(){
+           const v = 100*Math.pow(0.8,t);
+           $("#vl").setAttribute("x1", fr.X(t)); $("#vl").setAttribute("y1", fr.Y(0));
+           $("#vl").setAttribute("x2", fr.X(t)); $("#vl").setAttribute("y2", fr.Y(v));
+           $("#ppt").innerHTML = point([fr.X(t), fr.Y(v)], "#4C7A43", 5);
+           $("#tv").textContent = t.toFixed(1);
+           $("#dv").textContent = v.toFixed(1);
+           if(v <= 50) api.solve();
+         }
+         onCtl("rt", v => { if(d.solved) return; t = v; setVal("rt", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 176, px => {
+           if(d.solved) return;
+           t = Math.round(clamp(fr.invX(px),0,8)*10)/10;
+           $("#rt").value = t; setVal("rt", t.toFixed(1)); draw();
+         });
+         draw();
+       }
+      }
+    ],
+    halflife:[
+      {title:"每过 5 年，剩一半",
+       sub:"初始 80 mg，半衰期 5 年。每过 5 年乘 1/2。拖动时间，找剩 10 mg 的年份。",
+       hint:"80 → 40 → 20 → 10，需要 15 年。",
+       ok:"15 年恰好三个半衰期：80 → 40 → 20 → 10。半衰期让衰减有了节奏。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:30.4,ymin:0,ymax:85});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="半衰期曲线">
+             <g>${grid(fr)}</g>
+             ${curve(fr, t=>80*Math.pow(0.5,t/5), 0, 30, "#74548C", 2.8)}
+             <g id="dots"></g>
+             <line id="vl" stroke="#74548C" stroke-width="1.6" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">时间 <b id="tv">5</b> 年</span>
+             <span class="chip">剩余 <b id="rv">40.0</b> mg</span>
+             <span class="chip hot">目标 <b>10 mg</b></span>
+           </div>
+           ${ctl("rt","时间 t",0,30,1,5)}
+           <div class="goal">把时间拖到剩余 <b>10 mg</b>。</div>`;
+         let t = 5;
+         $("#dots").innerHTML = [0,5,10,15,20,25,30].map(k => `<circle cx="${fr.X(k)}" cy="${fr.Y(80*Math.pow(0.5,k/5))}" r="3" fill="#74548C"/>`).join("");
+         function draw(){
+           const v = 80*Math.pow(0.5,t/5);
+           $("#vl").setAttribute("x1", fr.X(t)); $("#vl").setAttribute("y1", fr.Y(0));
+           $("#vl").setAttribute("x2", fr.X(t)); $("#vl").setAttribute("y2", fr.Y(v));
+           $("#ppt").innerHTML = point([fr.X(t), fr.Y(v)], "#74548C", 5);
+           $("#tv").textContent = t;
+           $("#rv").textContent = v.toFixed(1);
+           if(Math.abs(t-15) < 0.6) api.solve();
+         }
+         onCtl("rt", v => { if(d.solved) return; t = v; setVal("rt", String(v)); draw(); });
+         bindDrag($("#lab"), 300, 176, px => {
+           if(d.solved) return;
+           t = Math.round(clamp(fr.invX(px),0,30));
+           $("#rt").value = t; setVal("rt", String(t)); draw();
+         });
+         draw();
+       }
+      },
+      {title:"反推半衰期",
+       sub:"某种物质每年剩 a。半衰期 T = ln(0.5) ÷ ln(a)。拖动 a，让半衰期正好是 10 年。",
+       hint:"a ≈ 0.933 时，10 年后刚好剩一半。",
+       ok:"a ≈ 0.933 时，T = ln(0.5)/ln(0.933) ≈ 10 年。知道每年剩多少，就能反推半衰期。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:20.4,ymin:0,ymax:105});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="反推半衰期">
+             <g>${grid(fr)}</g>
+             <path id="dc" d="" fill="none" stroke="#74548C" stroke-width="2.8"/>
+             <line x1="${fr.X(0)}" y1="${fr.Y(50)}" x2="${fr.X(20)}" y2="${fr.Y(50)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>
+             <line id="tl" stroke="#35658F" stroke-width="1.6" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">每年剩 a <b id="av">0.900</b></span>
+             <span class="chip hot">半衰期 T <b id="tv">6.58</b> 年</span>
+           </div>
+           ${ctl("ra","每年剩 a",0.5,0.995,0.005,0.9)}
+           <div class="goal">把半衰期调到 <b>10 年</b>。</div>`;
+         let a = 0.9;
+         function draw(){
+           let s = "";
+           for(let i=0;i<=80;i++){
+             const t = 20*i/80;
+             s += (i?"L":"M") + fr.X(t).toFixed(1) + " " + fr.Y(100*Math.pow(a,t)).toFixed(1);
+           }
+           $("#dc").setAttribute("d", s);
+           const T = Math.log(0.5)/Math.log(a);
+           $("#tl").setAttribute("x1", fr.X(T)); $("#tl").setAttribute("y1", fr.Y(0));
+           $("#tl").setAttribute("x2", fr.X(T)); $("#tl").setAttribute("y2", fr.Y(105));
+           $("#ppt").innerHTML = point([fr.X(T), fr.Y(50)], "#35658F", 5);
+           $("#av").textContent = a.toFixed(3);
+           $("#tv").textContent = T.toFixed(2);
+           if(Math.abs(T-10) < 0.45) api.solve();
+         }
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(3)); draw(); });
+         draw();
+       }
+      },
+      {title:"碳14 还剩多少",
+       sub:"碳14 的半衰期是 5730 年。拖动时间，找剩余 25% 的年份。",
+       hint:"25% 是两个半衰期：5730 × 2 = 11460 年。",
+       ok:"两个半衰期后剩 25%，约 11460 年。考古学家就是用这个比例推算年代的。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:20000,ymin:0,ymax:105});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="碳14 衰减">
+             <g>${grid(fr)}</g>
+             ${curve(fr, t=>100*Math.pow(0.5,t/5730), 0, 20000, "#74548C", 2.8)}
+             <line x1="${fr.X(0)}" y1="${fr.Y(25)}" x2="${fr.X(20000)}" y2="${fr.Y(25)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>
+             <line id="vl" stroke="#74548C" stroke-width="1.6" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">时间 <b id="tv">5730</b> 年</span>
+             <span class="chip hot">剩余 <b id="rv">50.0</b>%</span>
+             <span class="chip">目标 <b>25%</b></span>
+           </div>
+           ${ctl("rt","时间",0,20000,100,5730)}
+           <div class="goal">把剩余比例拖到 <b>25%</b>。</div>`;
+         let t = 5730;
+         function draw(){
+           const v = 100*Math.pow(0.5,t/5730);
+           $("#vl").setAttribute("x1", fr.X(t)); $("#vl").setAttribute("y1", fr.Y(0));
+           $("#vl").setAttribute("x2", fr.X(t)); $("#vl").setAttribute("y2", fr.Y(v));
+           $("#ppt").innerHTML = point([fr.X(t), fr.Y(v)], "#74548C", 5);
+           $("#tv").textContent = t;
+           $("#rv").textContent = v.toFixed(1);
+           if(Math.abs(t-11460) < 350) api.solve();
+         }
+         onCtl("rt", v => { if(d.solved) return; t = v; setVal("rt", String(v)); draw(); });
+         bindDrag($("#lab"), 300, 176, px => {
+           if(d.solved) return;
+           t = Math.round(clamp(fr.invX(px),0,20000)/100)*100;
+           $("#rt").value = t; setVal("rt", String(t)); draw();
+         });
+         draw();
+       }
+      }
+    ],
+    model:[
+      {title:"人口什么时候翻倍",
+       sub:"某城市人口 100 万，每年增长 2%：P = 100 × 1.02ᵗ。拖动年份，找接近 200 万的时候。",
+       hint:"把 t 拖到 35 年，人口大约 200 万。",
+       ok:"t = 35 时，100 × 1.02³⁵ ≈ 199.9 万，几乎翻倍。2% 的增长率，大约 35 年翻一番。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:50.4,ymin:0,ymax:280});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="人口增长">
+             <g>${grid(fr)}</g>
+             ${curve(fr, t=>100*Math.pow(1.02,t), 0, 50, "#B8820A", 2.8)}
+             <line x1="${fr.X(0)}" y1="${fr.Y(200)}" x2="${fr.X(50)}" y2="${fr.Y(200)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>
+             <line id="vl" stroke="#B8820A" stroke-width="1.6" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">年份 t <b id="tv">10</b></span>
+             <span class="chip hot">人口 <b id="pv">121.9</b> 万</span>
+             <span class="chip">目标 <b>200 万</b></span>
+           </div>
+           ${ctl("rt","年份 t",0,50,1,10)}
+           <div class="goal">把人口拖到 <b>200 万</b> 附近。</div>`;
+         let t = 10;
+         function draw(){
+           const P = 100*Math.pow(1.02,t);
+           $("#vl").setAttribute("x1", fr.X(t)); $("#vl").setAttribute("y1", fr.Y(0));
+           $("#vl").setAttribute("x2", fr.X(t)); $("#vl").setAttribute("y2", fr.Y(P));
+           $("#ppt").innerHTML = point([fr.X(t), fr.Y(P)], "#B8820A", 5);
+           $("#tv").textContent = t;
+           $("#pv").textContent = P.toFixed(1);
+           if(Math.abs(P-200) < 5) api.solve();
+         }
+         onCtl("rt", v => { if(d.solved) return; t = v; setVal("rt", String(v)); draw(); });
+         bindDrag($("#lab"), 300, 176, px => {
+           if(d.solved) return;
+           t = Math.round(clamp(fr.invX(px),0,50));
+           $("#rt").value = t; setVal("rt", String(t)); draw();
+         });
+         draw();
+       }
+      },
+      {title:"药物代谢到 50 mg",
+       sub:"初始 200 mg，每小时剩 70%：D = 200 × 0.7ᵗ。拖动时间，找降到 50 mg 以下的时刻。",
+       hint:"大约 3.9 小时后，浓度降到 50 mg。",
+       ok:"t ≈ 3.9 小时时，200 × 0.7ᵗ ≈ 50。指数衰减模型能帮医生安排下一次服药。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:12.4,ymin:0,ymax:215});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="药物代谢">
+             <g>${grid(fr)}</g>
+             ${curve(fr, t=>200*Math.pow(0.7,t), 0, 12, "#B8820A", 2.8)}
+             <line x1="${fr.X(0)}" y1="${fr.Y(50)}" x2="${fr.X(12)}" y2="${fr.Y(50)}" stroke="#D94F2B" stroke-width="1.3" stroke-dasharray="5 4"/>
+             <line id="vl" stroke="#B8820A" stroke-width="1.6" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">时间 <b id="tv">1.0</b> h</span>
+             <span class="chip hot">浓度 <b id="dv">140.0</b> mg</span>
+             <span class="chip">目标 <b>50 mg</b></span>
+           </div>
+           ${ctl("rt","时间 t",0,12,0.1,1)}
+           <div class="goal">把浓度拖到 <b>50 mg 以下</b>。</div>`;
+         let t = 1;
+         function draw(){
+           const v = 200*Math.pow(0.7,t);
+           $("#vl").setAttribute("x1", fr.X(t)); $("#vl").setAttribute("y1", fr.Y(0));
+           $("#vl").setAttribute("x2", fr.X(t)); $("#vl").setAttribute("y2", fr.Y(v));
+           $("#ppt").innerHTML = point([fr.X(t), fr.Y(v)], "#B8820A", 5);
+           $("#tv").textContent = t.toFixed(1);
+           $("#dv").textContent = v.toFixed(1);
+           if(v <= 50) api.solve();
+         }
+         onCtl("rt", v => { if(d.solved) return; t = v; setVal("rt", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 176, px => {
+           if(d.solved) return;
+           t = Math.round(clamp(fr.invX(px),0,12)*10)/10;
+           $("#rt").value = t; setVal("rt", t.toFixed(1)); draw();
+         });
+         draw();
+       }
+      },
+      {title:"给两个点，求底数",
+       sub:"指数曲线过 (0, 3) 和 (2, 12)。因为 3 × a² = 12，所以 a = 2。拖动底数验证。",
+       hint:"把 a 调到 2，曲线正好穿过 (2, 12)。",
+       ok:"a = 2 时，3 × 2² = 12，曲线穿过目标点。两个点就能定出指数模型的底数。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:186,P:16,xmin:0,xmax:3.1,ymin:0,ymax:32});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 186" role="img" aria-label="用两点求底数">
+             <g>${grid(fr)}</g>
+             <path id="mc" d="" fill="none" stroke="#B8820A" stroke-width="2.8" stroke-linecap="round"/>
+             <circle cx="${fr.X(0)}" cy="${fr.Y(3)}" r="5" fill="#1D7F70" stroke="#25211B" stroke-width="2"/>
+             <circle cx="${fr.X(2)}" cy="${fr.Y(12)}" r="7" fill="#D94F2B" opacity=".2"/>
+             <circle cx="${fr.X(2)}" cy="${fr.Y(12)}" r="5" fill="#D94F2B" stroke="#25211B" stroke-width="2"/>
+             <text x="${fr.X(2.08)}" y="${fr.Y(13.5)}" font-size="9" font-weight="800" fill="#D94F2B">(2, 12)</text>
+           </svg>
+           <div class="readouts">
+             <span class="chip">底数 a <b id="av">1.50</b></span>
+             <span class="chip">t = 2 时 <b id="vv">6.75</b></span>
+             <span class="chip hot">目标 <b>12.0</b></span>
+           </div>
+           ${ctl("ra","底数 a",1,3,0.02,1.5)}
+           <div class="goal">把 a 调到让曲线通过 <b>(2, 12)</b>。</div>`;
+         let a = 1.5;
+         function draw(){
+           let s = "";
+           for(let i=0;i<=80;i++){
+             const t = 3*i/80;
+             s += (i?"L":"M") + fr.X(t).toFixed(1) + " " + fr.Y(3*Math.pow(a,t)).toFixed(1);
+           }
+           $("#mc").setAttribute("d", s);
+           $("#av").textContent = a.toFixed(2);
+           $("#vv").textContent = (3*a*a).toFixed(2);
+           if(Math.abs(a-2) < 0.03) api.solve();
+         }
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(2)); draw(); });
+         draw();
+       }
+      }
+    ]
+  };
+
+  const state = {completed:new Set(), current:null, round:0, data:{}};
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const fmt = (v, n=2) => Number(v).toFixed(n);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => LEVELS.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  state.completed = loadProgress();
+
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const levelById = id => LEVELS.find(l => l.id === id);
+
+  function frame(o){
+    const W = o.W || 300, H = o.H || 200, P = o.P == null ? 16 : o.P;
+    const xmin=o.xmin, xmax=o.xmax, ymin=o.ymin, ymax=o.ymax;
+    const X = x => P + (x - xmin) / (xmax - xmin) * (W - 2*P);
+    const Y = y => H - P - (y - ymin) / (ymax - ymin) * (H - 2*P);
+    const invX = px => xmin + (px - P) / (W - 2*P) * (xmax - xmin);
+    return {W,H,P,xmin,xmax,ymin,ymax,X,Y,invX};
+  }
+  function grid(fr){
+    let g = "";
+    const sx = fr.stepX || 1, sy = fr.stepY || 1;
+    for(let x = Math.ceil(fr.xmin/sx)*sx; x <= fr.xmax + 1e-9; x += sx){
+      g += `<line x1="${fr.X(x).toFixed(1)}" y1="${fr.Y(fr.ymin).toFixed(1)}" x2="${fr.X(x).toFixed(1)}" y2="${fr.Y(fr.ymax).toFixed(1)}" stroke="rgba(37,33,27,.085)" stroke-width="1"/>`;
+    }
+    for(let y = Math.ceil(fr.ymin/sy)*sy; y <= fr.ymax + 1e-9; y += sy){
+      g += `<line x1="${fr.X(fr.xmin).toFixed(1)}" y1="${fr.Y(y).toFixed(1)}" x2="${fr.X(fr.xmax).toFixed(1)}" y2="${fr.Y(y).toFixed(1)}" stroke="rgba(37,33,27,.085)" stroke-width="1"/>`;
+    }
+    if(fr.ymin <= 0 && fr.ymax >= 0){
+      const y0 = fr.Y(0);
+      g += `<line x1="${fr.X(fr.xmin)}" y1="${y0}" x2="${fr.X(fr.xmax)}" y2="${y0}" stroke="#25211B" stroke-width="1.6"/>`;
+    }
+    if(fr.xmin <= 0 && fr.xmax >= 0){
+      const x0 = fr.X(0);
+      g += `<line x1="${x0}" y1="${fr.Y(fr.ymin)}" x2="${x0}" y2="${fr.Y(fr.ymax)}" stroke="#25211B" stroke-width="1.6"/>`;
+    }
+    return g;
+  }
+  function curve(fr, f, x0, x1, color, w){
+    let d = "";
+    const n = 140;
+    for(let i = 0; i <= n; i++){
+      const x = x0 + (x1 - x0) * i / n;
+      d += (i ? "L" : "M") + fr.X(x).toFixed(1) + " " + fr.Y(f(x)).toFixed(1);
+    }
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w||2.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function areaPath(fr, f, a, b){
+    let d = `M${fr.X(a).toFixed(1)} ${fr.Y(0).toFixed(1)}`;
+    const n = 90;
+    for(let i = 0; i <= n; i++){
+      const x = a + (b - a) * i / n;
+      d += ` L${fr.X(x).toFixed(1)} ${fr.Y(f(x)).toFixed(1)}`;
+    }
+    d += ` L${fr.X(b).toFixed(1)} ${fr.Y(0).toFixed(1)} Z`;
+    return d;
+  }
+  function rects(fr, f, a, b, n, mode, color){
+    let s = "";
+    const dx = (b - a) / n;
+    for(let k = 0; k < n; k++){
+      const x0 = a + k * dx, x1 = x0 + dx;
+      const xs = mode === "right" ? x1 : (mode === "mid" ? (x0 + x1) / 2 : x0);
+      const y = f(xs);
+      const top = fr.Y(Math.max(0, y)), base = fr.Y(0);
+      s += `<rect x="${fr.X(x0).toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(0.6, fr.X(x1)-fr.X(x0)).toFixed(1)}" height="${Math.abs(base-top).toFixed(1)}" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width=".6"/>`;
+    }
+    return s;
+  }
+  function riemann(f, a, b, n, mode){
+    let s = 0;
+    const dx = (b - a) / n;
+    for(let k = 0; k < n; k++){
+      const x0 = a + k * dx, x1 = x0 + dx;
+      const xs = mode === "right" ? x1 : (mode === "mid" ? (x0 + x1) / 2 : x0);
+      s += f(xs) * dx;
+    }
+    return s;
+  }
+  function bindDrag(svg, W, H, onMove){
+    let on = false;
+    const go = e => {
+      const r = svg.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width * W;
+      const py = (e.clientY - r.top) / r.height * H;
+      onMove(px, py);
+    };
+    svg.addEventListener("pointerdown", e => {
+      on = true;
+      try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+      go(e); e.preventDefault();
+    });
+    svg.addEventListener("pointermove", e => { if(on) go(e); });
+    svg.addEventListener("pointerup", () => { on = false; });
+    svg.addEventListener("pointercancel", () => { on = false; });
+  }
+  function point(p, color, r){
+    r = r || 6;
+    return `<circle cx="${p[0]}" cy="${p[1]}" r="${r+5}" fill="${color}" opacity=".15"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${color}" stroke="#25211B" stroke-width="2"/>`;
+  }
+  function ctl(id, label, min, max, step, val, unit){
+    return `<div class="ctl"><span>${label}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><span class="val" id="${id}v">${val}${unit||""}</span></div>`;
+  }
+  function onCtl(id, fn){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener("input", e => fn(Number(e.target.value)));
+  }
+  function setVal(id, text){
+    const el = document.getElementById(id + "v");
+    if(el) el.textContent = text;
+  }
+
+  function renderHome(){
+    state.current = null;
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">${STATION.mark}</span> 数学发明家 / 微积分线</div>
+          <span class="brand-tag">第 ${STATION.no} 站 · 5 关</span>
+        </div>
+        <h1>${STATION.q}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / LEVELS.length * 100}%"></div></div>
+          <span class="progress-label">已发明 ${state.completed.size} / ${LEVELS.length}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b>${STATION.howto[0]}</span><span class="ar">→</span>
+          <span><b>2</b>${STATION.howto[1]}</span><span class="ar">→</span>
+          <span><b>3</b>${STATION.howto[2]}</span>
+        </div>
+        <div class="map">
+          ${LEVELS.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id) ? "done" : ""} ${i === 4 ? "wide" : ""}" data-id="${lv.id}" style="--sc:${lv.color}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id) ? "" : "hollow"}">${state.completed.has(lv.id) ? CHECK_ICON : ""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">发明：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+        <div class="home-foot">
+          <span>${STATION.foot}</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的发明记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function shell(lv, opts){
+    const total = ROUNDS[lv.id].length;
+    const rounds = Array.from({length:total}, (_,i) => `<i class="${i < state.round ? "on" : (i === state.round ? "on now" : "")}"></i>`).join("");
+    return `
+      <div class="level screen-enter" style="--accent:${lv.color}">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>${STATION.short} · 第 ${lv.no} / 05 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/5</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.tag}</span>
+              <div class="rounds" aria-hidden="true">${rounds}</div>
+            </div>
+            <h2>${opts.title}</h2>
+            <p>${opts.sub}</p>
+          </div>
+          <div class="stage"><div class="viz" id="stageInner">${opts.stage || ""}</div></div>
+          <div class="feedback ${opts.cls || ""}" id="feedback" aria-live="polite">${opts.feedback}</div>
+        </div>
+        <div class="actionbar">${opts.action}</div>
+      </div>`;
+  }
+  function bindBack(){
+    const b = $("#backBtn");
+    if(b) b.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+  function openLevel(id){
+    const lv = levelById(id);
+    if(!lv) return;
+    state.current = id; state.round = 0; state.data = {};
+    renderLevel();
+  }
+  function nextLevelId(id){
+    const i = LEVELS.findIndex(l => l.id === id);
+    return (i >= 0 && i < LEVELS.length - 1) ? LEVELS[i+1].id : null;
+  }
+  function completeLevel(id){
+    const lv = levelById(id);
+    state.completed.add(id); saveProgress(); renderHome(); showCompletion(lv);
+  }
+  function setFeedback(html, cls){
+    const f = $("#feedback");
+    if(!f) return;
+    f.innerHTML = html;
+    f.className = "feedback" + (cls ? " " + cls : "");
+  }
+
+  function renderLevel(){
+    const lv = levelById(state.current);
+    if(!lv){ renderHome(); return; }
+    const list = ROUNDS[lv.id];
+    const r = list[state.round];
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round; d.solved = false;
+    }
+    const solved = d.solved;
+    app.innerHTML = shell(lv, {
+      title:r.title,
+      sub:r.sub,
+      stage:"",
+      feedback:solved ? `<b>明白了。</b>${r.ok}` : r.hint,
+      cls:solved ? "good" : "",
+      action:`<button class="btn primary" id="mainBtn" ${solved ? "" : "disabled"}>${solved ? (state.round === list.length-1 ? "完成这一关 →" : "继续 →") : "动手试试"}</button>`
+    });
+    bindBack();
+    const main = $("#mainBtn");
+    main.onclick = () => {
+      if(!d.solved) return;
+      if(state.round >= list.length - 1) completeLevel(lv.id);
+      else { state.round++; renderLevel(); }
+    };
+    const api = {
+      solve(msg){
+        if(d.solved) return;
+        d.solved = true;
+        setFeedback(`<b>明白了。</b>${msg || r.ok}`, "good");
+        main.disabled = false;
+        main.textContent = state.round === list.length - 1 ? "完成这一关 →" : "继续 →";
+        const sc = $(".level-scroll");
+        if(sc) sc.scrollTo({top:sc.scrollHeight, behavior:"smooth"});
+      },
+      note(msg, cls){ if(!d.solved) setFeedback(msg, cls || "warn"); }
+    };
+    r.build($("#stageInner"), d, api);
+  }
+
+  function showCompletion(lv){
+    const copy = COPY[lv.id];
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === LEVELS.length;
+    const colors = ["#1D7F70","#35658F","#D94F2B","#74548C","#4C7A43"];
+    const confetti = Array.from({length:16}, (_,i) => {
+      const left = Math.random() * 92 + 3;
+      const delay = Math.random() * .5;
+      const dur = 1.2 + Math.random() * .8;
+      const bg = colors[i % colors.length];
+      return `<i style="left:${left}%;--dur:${dur}s;animation-delay:${delay}s;background:${bg};transform:rotate(${Math.random()*180}deg)"></i>`;
+    }).join("");
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? "5 / 5 · 整站完成" : "这一关完成 · " + lv.no + " / 05"}</div>
+          <div class="comp-badge" id="compBadge"></div>
+          <h2>${copy.title}</h2>
+          <p class="comp-body">${copy.body}</p>
+          <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到" + STATION.short + "站"}</button>
+          ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+        </div>
+      </div>`;
+    const cbadge = $("#compBadge");
+    if(cbadge) cbadge.textContent = lv.badge;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      if(next) openLevel(next); else renderHome();
+    });
+    const hb = $("#compHome");
+    if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+
+  /* ---------- 这说明什么 · 再来一次 ---------- */
+  const VAR = {"multiplyA":2};
+  const WHY = {"multiply": "每一步都乘同一个因子，数量就按指数长大。", "e": "n 越大，(1+1/n)ⁿ 越靠近 e ≈ 2.718。", "growdecay": "底数大于 1 就增长，小于 1 就衰减。", "halflife": "每过一个半衰期，数量就乘 1/2。", "model": "起点乘上增长因子，就能预测未来的值。"};
+  const REROLL = { multiply: () => { const o = [1.8, 2, 2.1].filter(v => v !== VAR.multiplyA); VAR.multiplyA = o[Math.floor(Math.random() * o.length)]; } };
+
+  let lastCompletedId = null;
+  const __origCompleteLevel = completeLevel;
+  completeLevel = function(id){ lastCompletedId = id; return __origCompleteLevel(id); };
+
+  function whyBlockHTML(id){
+    const why = WHY[id];
+    if(!why) return "";
+    const canAgain = !!REROLL[id];
+    return `<div class="why-block"><span>这说明什么</span><p>${why}</p><button type="button" class="why-again" data-again="${id}">${canAgain ? "换个数字再来一次" : "再玩一次"}</button></div>`;
+  }
+  function tryInsertWhy(){
+    const fb = document.querySelector("#feedback.good");
+    const host = document.querySelector(".level");
+    if(!fb || !host || host.querySelector(".why-block")) return;
+    const id = state.current;
+    if(!id) return;
+    const html = whyBlockHTML(id);
+    if(html) fb.insertAdjacentHTML("afterend", html);
+  }
+  function tryInsertModalWhy(){
+    const comp = modalRoot.querySelector(".completion");
+    if(!comp || comp.querySelector(".modal-why")) return;
+    const id = lastCompletedId;
+    const why = id && WHY[id];
+    if(!why) return;
+    const lv = levelById(id);
+    comp.style.setProperty("--accent", (lv && lv.color) || "#1D7F70");
+    const take = comp.querySelector(".takeaway");
+    const html = `<div class="modal-why"><span>这说明什么</span><p>${why}</p></div>`;
+    if(take) take.insertAdjacentHTML("beforebegin", html);
+    const btns = comp.querySelectorAll(".btn");
+    if(id && btns.length){
+      const canAgain = !!REROLL[id];
+      btns[btns.length - 1].insertAdjacentHTML("afterend", `<button class="btn why-modal" id="compAgain" data-again="${id}">${canAgain ? "换个数字再来一次" : "再玩一次"}</button>`);
+    }
+  }
+  const whyObserver = new MutationObserver(() => { tryInsertWhy(); tryInsertModalWhy(); });
+  whyObserver.observe(app, { childList:true, subtree:true });
+  whyObserver.observe(modalRoot, { childList:true, subtree:true });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("[data-again]");
+    if(!btn) return;
+    const id = btn.dataset.again;
+    if(REROLL[id]) REROLL[id]();
+    modalRoot.innerHTML = "";
+    openLevel(id);
+  });
+
+  window.__mathStation = {
+    openLevel, renderHome, state,
+    levels: LEVELS.map(l => l.id),
+    rounds: Object.fromEntries(LEVELS.map(l => [l.id, ROUNDS[l.id].length])),
+    reset(){ state.completed.clear(); saveProgress(); renderHome(); }
+  };
+  renderHome();
+
+})();
+
+</script>
+
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = Array.from(document.querySelectorAll(".stage svg")).filter(s => { const vb = s.viewBox && s.viewBox.baseVal; return vb && vb.width && vb.height; });
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; s.style.maxHeight = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage || !svgs.length) return;
+    const wide = window.innerWidth >= 960;
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const singleCap = wide ? 460 : 560;
+    const items = svgs.map(svg => {
+      const vb = svg.viewBox.baseVal;
+      const ratio = vb.width / vb.height;
+      const h = Math.min(availW / ratio, singleCap);
+      return { svg, ratio, h, w: h * ratio };
+    });
+    const apply = () => items.forEach(it => {
+      it.svg.style.width = it.w.toFixed(1) + "px";
+      it.svg.style.height = it.h.toFixed(1) + "px";
+      it.svg.style.maxHeight = "none";
+    });
+    for(let round = 0; round < 5; round++){
+      apply();
+      const sr = sc.getBoundingClientRect(), tr = stage.getBoundingClientRect();
+      const over = Math.max(stage.scrollHeight - (sc.clientHeight - 24), tr.bottom - (sr.bottom - 6), sc.scrollHeight - sc.clientHeight);
+      if(over <= 2) break;
+      const sum = items.reduce((a, it) => a + it.h, 0);
+      if(sum <= items.length * 170) break;
+      items.forEach(it => {
+        it.h = Math.max(170, it.h - over * (it.h / sum) - 8);
+        it.w = it.h * it.ratio;
+      });
+    }
+    apply();
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

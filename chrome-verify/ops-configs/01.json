@@ -1,0 +1,260 @@
+{
+  "levels": {
+    "bundle": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#band",
+        "to": [
+          250,
+          230
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#band",
+          "to": [
+            93,
+            66
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#band",
+          "to": [
+            93,
+            140
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#s0",
+          "to": [
+            265,
+            60
+          ],
+          "wait": 700
+        }
+      ]
+    },
+    "carry": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#dot0",
+        "to": [
+          230,
+          210
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#dot0",
+          "to": [
+            110,
+            51
+          ],
+          "wait": 1150
+        },
+        {
+          "type": "drag",
+          "fromSel": "#bundle",
+          "to": [
+            262,
+            51
+          ],
+          "wait": 500
+        },
+        {
+          "type": "drag",
+          "fromSel": "#dot1",
+          "to": [
+            262,
+            125
+          ],
+          "wait": 700
+        }
+      ]
+    },
+    "make10": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#rd0",
+        "to": [
+          300,
+          200
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#rd0",
+          "to": [
+            83.5,
+            53.5
+          ],
+          "wait": 1150
+        },
+        {
+          "type": "drag",
+          "fromSel": "#card10",
+          "to": [
+            204,
+            175
+          ],
+          "wait": 250
+        },
+        {
+          "type": "drag",
+          "fromSel": "#card3",
+          "to": [
+            266,
+            175
+          ],
+          "wait": 700
+        }
+      ]
+    },
+    "break10": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#scissors",
+        "to": [
+          250,
+          140
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#scissors",
+          "to": [
+            53,
+            70
+          ],
+          "wait": 600
+        },
+        {
+          "type": "paint",
+          "points": [
+            [
+              34,
+              70
+            ],
+            [
+              52,
+              70
+            ],
+            [
+              70,
+              70
+            ],
+            [
+              88,
+              70
+            ],
+            [
+              106,
+              70
+            ],
+            [
+              34,
+              104
+            ],
+            [
+              52,
+              104
+            ]
+          ],
+          "wait": 1100
+        }
+      ]
+    },
+    "carry2": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#r2d7",
+        "to": [
+          200,
+          210
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#r2d0",
+          "to": [
+            83.5,
+            55.5
+          ],
+          "wait": 1150
+        },
+        {
+          "type": "drag",
+          "fromSel": "#bundle2",
+          "to": [
+            280,
+            46
+          ],
+          "wait": 500
+        },
+        {
+          "type": "drag",
+          "fromSel": "#r2d2",
+          "to": [
+            280,
+            112
+          ],
+          "wait": 700
+        }
+      ]
+    },
+    "inverse": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#flag9",
+        "to": [
+          120,
+          60
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#flag9",
+          "to": [
+            187,
+            132
+          ],
+          "wait": 350
+        },
+        {
+          "type": "drag",
+          "fromSel": "#flag14",
+          "to": [
+            276,
+            132
+          ],
+          "wait": 400
+        },
+        {
+          "type": "drag",
+          "fromSel": "#handle",
+          "to": [
+            276,
+            88
+          ],
+          "wait": 700
+        }
+      ]
+    }
+  }
+}

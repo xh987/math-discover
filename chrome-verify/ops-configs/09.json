@@ -1,0 +1,54 @@
+{
+  "levels": {
+    "circum": {
+      "mis": { "type": "drag", "fromSel": "#ropeHead", "to": [180, 95], "wait": 500 },
+      "actions": [
+        { "type": "arc", "center": [100, 95], "r": 40, "from": -90, "to": 270, "steps": 56, "wait": 1600 },
+        { "type": "drag", "fromSel": "#ropeEnd", "to": [281, 210], "wait": 900 }
+      ],
+      "notes": "绕圆边一整圈，再把绳子拉到 251px"
+    },
+    "area": {
+      "mis": { "type": "drag", "fromSel": "#stamp8", "to": [40, 240], "wait": 500 },
+      "actions": [
+        { "type": "drag", "fromSel": "#stamp8", "to": [160, 110], "wait": 1000 },
+        { "type": "drag", "fromSel": "#morphKnob", "to": [240, 252], "wait": 900 }
+      ],
+      "notes": "8 等分印章盖圆心，再把旋钮拉到最右拼长方形"
+    },
+    "side": {
+      "mis": { "type": "drag", "fromSel": "#scissors", "to": [200, 110], "wait": 500 },
+      "actions": [
+        { "type": "drag", "fromSel": "#scissors", "to": [200, 150], "wait": 1000 },
+        { "type": "drag", "fromSel": "#unrollHandle", "to": [286, 100], "wait": 900 }
+      ],
+      "notes": "剪刀沿虚线剪到底，再拉把手展开"
+    },
+    "surface": {
+      "mis": { "type": "drag", "fromSel": "#topCircle", "to": [55, 150], "wait": 500 },
+      "actions": [
+        { "type": "drag", "fromSel": "#topCircle", "to": [160, 55], "wait": 1000 },
+        { "type": "drag", "fromSel": "#bottomCircle", "to": [160, 185], "wait": 900 },
+        { "type": "drag", "fromSel": "#sidePiece", "to": [160, 120], "wait": 900 }
+      ],
+      "notes": "上底、下底、侧面依次贴到展开图"
+    },
+    "volume": {
+      "mis": { "type": "drag", "fromSel": "#baseDisc", "to": [58, 150], "wait": 500 },
+      "actions": [
+        { "type": "drag", "fromSel": "#baseDisc", "to": [160, 200], "wait": 1000 },
+        { "type": "drag", "fromSel": "#piston", "to": [160, 140], "wait": 900 }
+      ],
+      "notes": "圆片铺底，再把活塞拉到 5 层高度"
+    },
+    "scale": {
+      "mis": { "type": "drag", "fromSel": "#radiusHandle", "to": [140, 105], "wait": 500 },
+      "actions": [
+        { "type": "drag", "fromSel": "#radiusHandle", "to": [155, 105], "wait": 1200 },
+        { "type": "drag", "fromSel": "#tagX2", "to": [85, 203], "wait": 500 },
+        { "type": "drag", "fromSel": "#tagX4", "to": [235, 203], "wait": 900 }
+      ],
+      "notes": "半径拉到 4，再把 ×2、×4 放进周长/面积框"
+    }
+  }
+}

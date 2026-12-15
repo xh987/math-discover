@@ -1,0 +1,39 @@
+{
+  "id": "./",
+  "name": "数学发明家 · 学习链",
+  "short_name": "数学发明家",
+  "description": "34 站、216 关，一条可以自己走完的数学路。安装后可离线使用。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./数学发明家-学习链.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#F8F3E8",
+  "background_color": "#F8F3E8",
+  "icons": [
+    {
+      "src": "./pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./pwa/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

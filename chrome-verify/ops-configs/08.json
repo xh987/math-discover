@@ -1,0 +1,273 @@
+{
+  "levels": {
+    "meaning": {
+      "mis": {
+        "type": "drag",
+        "fromSel": ".m1ball[data-i='0']",
+        "to": [
+          230,
+          113
+        ],
+        "wait": 450
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": ".m1ball[data-i='0']",
+          "to": [
+            52,
+            113
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": ".m1ball[data-i='1']",
+          "to": [
+            184,
+            113
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#m1Stamp",
+          "to": [
+            160,
+            120
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "3 红 4 蓝分球，再盖 ×2 印章"
+    },
+    "simplify": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#simpKnob",
+        "to": [
+          120,
+          176
+        ],
+        "wait": 450
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#simpKnob",
+          "to": [
+            240,
+            176
+          ],
+          "wait": 1400
+        },
+        {
+          "type": "drag",
+          "fromSel": "#stamp100",
+          "to": [
+            160,
+            52
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#stamp25",
+          "to": [
+            160,
+            52
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "旋钮拉到 6，再盖 ×100、÷25"
+    },
+    "share": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#stamp5",
+        "to": [
+          40,
+          230
+        ],
+        "wait": 450
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#stamp5",
+          "to": [
+            160,
+            78
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#tagJia",
+          "to": [
+            76,
+            78
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#tagYi",
+          "to": [
+            216,
+            78
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "5 等分糖条，再分甲 2 份乙 3 份"
+    },
+    "proportion": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#mulKnob",
+        "to": [
+          115,
+          132
+        ],
+        "wait": 450
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#mulKnob",
+          "to": [
+            205,
+            132
+          ],
+          "wait": 1400
+        },
+        {
+          "type": "drag",
+          "fromSel": "#chipOuter",
+          "to": [
+            90,
+            192
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#chipInner",
+          "to": [
+            230,
+            192
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "旋钮拉到 ×4，再拖外项积、内项积"
+    },
+    "scale": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#mapEnd",
+        "to": [
+          128,
+          66
+        ],
+        "wait": 450
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#mapEnd",
+          "to": [
+            172,
+            66
+          ],
+          "wait": 1400
+        },
+        {
+          "type": "drag",
+          "fromSel": "#kmFlag",
+          "to": [
+            172,
+            180
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "地图线段拉到 3 厘米，实际旗子拉到 3 千米"
+    },
+    "recipe": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#recipeTag",
+        "to": [
+          160,
+          230
+        ],
+        "wait": 450
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#recipeTag",
+          "to": [
+            160,
+            28
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": ".fCup[data-i='0']",
+          "to": [
+            88,
+            148
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": ".sCup[data-i='0']",
+          "to": [
+            232,
+            148
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "配方牌入槽，4 杯面粉 + 6 杯糖"
+    },
+    "similar": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#sizeHandle",
+        "to": [
+          80,
+          150
+        ],
+        "wait": 450
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#sizeHandle",
+          "to": [
+            125,
+            180
+          ],
+          "wait": 1400
+        },
+        {
+          "type": "drag",
+          "fromSel": "#scaleTag",
+          "to": [
+            238,
+            223
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "拖右下角黄点把短边拉到 6，再放 ×1.5 倍率"
+    }
+  }
+}

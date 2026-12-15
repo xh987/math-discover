@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第28站 导数</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#E7A81E; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:#74548C;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.12em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  .home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);}
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--purple);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:33px;line-height:1.12;letter-spacing:-.02em;margin:11px 0 6px;font-weight:900;
+  }
+  .home h1 em{color:var(--purple);font-style:normal;}
+  .home-sub{font-size:12px;line-height:1.58;color:#4C453A;margin:0;max-width:315px;}
+  .home-progress{margin-top:11px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--purple);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+  .station{
+    position:relative;min-height:92px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--purple));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 9px 7px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:76px;}
+  .station:nth-child(even){transform:translateY(11px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(13px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#F4F0F7;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--purple));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--purple));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  .level{height:100%;display:flex;flex-direction:column;--accent:#74548C;}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .rounds{display:flex;gap:5px;align-items:center;}
+  .rounds i{
+    width:7px;height:7px;border-radius:50%;border:1.5px solid var(--accent);
+    background:transparent;display:block;
+  }
+  .rounds i.on{background:var(--accent);}
+  .rounds i.now{box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);}
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:23px;line-height:1.25;margin:4px 0 4px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:12.5px;line-height:1.63;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .stage{margin-top:11px;}
+  .feedback{
+    margin-top:10px;min-height:48px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:8px 10px;font-size:11.8px;line-height:1.58;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  .viz{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:10px 11px;
+  }
+  .eq{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:19px;font-weight:700;text-align:center;line-height:1.65;letter-spacing:.01em;padding:2px 0;
+  }
+  .eq small{display:block;font-family:"PingFang SC","Hiragino Sans GB",sans-serif;font-size:10px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:2px;}
+  .eq .accent{color:var(--accent);}
+
+  .slab{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none;}
+  .mini-lab{font-size:8.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);margin:2px 0 3px;}
+  .readouts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .chip{font-size:10px;font-weight:800;border:1.5px solid rgba(37,33,27,.28);border-radius:7px;background:#fff;padding:3px 6px;color:#4C453A;}
+  .chip b{color:var(--accent);font-size:11px;}
+  .goal{
+    font-size:10.5px;font-weight:800;color:#4C453A;margin-top:7px;
+    background:#FFF3D6;border:1.5px dashed rgba(116,84,140,.55);border-radius:8px;padding:6px 8px;line-height:1.5;
+  }
+  .goal b{color:var(--purple);}
+  .ctl{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;font-weight:800;color:var(--muted);}
+  .ctl input[type=range]{flex:1;accent-color:var(--accent);height:44px;}
+  .ctl .val{min-width:58px;text-align:right;color:var(--accent);font-size:12px;}
+  .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .badge2{font-size:9.5px;font-weight:800;border:1.5px dashed rgba(37,33,27,.28);border-radius:999px;padding:3px 8px;color:var(--muted);}
+  .badge2.on{background:#E5F1EA;border-style:solid;border-color:var(--teal);color:#196355;}
+
+  .pairboard{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px;}
+  .paircol{display:flex;flex-direction:column;gap:7px;}
+  .plabel{font-size:8.5px;font-weight:800;letter-spacing:.12em;color:var(--muted);text-align:center;}
+  .pcard{
+    border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 2px 0 var(--ink);
+    padding:10px 6px;font-size:15px;font-weight:800;font-family:"Songti SC","STSong",serif;
+    min-height:44px;cursor:pointer;transition:background .15s, border-color .15s, transform .08s;
+  }
+  .pcard:active{transform:translateY(2px);box-shadow:none;}
+  .pcard.sel{background:#EDE6F3;border-color:var(--purple);box-shadow:0 2px 0 var(--purple);}
+  .pcard.done{background:#E5F1EA;border-color:var(--teal);color:#196355;box-shadow:0 2px 0 var(--teal);cursor:default;}
+
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:19px 18px 16px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    width:84px;height:84px;margin:10px auto 9px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:20px;font-weight:700;
+    line-height:1;font-family:"Songti SC","STSong",serif;
+  }
+  .completion h2{font-size:22px;margin:0 0 7px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:12px;line-height:1.65;color:#4A4338;margin:0 0 11px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:8px 10px;text-align:left;margin-bottom:13px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  .why-block{
+    margin-top:9px;border:1.5px solid rgba(37,33,27,.22);border-left:4px solid var(--accent);
+    border-radius:8px;background:#FFF9E8;padding:8px 10px;
+  }
+  .why-block span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:3px;}
+  .why-block p{margin:0;font-size:11.5px;line-height:1.6;color:#3D372E;font-weight:700;}
+  .why-again{
+    margin-top:7px;border:1.5px dashed rgba(37,33,27,.5);border-radius:8px;background:transparent;
+    min-height:44px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;color:var(--ink);
+    box-shadow:0 2px 0 rgba(37,33,27,.25);
+  }
+  .why-again:active{transform:translateY(2px);box-shadow:none;}
+  .modal-why{
+    border:1.5px solid rgba(37,33,27,.3);border-left:4px solid var(--accent,#74548C);
+    border-radius:9px;background:#FFF9E8;padding:7px 9px;text-align:left;margin:0 0 10px;
+  }
+  .modal-why span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .modal-why p{margin:0;font-size:11px;line-height:1.55;color:#3D3730;font-weight:700;}
+  .completion .btn.why-modal{box-shadow:none;border-width:1.5px;background:transparent;border-style:dashed;min-height:44px;font-size:11.5px;}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .rounds{gap:8px;}
+    .rounds i{width:11px;height:11px;border-width:2px;}
+    .mission h2{font-size:clamp(27px,2.6vw,36px);margin:6px 0 7px;}
+    .mission p{font-size:15.5px;line-height:1.65;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .viz{padding:16px 20px;border-radius:16px;}
+    .viz-lab{font-size:12px;margin-bottom:8px;}
+    .mini-lab{font-size:11.5px;margin:2px 0 4px;}
+    .eq{font-size:26px;}
+    .eq small{font-size:13px;}
+    .slab{max-height:min(52vh,560px);}
+    .readouts{gap:8px;margin-top:10px;}
+    .chip{font-size:13px;padding:5px 10px;border-radius:9px;}
+    .chip b{font-size:15px;}
+    .goal{font-size:14px;margin-top:10px;padding:9px 12px;line-height:1.55;}
+    .ctl{gap:12px;margin-top:12px;font-size:13px;}
+    .ctl input[type=range]{height:56px;touch-action:none;}
+    .ctl .val{min-width:74px;font-size:16px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:32px;margin-top:-12.5px;border:2px solid var(--ink);border-radius:8px;background:var(--yellow);box-shadow:0 2px 0 var(--ink);}
+    .segs{gap:10px;margin-top:12px;}
+    .seg{min-height:52px;font-size:14px;border-radius:11px;}
+    .badges{gap:8px;margin-top:10px;}
+    .badge2{font-size:12.5px;padding:4px 11px;}
+    .pairboard{gap:14px;margin-top:8px;}
+    .paircol{gap:10px;}
+    .plabel{font-size:12px;}
+    .pcard{min-height:58px;font-size:16px;border-radius:11px;}
+    .why-block{margin-top:14px;padding:11px 14px;}
+    .why-block span{font-size:10px;}
+    .why-block p{font-size:14px;}
+    .why-again{min-height:52px;font-size:13.5px;padding:8px 14px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{width:106px;height:106px;font-size:28px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .modal-why span{font-size:10px;}
+    .modal-why p{font-size:13.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.viz{width:100%;}
+    .slab{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+
+  const STORE_KEY = "math-inventor-station-28-v1";
+  const STATION = {
+    no:"28", short:"导数",
+    q:"导数，<br>就是把<em>斜率收成线</em>",
+    sub:"每一点都量一次切线斜率，再把这些斜率当成新的 y。这一站，我们把散落的斜率收集起来，画出一条新曲线。"
+  };
+
+  const LEVELS = [
+    {id:"collect", no:"01", title:"把斜率收起来", tag:"每点都有斜率", invention:"导函数", color:"#74548C", badge:"2x", mini:"把每点斜率描成新图象"},
+    {id:"func",    no:"02", title:"导数也是函数", tag:"一点一个值", invention:"f′(x) = 2x", color:"#35658F", badge:"f′", mini:"拖 x，读对应的斜率"},
+    {id:"pair",    no:"03", title:"常用导数配对", tag:"六个卡片，三对", invention:"(x³)′ = 3x²", color:"#D94F2B", badge:"3x²", mini:"记住几个最基本的"},
+    {id:"sign",    no:"04", title:"导数的正负", tag:"上升、下降、拐弯", invention:"单调性", color:"#1D7F70", badge:"+ − 0", mini:"f′ 的符号决定走向"},
+    {id:"steep",   no:"05", title:"越陡导数越大", tag:"a 与坡度", invention:"陡度与导数", color:"#4C7A43", badge:"a=3", mini:"曲线越陡，切线越斜"}
+  ];
+
+  const COPY = {
+    collect:{title:"你发明了导函数", body:"把 y = x² 上每一点的切线斜率当成新的 y，描出来竟是一条直线 y = 2x。斜率本身也组成了一个函数。", take:"每点斜率收集起来，就是导函数。"},
+    func:{title:"你会读导数函数", body:"f′(x) = 2x 告诉你：x = 0 时斜率为 0，x = 2 时斜率为 4。想知道哪里最陡，就看 f′ 的大小。", take:"f′(x) 的值，就是那一点的斜率。"},
+    pair:{title:"你记住了常用导数", body:"(x²)′ = 2x，(x³)′ = 3x²，(2x)′ = 2。常数项求导会消失，幂函数的指数会跑到前面。", take:"幂函数求导：指数跳下来，次数减一。"},
+    sign:{title:"你会用导数的符号判断升降", body:"f′(x) > 0 时曲线上升，f′(x) < 0 时下降，f′(x) = 0 时到达峰或谷。找单调区间，就看 f′ 的正负。", take:"f′ 正上升，f′ 负下降，f′ 零是转折。"},
+    steep:{title:"你把陡度和导数连起来", body:"y = a·x² 的导数是 2a·x。a 越大，曲线越陡，同一点的切线斜率也越大。a = 3 时，x = 1 处斜率是 6。", take:"越陡，导数越大。"}
+  };
+
+  const state = {completed:new Set(), current:null, round:0, data:{}};
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => LEVELS.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  state.completed = loadProgress();
+
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const levelById = id => LEVELS.find(l => l.id === id);
+
+  function frame(o){
+    const W = o.W || 300, H = o.H || 150, P = o.P == null ? 14 : o.P;
+    const xmin=o.xmin, xmax=o.xmax, ymin=o.ymin, ymax=o.ymax;
+    const X = x => P + (x - xmin) / (xmax - xmin) * (W - 2*P);
+    const Y = y => H - P - (y - ymin) / (ymax - ymin) * (H - 2*P);
+    const invX = px => xmin + (px - P) / (W - 2*P) * (xmax - xmin);
+    return {W,H,P,xmin,xmax,ymin,ymax,X,Y,invX};
+  }
+  function grid(fr, id){
+    let g = "";
+    const sx = fr.stepX || 1, sy = fr.stepY || 1;
+    for(let x = Math.ceil(fr.xmin/sx)*sx; x <= fr.xmax + 1e-9; x += sx){
+      g += `<line x1="${fr.X(x).toFixed(1)}" y1="${fr.Y(fr.ymin).toFixed(1)}" x2="${fr.X(x).toFixed(1)}" y2="${fr.Y(fr.ymax).toFixed(1)}" stroke="rgba(37,33,27,.085)" stroke-width="1"/>`;
+    }
+    for(let y = Math.ceil(fr.ymin/sy)*sy; y <= fr.ymax + 1e-9; y += sy){
+      g += `<line x1="${fr.X(fr.xmin).toFixed(1)}" y1="${fr.Y(y).toFixed(1)}" x2="${fr.X(fr.xmax).toFixed(1)}" y2="${fr.Y(y).toFixed(1)}" stroke="rgba(37,33,27,.085)" stroke-width="1"/>`;
+    }
+    if(fr.ymin <= 0 && fr.ymax >= 0){
+      const y0 = fr.Y(0);
+      g += `<line x1="${fr.X(fr.xmin)}" y1="${y0}" x2="${fr.X(fr.xmax)}" y2="${y0}" stroke="#25211B" stroke-width="1.5"/>`;
+    }
+    if(fr.xmin <= 0 && fr.xmax >= 0){
+      const x0 = fr.X(0);
+      g += `<line x1="${x0}" y1="${fr.Y(fr.ymin)}" x2="${x0}" y2="${fr.Y(fr.ymax)}" stroke="#25211B" stroke-width="1.5"/>`;
+    }
+    return g;
+  }
+  function curve(fr, f, x0, x1, color){
+    let d = "";
+    const n = 140;
+    for(let i = 0; i <= n; i++){
+      const x = x0 + (x1 - x0) * i / n;
+      d += (i ? "L" : "M") + fr.X(x).toFixed(1) + " " + fr.Y(f(x)).toFixed(1);
+    }
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function point(p, color, r){
+    r = r || 6;
+    return `<circle cx="${p[0]}" cy="${p[1]}" r="${r+5}" fill="${color}" opacity=".15"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${color}" stroke="#25211B" stroke-width="2"/>`;
+  }
+  function bindDrag(svg, W, H, onMove){
+    let on = false;
+    const go = e => {
+      const r = svg.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width * W;
+      const py = (e.clientY - r.top) / r.height * H;
+      onMove(px, py);
+    };
+    svg.addEventListener("pointerdown", e => {
+      on = true;
+      try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+      go(e); e.preventDefault();
+    });
+    svg.addEventListener("pointermove", e => { if(on) go(e); });
+    svg.addEventListener("pointerup", () => { on = false; });
+    svg.addEventListener("pointercancel", () => { on = false; });
+  }
+
+  /* ---------- 每关 3 轮：参数选择（换个数字再来一次） ---------- */
+  const VAR = {collect:0, func:0, pair:0, sign:0, steep:0};
+  const OPTS = {
+    collect:[{xmin:-2,xmax:2},{xmin:0,xmax:2},{xmin:-2,xmax:0}],
+    func:[{vals:[2,4]},{vals:[1,3]},{vals:[0,2]}],
+    pair:[{answer:"sq"},{answer:"cube"},{answer:"lin"}],
+    sign:[{c:0},{c:1},{c:-1}],
+    steep:[{a:2},{a:1.5},{a:2.5}]
+  };
+  const pick = id => OPTS[id][VAR[id]];
+
+  function collectOpt(xmin, xmax){
+    return {f:x=>x*x, df:x=>2*x, xmin, xmax,
+      ymax:Math.max(xmax*xmax, xmin*xmin, 0.5),
+      bmin:xmin, bmax:xmax, bymax:2*Math.max(Math.abs(xmin), Math.abs(xmax), 1)};
+  }
+  function rCollect(getO, x0){
+    return {
+      title:"把斜率一点一点描出来",
+      sub:"上面是曲线，拖动切点，下面会把这一点的切线斜率描成一个新点。左右拖满整条曲线，看新点连成什么。",
+      hint:"从最左拖到最右，让下面的点连成一条线。",
+      ok:"每一点的斜率连成一条新曲线，这条“斜率组成的曲线”就是原函数的导数。",
+      build(stage, d, api){
+        const o = getO();
+        const top = frame({W:300,H:150,P:14,xmin:o.xmin,xmax:o.xmax,ymin:0,ymax:o.ymax});
+        const bot = frame({W:300,H:108,P:12,xmin:o.bmin,xmax:o.bmax,ymin:-o.bymax,ymax:o.bymax});
+        stage.innerHTML = `
+          <svg id="lab" class="slab" viewBox="0 0 300 150" role="img" aria-label="拖动切点看斜率">
+            <defs><clipPath id="c28a"><rect x="12" y="8" width="276" height="134"/></clipPath></defs>
+            <g>${grid(top)}</g>
+            <g clip-path="url(#c28a)">
+              ${curve(top, o.f, o.xmin, o.xmax, "#74548C")}
+              <line id="tan" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+            <g id="ppt"></g>
+          </svg>
+          <div class="mini-lab">每点斜率描在这里 ↓</div>
+          <svg id="dplot" viewBox="0 0 300 108" role="img" aria-label="收集到的斜率点">
+            <g>${grid(bot)}</g>
+            <g id="dots"></g>
+          </svg>
+          <div class="readouts">
+            <span class="chip">x <b id="xv">0</b></span>
+            <span class="chip">斜率 f′(x) <b id="mv">0</b></span>
+          </div>
+          <div class="goal">左右拖过整条曲线（x 从 ${o.xmin} 到 ${o.xmax}），让斜率点连成一条线。</div>`;
+        let x = x0;
+        const seen = {};
+        let minx = x, maxx = x;
+        function draw(){
+          const y = o.f(x), m = o.df(x);
+          $("#tan").setAttribute("x1", top.X(x-0.6)); $("#tan").setAttribute("y1", top.Y(y + m*(-0.6)));
+          $("#tan").setAttribute("x2", top.X(x+0.6)); $("#tan").setAttribute("y2", top.Y(y + m*(0.6)));
+          $("#ppt").innerHTML = point([top.X(x), top.Y(y)], "#D94F2B", 7);
+          const b = Math.round(x * 5) / 5;
+          seen[b] = true;
+          minx = Math.min(minx, x); maxx = Math.max(maxx, x);
+          const keys = Object.keys(seen).map(Number).sort((a,c)=>a-c);
+          let html = keys.map(k => `<circle cx="${bot.X(k).toFixed(1)}" cy="${bot.Y(o.df(k)).toFixed(1)}" r="3" fill="#74548C"/>`).join("");
+          const done = minx <= o.xmin + 0.05 && maxx >= o.xmax - 0.05;
+          if(done && keys.length > 1){
+            html += `<path d="M${bot.X(keys[0])} ${bot.Y(o.df(keys[0]))} L${bot.X(keys[keys.length-1])} ${bot.Y(o.df(keys[keys.length-1]))}" stroke="#74548C" stroke-width="2.2" stroke-linecap="round"/>`;
+          }
+          $("#dots").innerHTML = html;
+          $("#xv").textContent = x.toFixed(2);
+          $("#mv").textContent = m.toFixed(2);
+          if(done) api.solve(`把每一点的斜率描出来，连成的新曲线就是导数。`);
+        }
+        bindDrag($("#lab"), 300, 150, (px) => {
+          if(d.solved) return;
+          let nx = top.invX(px);
+          nx = Math.round(nx * 20) / 20;
+          x = Math.min(o.xmax - 0.05, Math.max(o.xmin + 0.05, nx));
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+  function rFunc(getO, x0){
+    return {
+      title:"导数是一个函数",
+      sub:"导数不只是一个数，它是一条可以读的函数：给一个 x，就还你一个斜率。拖动滑块，同时看上下两幅图。",
+      hint:"把徽章都点亮，找到对应的斜率位置。",
+      ok:"导数函数把每个 x 对应到那一点的斜率。",
+      build(stage, d, api){
+        const o = getO();
+        const top = frame({W:300,H:148,P:14,xmin:o.xmin,xmax:o.xmax,ymin:0,ymax:o.ymax});
+        const bot = frame({W:300,H:110,P:12,xmin:o.xmin,xmax:o.xmax,ymin:-o.bymax,ymax:o.bymax});
+        const badges = o.vals.map((v,i)=>`<span class="badge2" id="bf${i}">f′(x)=${v}</span>`).join("");
+        stage.innerHTML = `
+          <svg viewBox="0 0 300 148" class="slab" role="img" aria-label="原函数与切线">
+            <defs><clipPath id="c28b"><rect x="12" y="8" width="276" height="132"/></clipPath></defs>
+            <g>${grid(top)}</g>
+            <g clip-path="url(#c28b)">
+              ${curve(top, o.f, o.xmin, o.xmax, "#35658F")}
+              <line id="tan" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+            <g id="ppt"></g>
+          </svg>
+          <div class="mini-lab">导函数 f′(x) ↓</div>
+          <svg viewBox="0 0 300 110" role="img" aria-label="导函数">
+            <g>${grid(bot)}</g>
+            ${curve(bot, o.df, o.xmin, o.xmax, "#74548C")}
+            <line id="vlink" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <g id="dpt"></g>
+          </svg>
+          <div class="readouts">
+            <span class="chip">x <b id="xv">0</b></span>
+            <span class="chip">f′(x) <b id="mv">0</b></span>
+          </div>
+          <div class="badges">${badges}</div>
+          <div class="ctl"><span>移动 x</span><input type="range" id="rg" min="${o.xmin}" max="${o.xmax}" step="0.1" value="${x0}"><span class="val" id="rgv">${x0.toFixed(2)}</span></div>
+          <div class="goal">拖动滑块，找到 ${o.vals.map(v=>`f′(x)=<b>${v}</b>`).join(" 和 ")} 的位置。</div>`;
+        let x = x0;
+        const got = o.vals.map(()=>false);
+        function draw(){
+          const y = o.f(x), m = o.df(x);
+          $("#tan").setAttribute("x1", top.X(x-0.6)); $("#tan").setAttribute("y1", top.Y(y + m*(-0.6)));
+          $("#tan").setAttribute("x2", top.X(x+0.6)); $("#tan").setAttribute("y2", top.Y(y + m*(0.6)));
+          $("#ppt").innerHTML = point([top.X(x), top.Y(y)], "#D94F2B", 6);
+          $("#dpt").innerHTML = point([bot.X(x), bot.Y(m)], "#D94F2B", 6);
+          $("#vlink").setAttribute("x1", bot.X(x)); $("#vlink").setAttribute("y1", bot.Y(-o.bymax));
+          $("#vlink").setAttribute("x2", bot.X(x)); $("#vlink").setAttribute("y2", bot.Y(o.bymax));
+          $("#xv").textContent = x.toFixed(2);
+          $("#mv").textContent = m.toFixed(2);
+          o.vals.forEach((v,i)=>{ if(Math.abs(m - v) <= 0.11) got[i] = true; });
+          o.vals.forEach((v,i)=>{ const el = $("#bf"+i); if(el) el.className = "badge2" + (got[i] ? " on" : ""); });
+          if(got.every(Boolean)) api.solve(`f′(x) 把每个 x 对应到那一点的斜率。`);
+        }
+        $("#rg").addEventListener("input", e => {
+          if(d.solved) return;
+          x = Number(e.target.value);
+          $("#rgv").textContent = x.toFixed(2);
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+  function rPair(getCfg, title, sub){
+    return {
+      title:title || "给它们配成对",
+      sub:sub || "左边是原函数，右边是它们的导数。点一个原函数，再点它的导数，配成一对。",
+      hint:"先点一个原函数，再点一个导数卡片。配错了可以重来。",
+      ok:"幂函数求导：指数跳到前面，次数减一；常数项会消失。",
+      build(stage, d, api){
+        const cfg = getCfg();
+        stage.innerHTML = `
+          <div class="pairboard">
+            <div class="paircol">
+              <div class="plabel">原函数</div>
+              ${cfg.left.map(c=>`<button class="pcard" data-f="${c.k}">${c.t}</button>`).join("")}
+            </div>
+            <div class="paircol">
+              <div class="plabel">导数</div>
+              ${cfg.right.map(c=>`<button class="pcard" data-d="${c.k}">${c.t}</button>`).join("")}
+            </div>
+          </div>
+          <div class="readouts"><span class="chip">已配对 <b id="pc">0 / 1</b></span></div>
+          <div class="goal">把 <b>${cfg.q}</b> 和它的导数配成一对。</div>`;
+        let selF = null, solvedCount = 0;
+        const fCards = $$("[data-f]", stage);
+        const dCards = $$("[data-d]", stage);
+        function refresh(){
+          fCards.forEach(c => { if(c.classList.contains("done")) return; c.classList.toggle("sel", c.dataset.f === selF); });
+          $("#pc").textContent = solvedCount + " / 1";
+          if(solvedCount === 1) api.solve();
+        }
+        fCards.forEach(c => c.addEventListener("click", () => {
+          if(d.solved || c.classList.contains("done")) return;
+          selF = c.dataset.f; refresh();
+        }));
+        dCards.forEach(c => c.addEventListener("click", () => {
+          if(d.solved || c.classList.contains("done")) return;
+          if(!selF){ api.note("先点左边的一个原函数，再点右边它的导数。"); return; }
+          if(selF===cfg.tf && c.dataset.d===cfg.td){
+            fCards.find(x => x.dataset.f === selF).classList.add("done");
+            c.classList.add("done");
+            solvedCount++; selF = null;
+            api.note("<b>配对成功。</b>", "good");
+            refresh();
+          }else{
+            api.note("这一对不匹配，再想想：指数求导后会跳到哪里？");
+            selF = null; refresh();
+          }
+        }));
+        refresh();
+      }
+    };
+  }
+  function rSignShift(getC){
+    return {
+      title:"看导数的正负",
+      sub:"山坡有升有降。拖动切点，收集上升、下降和切线水平的位置。",
+      hint:"把三个徽章都点亮：上升段、下降段、水平点。",
+      ok:"f′ > 0 上升，f′ < 0 下降，f′ = 0 是峰或谷。符号先告诉你方向。",
+      build(stage, d, api){
+        const c = getC();
+        const fr = frame({W:300,H:210,P:16,xmin:-2.5,xmax:2.5,ymin:-0.6,ymax:4.6});
+        const f = x => 4 - (x-c)*(x-c);
+        stage.innerHTML = `
+          <svg id="lab" class="slab" viewBox="0 0 300 210" role="img" aria-label="导数符号">
+            <g>${grid(fr)}</g>
+            ${curve(fr, f, -2.5, 2.5, "#1D7F70")}
+            <line id="tan" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="2.3" stroke-linecap="round"/>
+            <g id="ppt"></g>
+            <text id="plab" font-size="9" font-weight="800" fill="#D94F2B">切点</text>
+          </svg>
+          <div class="readouts">
+            <span class="chip">x <b id="xv">0</b></span>
+            <span class="chip">f′(x) <b id="mv">0</b></span>
+            <span class="chip" id="schip">下降</span>
+          </div>
+          <div class="badges">
+            <span class="badge2" id="bUp">上升段</span>
+            <span class="badge2" id="bDown">下降段</span>
+            <span class="badge2" id="bA">水平点</span>
+          </div>
+          <div class="goal">拖动切点，把三个徽章都点亮（水平点在 x = <b>${c.toFixed(1)}</b>）。</div>`;
+        let x = c + 1.2;
+        const got = {up:false, down:false, a:false};
+        function draw(){
+          const y = f(x), m = -2*(x-c);
+          $("#tan").setAttribute("x1", fr.X(x-0.6)); $("#tan").setAttribute("y1", fr.Y(y + m*(-0.6)));
+          $("#tan").setAttribute("x2", fr.X(x+0.6)); $("#tan").setAttribute("y2", fr.Y(y + m*(0.6)));
+          $("#ppt").innerHTML = point([fr.X(x), fr.Y(y)], "#D94F2B", 7);
+          $("#plab").setAttribute("x", fr.X(x) + 9); $("#plab").setAttribute("y", fr.Y(y) - 9);
+          $("#xv").textContent = x.toFixed(2);
+          $("#mv").textContent = m.toFixed(2);
+          const sc = $("#schip");
+          sc.textContent = m > 0.1 ? "上升" : (m < -0.1 ? "下降" : "水平");
+          sc.style.color = m > 0.1 ? "#4C7A43" : (m < -0.1 ? "#D94F2B" : "#74548C");
+          if(m > 0.1) got.up = true;
+          if(m < -0.1) got.down = true;
+          if(Math.abs(x-c) <= 0.1 && Math.abs(m) <= 0.15) got.a = true;
+          $("#bUp").className = "badge2" + (got.up ? " on" : "");
+          $("#bDown").className = "badge2" + (got.down ? " on" : "");
+          $("#bA").className = "badge2" + (got.a ? " on" : "");
+          if(got.up && got.down && got.a) api.solve();
+        }
+        bindDrag($("#lab"), 300, 210, (px) => {
+          if(d.solved) return;
+          let nx = fr.invX(px);
+          nx = Math.round(nx * 20) / 20;
+          x = Math.min(2.4, Math.max(-2.4, nx));
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+  function rSignCubic(f, df, xmin, xmax, ymin, ymax, crit, title){
+    return {
+      title:title,
+      sub:"曲线有升有降。拖动切点，收集上升、下降和两处导数为 0 的位置。",
+      hint:"把四个徽章都点亮：上升段、下降段，以及两个水平点。",
+      ok:"f′ > 0 上升，f′ < 0 下降，f′ = 0 处是峰或谷。",
+      build(stage, d, api){
+        const fr = frame({W:300,H:210,P:16,xmin,xmax,ymin,ymax});
+        stage.innerHTML = `
+          <svg id="lab" class="slab" viewBox="0 0 300 210" role="img" aria-label="导数符号">
+            <g>${grid(fr)}</g>
+            ${curve(fr, f, xmin, xmax, "#1D7F70")}
+            <line id="tan" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="2.3" stroke-linecap="round"/>
+            <g id="ppt"></g>
+            <text id="plab" font-size="9" font-weight="800" fill="#D94F2B">切点</text>
+          </svg>
+          <div class="readouts">
+            <span class="chip">x <b id="xv">0</b></span>
+            <span class="chip">f′(x) <b id="mv">0</b></span>
+            <span class="chip" id="schip">下降</span>
+          </div>
+          <div class="badges">
+            <span class="badge2" id="bUp">上升段</span>
+            <span class="badge2" id="bDown">下降段</span>
+            <span class="badge2" id="bA">零点 ①</span>
+            <span class="badge2" id="bB">零点 ②</span>
+          </div>
+          <div class="goal">拖动切点，把四个徽章都点亮。</div>`;
+        let x = crit[0] + 0.8;
+        const got = {up:false, down:false, a:false, b:false};
+        function draw(){
+          const y = f(x), m = df(x);
+          $("#tan").setAttribute("x1", fr.X(x-0.6)); $("#tan").setAttribute("y1", fr.Y(y + m*(-0.6)));
+          $("#tan").setAttribute("x2", fr.X(x+0.6)); $("#tan").setAttribute("y2", fr.Y(y + m*(0.6)));
+          $("#ppt").innerHTML = point([fr.X(x), fr.Y(y)], "#D94F2B", 7);
+          $("#plab").setAttribute("x", fr.X(x) + 9); $("#plab").setAttribute("y", fr.Y(y) - 9);
+          $("#xv").textContent = x.toFixed(2);
+          $("#mv").textContent = m.toFixed(2);
+          const sc = $("#schip");
+          sc.textContent = m > 0.1 ? "上升" : (m < -0.1 ? "下降" : "水平");
+          sc.style.color = m > 0.1 ? "#4C7A43" : (m < -0.1 ? "#D94F2B" : "#74548C");
+          if(m > 0.1) got.up = true;
+          if(m < -0.1) got.down = true;
+          if(Math.abs(x-crit[0]) <= 0.1 && Math.abs(m) <= 0.15) got.a = true;
+          if(Math.abs(x-crit[1]) <= 0.1 && Math.abs(m) <= 0.15) got.b = true;
+          $("#bUp").className = "badge2" + (got.up ? " on" : "");
+          $("#bDown").className = "badge2" + (got.down ? " on" : "");
+          $("#bA").className = "badge2" + (got.a ? " on" : "");
+          $("#bB").className = "badge2" + (got.b ? " on" : "");
+          if(got.up && got.down && got.a && got.b) api.solve();
+        }
+        bindDrag($("#lab"), 300, 210, (px) => {
+          if(d.solved) return;
+          let nx = fr.invX(px);
+          nx = Math.round(nx * 20) / 20;
+          x = Math.min(xmax - 0.1, Math.max(xmin + 0.1, nx));
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+  function rSteep(getA, a0){
+    return {
+      title:"越陡，导数越大",
+      sub:"把 y = a·x² 的 a 调大，曲线会变陡。在 x = 1 处量切线斜率，看它和 a 的关系。",
+      hint:"把 a 调到目标值，让 x = 1 处的切线斜率等于 2a。",
+      ok:"y = a·x² 的导数是 2a·x，在 x = 1 处斜率就是 2a。a 越大，曲线越陡，斜率越大。",
+      build(stage, d, api){
+        const target = getA();
+        const fr = frame({W:300,H:210,P:16,xmin:-1.6,xmax:1.6,ymin:0,ymax:11.5});
+        stage.innerHTML = `
+          <svg viewBox="0 0 300 210" class="slab" role="img" aria-label="a 改变陡度">
+            <defs><clipPath id="c28e"><rect x="12" y="10" width="276" height="190"/></clipPath></defs>
+            <g>${grid(fr)}</g>
+            ${curve(fr, x=>x*x, -1.6, 1.6, "#B9AEC4")}
+            <g clip-path="url(#c28e)">
+              <path id="big" fill="none" stroke="#4C7A43" stroke-width="2.8" stroke-linecap="round"/>
+              <line id="tan" x1="0" y1="0" x2="0" y2="0" stroke="#D94F2B" stroke-width="2.3" stroke-linecap="round"/>
+            </g>
+            <g id="ppt"></g>
+            <text x="${fr.X(1.06)}" y="${fr.Y(3.6)}" font-size="8.5" font-weight="800" fill="#4C7A43">a 越大越陡</text>
+          </svg>
+          <div class="readouts">
+            <span class="chip">a <b id="av">0</b></span>
+            <span class="chip">x=1 处斜率 <b id="mv">0</b></span>
+          </div>
+          <div class="ctl"><span>调节 a</span><input type="range" id="rg" min="0.5" max="4.5" step="0.1" value="${a0}"><span class="val" id="rgv">${a0.toFixed(1)}</span></div>
+          <div class="goal">把 a 调到 <b>${target.toFixed(1)}</b>，让 x = 1 处的切线斜率等于 ${(2*target).toFixed(0)}。</div>`;
+        let a = a0;
+        function draw(){
+          const y = a, m = 2*a;
+          $("#big").setAttribute("d", (() => {
+            let s = "";
+            for(let i = 0; i <= 100; i++){
+              const xx = -1.6 + 3.2*i/100;
+              s += (i ? "L" : "M") + fr.X(xx).toFixed(1) + " " + fr.Y(a*xx*xx).toFixed(1);
+            }
+            return s;
+          })());
+          $("#tan").setAttribute("x1", fr.X(0.65)); $("#tan").setAttribute("y1", fr.Y(y + m*(0.65-1)));
+          $("#tan").setAttribute("x2", fr.X(1.35)); $("#tan").setAttribute("y2", fr.Y(y + m*(1.35-1)));
+          $("#ppt").innerHTML = point([fr.X(1), fr.Y(y)], "#D94F2B", 7);
+          $("#av").textContent = a.toFixed(1);
+          $("#mv").textContent = m.toFixed(1);
+          if(Math.abs(a - target) <= 0.051) api.solve(`a = ${a.toFixed(1)} 时，x = 1 处斜率是 2a = ${m.toFixed(1)}。`);
+        }
+        $("#rg").addEventListener("input", e => {
+          if(d.solved) return;
+          a = Number(e.target.value);
+          $("#rgv").textContent = a.toFixed(1);
+          draw();
+        });
+        draw();
+      }
+    };
+  }
+
+  const ROUNDS = {
+    collect:[
+      rCollect(()=>{ const v = pick("collect"); return collectOpt(v.xmin, v.xmax); }, 0.4),
+      rCollect(()=>collectOpt(0, 2), 0.5),
+      rCollect(()=>({f:x=>0.5*x*x, df:x=>x, xmin:-2, xmax:2, ymax:2.2, bmin:-2, bmax:2, bymax:2.4}), 0.4)
+    ],
+    func:[
+      rFunc(()=>{ const v = pick("func"); return {f:x=>x*x, df:x=>2*x, xmin:-2, xmax:2, ymax:4.2, bymax:4.4, vals:v.vals}; }, -1),
+      rFunc(()=>({f:x=>x*x, df:x=>2*x, xmin:-2, xmax:2, ymax:4.2, bymax:4.4, vals:[0,4]}), -1),
+      rFunc(()=>({f:x=>x*x*x, df:x=>3*x*x, xmin:-1.5, xmax:1.5, ymax:3.6, bymax:7, vals:[0,3]}), -0.5)
+    ],
+    pair:[
+      rPair(()=>{ const v = pick("pair"); const sets={sq:{q:"x²",td:"d2x"},cube:{q:"x³",td:"d3x2"},lin:{q:"2x",td:"d2"}}; const s=sets[v.answer];
+        return {q:s.q, tf:v.answer, td:s.td, pairs:{sq:"d2x",cube:"d3x2",lin:"d2"},
+          left:[{k:"sq",t:"x²"},{k:"cube",t:"x³"},{k:"lin",t:"2x"}],
+          right:[{k:"d3x2",t:"3x²"},{k:"d2",t:"2"},{k:"d2x",t:"2x"}]}; }),
+      rPair(()=>({q:"x³", tf:"cube", td:"d3x2", pairs:{sq:"d2x",cube:"d3x2",lin:"d2"},
+        left:[{k:"sq",t:"x²"},{k:"cube",t:"x³"},{k:"lin",t:"2x"}],
+        right:[{k:"d3x2",t:"3x²"},{k:"d2",t:"2"},{k:"d2x",t:"2x"}]}), "给它们配成对", "左边是原函数，右边是它们的导数。点一个原函数，再点它的导数，配成一对。"),
+      rPair(()=>({q:"3x²", tf:"t3", td:"d6x", pairs:{t3:"d6x",sq:"d2x",c5:"d0"},
+        left:[{k:"t3",t:"3x²"},{k:"sq",t:"x²"},{k:"c5",t:"5"}],
+        right:[{k:"d6x",t:"6x"},{k:"d2x",t:"2x"},{k:"d0",t:"0"}]}), "换个配对", "这次有常数和系数，先点原函数，再点它的导数。")
+    ],
+    sign:[
+      rSignShift(()=>pick("sign").c),
+      rSignCubic(x=>x*x*x-3*x, x=>3*x*x-3, -2, 2, -3, 3, [-1,1], "看导数的正负"),
+      rSignCubic(x=>x*x*x-3*x*x+1, x=>3*x*x-6*x, -1, 3, -4, 3, [0,2], "再找一次升降")
+    ],
+    steep:[
+      rSteep(()=>pick("steep").a, 1),
+      rSteep(()=>3, 1),
+      rSteep(()=>4, 1)
+    ]
+  };
+
+  function renderHome(){
+    state.current = null;
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">导</span> 数学发明家 / 微积分线</div>
+          <span class="brand-tag">第 ${STATION.no} 站 · 5 关</span>
+        </div>
+        <h1>${STATION.q}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / LEVELS.length * 100}%"></div></div>
+          <span class="progress-label">已发明 ${state.completed.size} / ${LEVELS.length}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b>拖一点</span><span class="ar">→</span>
+          <span><b>2</b>收斜率</span><span class="ar">→</span>
+          <span><b>3</b>看新函数</span>
+        </div>
+        <div class="map">
+          ${LEVELS.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id) ? "done" : ""} ${i === 4 ? "wide" : ""}" data-id="${lv.id}" style="--sc:${lv.color}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id) ? "" : "hollow"}">${state.completed.has(lv.id) ? CHECK_ICON : ""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">发明：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+        <div class="home-foot">
+          <span>微积分线 3 / 6 · 无需联网</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的发明记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function shell(lv, opts){
+    const total = ROUNDS[lv.id].length;
+    const rounds = Array.from({length:total}, (_,i) => `<i class="${i < state.round ? "on" : (i === state.round ? "on now" : "")}"></i>`).join("");
+    return `
+      <div class="level screen-enter" style="--accent:${lv.color}">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>${STATION.short} · 第 ${lv.no} / 05 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/5</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.tag}</span>
+              <div class="rounds" aria-hidden="true">${rounds}</div>
+            </div>
+            <h2>${opts.title}</h2>
+            <p>${opts.sub}</p>
+          </div>
+          <div class="stage"><div class="viz" id="stageInner">${opts.stage || ""}</div></div>
+          <div class="feedback ${opts.cls || ""}" id="feedback" aria-live="polite">${opts.feedback}</div>
+        </div>
+        <div class="actionbar">${opts.action}</div>
+      </div>`;
+  }
+  function bindBack(){
+    const b = $("#backBtn");
+    if(b) b.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+  function openLevel(id){
+    const lv = levelById(id);
+    if(!lv) return;
+    state.current = id; state.round = 0; state.data = {};
+    renderLevel();
+  }
+  function nextLevelId(id){
+    const i = LEVELS.findIndex(l => l.id === id);
+    return (i >= 0 && i < LEVELS.length - 1) ? LEVELS[i+1].id : null;
+  }
+  function completeLevel(id){
+    const lv = levelById(id);
+    state.completed.add(id); saveProgress(); renderHome(); showCompletion(lv);
+  }
+  function setFeedback(html, cls){
+    const f = $("#feedback");
+    if(!f) return;
+    f.innerHTML = html;
+    f.className = "feedback" + (cls ? " " + cls : "");
+  }
+
+  function renderLevel(){
+    const lv = levelById(state.current);
+    if(!lv){ renderHome(); return; }
+    const list = ROUNDS[lv.id];
+    const r = list[state.round];
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round; d.solved = false;
+    }
+    const solved = d.solved;
+    app.innerHTML = shell(lv, {
+      title:r.title,
+      sub:r.sub,
+      stage:"",
+      feedback:solved ? `<b>明白了。</b>${r.ok}` : r.hint,
+      cls:solved ? "good" : "",
+      action:`<button class="btn primary" id="mainBtn" ${solved ? "" : "disabled"}>${solved ? (state.round === list.length-1 ? "完成这一关 →" : "继续 →") : "动手试试"}</button>`
+    });
+    bindBack();
+    const main = $("#mainBtn");
+    main.onclick = () => {
+      if(!d.solved) return;
+      if(state.round >= list.length - 1) completeLevel(lv.id);
+      else { state.round++; renderLevel(); }
+    };
+    const api = {
+      solve(msg){
+        if(d.solved) return;
+        d.solved = true;
+        setFeedback(`<b>明白了。</b>${msg || r.ok}`, "good");
+        main.disabled = false;
+        main.textContent = state.round === list.length - 1 ? "完成这一关 →" : "继续 →";
+        const sc = $(".level-scroll");
+        if(sc) sc.scrollTo({top:sc.scrollHeight, behavior:"smooth"});
+      },
+      note(msg, cls){ if(!d.solved) setFeedback(msg, cls || "warn"); }
+    };
+    r.build($("#stageInner"), d, api);
+  }
+
+  function showCompletion(lv){
+    const copy = COPY[lv.id];
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === LEVELS.length;
+    const colors = ["#74548C","#35658F","#D94F2B","#1D7F70","#4C7A43"];
+    const confetti = Array.from({length:16}, (_,i) => {
+      const left = Math.random() * 92 + 3;
+      const delay = Math.random() * .5;
+      const dur = 1.2 + Math.random() * .8;
+      const bg = colors[i % colors.length];
+      return `<i style="left:${left}%;--dur:${dur}s;animation-delay:${delay}s;background:${bg};transform:rotate(${Math.random()*180}deg)"></i>`;
+    }).join("");
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? "5 / 5 · 整站完成" : "这一关完成 · " + lv.no + " / 05"}</div>
+          <div class="comp-badge">${lv.badge}</div>
+          <h2>${copy.title}</h2>
+          <p class="comp-body">${copy.body}</p>
+          <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到导数站"}</button>
+          ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      if(next) openLevel(next); else renderHome();
+    });
+    const hb = $("#compHome");
+    if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+
+  /* ---------- 这说明什么 · 换个数字再来一次 ---------- */
+  const WHY = {
+    collect:"把每一点的切线斜率当成新的 y，描出来就得到导函数；斜率本身也组成了一个函数。",
+    func:"f′(x) 的值，就是原函数在那一点的切线斜率；给一个 x，就还你一个斜率。",
+    pair:"幂函数求导：指数跳到前面，次数减一；常数项求导会消失。",
+    sign:"f′ 为正时曲线上升，为负时下降，等于 0 时到达峰或谷。",
+    steep:"y = a·x² 的导数是 2a·x；a 越大，曲线越陡，同一点的切线斜率也越大。"
+  };
+  const REROLL = {
+    collect(){ VAR.collect = (VAR.collect + 1) % OPTS.collect.length; },
+    func(){ VAR.func = (VAR.func + 1) % OPTS.func.length; },
+    pair(){ VAR.pair = (VAR.pair + 1) % OPTS.pair.length; },
+    sign(){ VAR.sign = (VAR.sign + 1) % OPTS.sign.length; },
+    steep(){ VAR.steep = (VAR.steep + 1) % OPTS.steep.length; }
+  };
+
+  let lastCompletedId = null;
+  const __origCompleteLevel = completeLevel;
+  completeLevel = function(id){ lastCompletedId = id; return __origCompleteLevel(id); };
+
+  function whyBlockHTML(id){
+    const why = WHY[id];
+    if(!why) return "";
+    return `<div class="why-block"><span>这说明什么</span><p>${why}</p><button type="button" class="why-again" data-again="${id}">换个数字再来一次</button></div>`;
+  }
+  function tryInsertWhy(){
+    const fb = document.querySelector("#feedback.good");
+    const host = document.querySelector(".level");
+    if(!fb || !host || host.querySelector(".why-block")) return;
+    const id = state.current;
+    if(!id) return;
+    const html = whyBlockHTML(id);
+    if(html) fb.insertAdjacentHTML("afterend", html);
+  }
+  function tryInsertModalWhy(){
+    const comp = modalRoot.querySelector(".completion");
+    if(!comp || comp.querySelector(".modal-why")) return;
+    const id = lastCompletedId;
+    const why = id && WHY[id];
+    if(!why) return;
+    const lv = levelById(id);
+    comp.style.setProperty("--accent", (lv && lv.color) || "#74548C");
+    const take = comp.querySelector(".takeaway");
+    if(take) take.insertAdjacentHTML("beforebegin", `<div class="modal-why"><span>这说明什么</span><p>${why}</p></div>`);
+    const btns = comp.querySelectorAll(".btn");
+    if(btns.length) btns[btns.length-1].insertAdjacentHTML("afterend", `<button class="btn why-modal" id="compAgain" data-again="${id}">换个数字再来一次</button>`);
+  }
+  const whyObserver = new MutationObserver(() => { tryInsertWhy(); tryInsertModalWhy(); });
+  whyObserver.observe(app, { childList:true, subtree:true });
+  whyObserver.observe(modalRoot, { childList:true, subtree:true });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("[data-again]");
+    if(!btn) return;
+    const id = btn.dataset.again;
+    if(REROLL[id]) REROLL[id]();
+    modalRoot.innerHTML = "";
+    openLevel(id);
+  });
+
+  window.__mathStation = {
+    openLevel, renderHome, state,
+    levels: LEVELS.map(l => l.id),
+    rounds: Object.fromEntries(LEVELS.map(l => [l.id, ROUNDS[l.id].length])),
+    reset(){ state.completed.clear(); saveProgress(); renderHome(); }
+  };
+  renderHome();
+})();
+</script>
+
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = Array.from(document.querySelectorAll(".stage svg")).filter(s => { const vb = s.viewBox && s.viewBox.baseVal; return vb && vb.width && vb.height; });
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; s.style.maxHeight = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage || !svgs.length) return;
+    const wide = window.innerWidth >= 960;
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const singleCap = wide ? 460 : 560;
+    const items = svgs.map(svg => {
+      const vb = svg.viewBox.baseVal;
+      const ratio = vb.width / vb.height;
+      const h = Math.min(availW / ratio, singleCap);
+      return { svg, ratio, h, w: h * ratio };
+    });
+    const apply = () => items.forEach(it => {
+      it.svg.style.width = it.w.toFixed(1) + "px";
+      it.svg.style.height = it.h.toFixed(1) + "px";
+      it.svg.style.maxHeight = "none";
+    });
+    for(let round = 0; round < 5; round++){
+      apply();
+      const sr = sc.getBoundingClientRect(), tr = stage.getBoundingClientRect();
+      const over = Math.max(stage.scrollHeight - (sc.clientHeight - 24), tr.bottom - (sr.bottom - 6), sc.scrollHeight - sc.clientHeight);
+      if(over <= 2) break;
+      const sum = items.reduce((a, it) => a + it.h, 0);
+      if(sum <= items.length * 170) break;
+      items.forEach(it => {
+        it.h = Math.max(170, it.h - over * (it.h / sum) - 8);
+        it.w = it.h * it.ratio;
+      });
+    }
+    apply();
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

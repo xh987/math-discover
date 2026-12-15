@@ -1,0 +1,241 @@
+{
+  "levels": {
+    "factor": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#ft0",
+        "to": [
+          260,
+          80
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#ft0",
+          "to": [
+            79,
+            43
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#ft1",
+          "to": [
+            79,
+            103
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#ft2",
+          "to": [
+            79,
+            163
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "prime": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#pt1",
+        "to": [
+          88,
+          103
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#pt0",
+          "to": [
+            88,
+            103
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#pt1",
+          "to": [
+            232,
+            103
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "factorTree": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#fac2b",
+        "to": [
+          160,
+          47
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#fac2a",
+          "to": [
+            160,
+            47
+          ],
+          "wait": 600
+        },
+        {
+          "type": "drag",
+          "fromSel": "#fac2b",
+          "to": [
+            228,
+            146
+          ],
+          "wait": 700
+        }
+      ]
+    },
+    "gcd": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#gt3",
+        "to": [
+          160,
+          106
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#gt0",
+          "to": [
+            160,
+            106
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#gcdToken",
+          "to": [
+            255,
+            250
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "lcm": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#lm4-0",
+        "to": [
+          160,
+          196
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#lm4-2",
+          "to": [
+            160,
+            196
+          ],
+          "wait": 600
+        },
+        {
+          "type": "drag",
+          "fromSel": "#lm4-5",
+          "to": [
+            160,
+            196
+          ],
+          "wait": 600
+        },
+        {
+          "type": "drag",
+          "fromSel": "#lcmToken",
+          "to": [
+            262,
+            245
+          ],
+          "wait": 700
+        }
+      ]
+    },
+    "sameDen": {
+      "mis": {
+        "type": "paint",
+        "sels": [
+          ".eseg[data-i='0']"
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "paint",
+          "sels": [
+            ".eseg[data-i='0']",
+            ".eseg[data-i='1']",
+            ".eseg[data-i='2']",
+            ".eseg[data-i='3']",
+            ".eseg[data-i='4']",
+            ".eseg[data-i='5']",
+            ".eseg[data-i='6']"
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "paint",
+          "sels": [
+            ".eseg[data-i='0']",
+            ".eseg[data-i='1']",
+            ".eseg[data-i='2']"
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "drag",
+          "fromSel": "#halfCard",
+          "toSel": "#eighthResult",
+          "wait": 800
+        }
+      ]
+    },
+    "unlike": {
+      "mis": {
+        "type": "range",
+        "sel": "#cutRange",
+        "value": 1,
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#cutRange",
+          "value": 3,
+          "wait": 700
+        },
+        {
+          "type": "drag",
+          "fromSel": "#sixthChip",
+          "to": [
+            160,
+            73
+          ],
+          "wait": 900
+        }
+      ]
+    }
+  }
+}

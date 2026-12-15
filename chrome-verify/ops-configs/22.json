@@ -1,0 +1,53 @@
+{
+  "levels": {
+    "recognize": {
+      "mis": {"type":"drag","fromSel":"#tileZero","toSel":"#slotA","wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#tileX2","toSel":"#slotA","wait":950},
+        {"type":"drag","fromSel":"#tileB","toSel":"#slotB","wait":950},
+        {"type":"drag","fromSel":"#tileC","toSel":"#slotC","wait":500}
+      ]
+    },
+    "sqrt": {
+      "actions": [
+        {"type":"drag","fromSel":"#sqrtHandle","to":[226,190],"wait":1000},
+        {"type":"drag","fromSel":"#negRoot","to":[94,250],"wait":500}
+      ]
+    },
+    "fill": {
+      "mis": {"type":"drag","fromSel":"#cornerTile","toSel":"#rightTarget","wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#rightBundle","toSel":"#rightTarget","wait":950},
+        {"type":"drag","fromSel":"#bottomBundle","toSel":"#bottomTarget","wait":950},
+        {"type":"drag","fromSel":"#cornerTile","toSel":"#cornerTarget","wait":550}
+      ]
+    },
+    "solve": {
+      "actions": [
+        {"type":"drag","fromSel":"#sqrtTile","toSel":"#sqrtGate","wait":950},
+        {"type":"drag","fromSel":"#rootA","to":[226,150],"wait":950},
+        {"type":"drag","fromSel":"#rootB","to":[122,232],"wait":500}
+      ]
+    },
+    "delta": {
+      "actions": [
+        {"type":"drag","fromSel":"#b2Tile","toSel":"#leftPan","wait":850},
+        {"type":"drag","fromSel":"#acTile","toSel":"#rightPan","wait":950},
+        {"type":"drag","fromSel":"#deltaChip","toSel":"#outcomeGt","wait":500}
+      ]
+    },
+    "factor": {
+      "actions": [
+        {"type":"drag","fromSel":"#facNegP","toSel":"#facSlot1","wait":850},
+        {"type":"drag","fromSel":"#facNegQ","toSel":"#facSlot2","wait":850},
+        {"type":"drag","fromSel":"#zeroStamp","toSel":"#facProduct","wait":500}
+      ]
+    },
+    "vieta": {
+      "actions": [
+        {"type":"drag","fromSel":"#widthHandle","to":[118,66],"wait":900},
+        {"type":"drag","fromSel":"#heightHandle","to":[85,132],"wait":500}
+      ]
+    }
+  }
+}

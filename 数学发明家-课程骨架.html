@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学发明家 · 课程骨架</title>
+<style>
+  :root{
+    --paper:#FBF7EF;
+    --paper-deep:#F1E9D9;
+    --ink:#26221C;
+    --muted:#746A5C;
+    --line:#26221C;
+    --red:#D94F2B;
+    --teal:#1D7F70;
+    --yellow:#E9A91F;
+    --blue:#35658F;
+    --purple:#74548C;
+    --green:#4C7A43;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    padding:40px 20px 80px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(38,34,28,.12) 1px, transparent 1.2px) 0 0/22px 22px,
+      #E8DFCE;
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    font-size:15px;
+    line-height:1.75;
+  }
+  .page{
+    max-width:980px;
+    margin:0 auto;
+    background:var(--paper);
+    border:3px solid var(--ink);
+    border-radius:10px;
+    box-shadow:10px 10px 0 rgba(38,34,28,.9);
+    padding:54px 58px 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  .page::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:radial-gradient(circle at 1px 1px, rgba(38,34,28,.045) 1px, transparent 1.2px) 0 0/18px 18px;
+  }
+  .page > *{position:relative;}
+  .topline{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--muted);
+  }
+  .topline strong{color:var(--ink);letter-spacing:.06em;}
+  .stamp{
+    display:inline-block;
+    border:2px solid var(--red);
+    color:var(--red);
+    border-radius:6px;
+    padding:3px 9px;
+    font-size:11px;
+    letter-spacing:.16em;
+    transform:rotate(-2deg);
+    font-weight:700;
+    white-space:nowrap;
+  }
+  h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:50px;
+    line-height:1.15;
+    margin:34px 0 10px;
+    letter-spacing:.02em;
+    font-weight:900;
+  }
+  h1 .accent{color:var(--red);}
+  .lede{
+    font-size:19px;
+    line-height:1.7;
+    max-width:720px;
+    margin:0 0 24px;
+    color:#3C362D;
+  }
+  .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:26px 0 8px;
+  }
+  .meta{
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:5px 14px;
+    font-size:12.5px;
+    background:#fff;
+    box-shadow:2px 2px 0 var(--ink);
+  }
+  .meta b{color:var(--red);}
+  section{margin-top:52px;}
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:9px;
+    margin-bottom:22px;
+  }
+  .sec-num{
+    font-family:"Songti SC",serif;
+    font-size:13px;
+    font-weight:700;
+    color:var(--paper);
+    background:var(--ink);
+    border-radius:4px;
+    padding:3px 8px;
+    letter-spacing:.1em;
+    flex:none;
+  }
+  h2{
+    font-family:"Songti SC","STSong",serif;
+    font-size:27px;
+    margin:0;
+    letter-spacing:.02em;
+  }
+  h3{font-size:18px;margin:0;line-height:1.4;}
+  p{margin:0 0 12px;}
+  .muted{color:var(--muted);}
+  .small{font-size:13px;}
+
+  /* 原则卡 */
+  .principles{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin:18px 0 4px;
+  }
+  .principle{
+    background:#fff;
+    border:2px solid var(--ink);
+    border-radius:8px;
+    padding:16px 18px 14px;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .principle .tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:800;
+    color:#fff;
+    background:var(--red);
+    padding:2px 8px;
+    border-radius:4px;
+    margin-bottom:8px;
+    letter-spacing:.06em;
+  }
+  .principle:nth-child(2) .tag{background:var(--teal);}
+  .principle:nth-child(3) .tag{background:var(--blue);}
+  .principle:nth-child(4) .tag{background:var(--purple);}
+  .principle h3{font-size:16px;margin-bottom:5px;}
+  .principle p{font-size:13.5px;line-height:1.65;margin:0;color:#4A443A;}
+
+  /* 阶段导航 */
+  .phase-strip{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+    margin:8px 0 26px;
+  }
+  .phase-pill{
+    border:2px solid var(--ink);
+    border-radius:7px;
+    padding:10px 10px 8px;
+    background:var(--paper-deep);
+    font-size:12px;
+    line-height:1.45;
+    min-height:74px;
+  }
+  .phase-pill b{display:block;font-size:13px;margin-bottom:2px;}
+  .phase-pill span{color:var(--muted);}
+  .phase-pill:nth-child(1){background:#F6E3D7;}
+  .phase-pill:nth-child(2){background:#E4EFEA;}
+  .phase-pill:nth-child(3){background:#F7ECCB;}
+  .phase-pill:nth-child(4){background:#E6EAF2;}
+  .phase-pill:nth-child(5){background:#EEE5F1;}
+
+  /* 总表 */
+  .table-wrap{
+    overflow-x:auto;
+    border:2px solid var(--ink);
+    border-radius:8px;
+    background:#fff;
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+    line-height:1.55;
+  }
+  .table-wrap table{min-width:760px;}
+  th,td{
+    border-bottom:1px solid rgba(38,34,28,.18);
+    border-right:1px solid rgba(38,34,28,.12);
+    padding:9px 10px;
+    vertical-align:top;
+    text-align:left;
+  }
+  th{
+    background:var(--ink);
+    color:var(--paper);
+    font-size:11.5px;
+    letter-spacing:.08em;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  tr:last-child td{border-bottom:none;}
+  td:last-child,th:last-child{border-right:none;}
+  .td-no{font-weight:800;white-space:nowrap;color:var(--red);}
+  .td-step{white-space:nowrap;font-weight:800;color:var(--teal);}
+  .proto-dot{
+    display:inline-block;
+    width:7px;height:7px;
+    background:var(--teal);
+    border-radius:50%;
+    margin-right:5px;
+    vertical-align:1px;
+  }
+  .legend{font-size:12px;color:var(--muted);margin-top:9px;}
+  .legend .proto-dot{margin-left:4px;}
+  .scroll-hint{display:none;font-size:11px;color:var(--muted);text-align:center;margin:8px 0 6px;letter-spacing:.05em;}
+
+  /* 关卡详案 */
+  .phase-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:30px 0 14px;
+    font-size:13px;
+    letter-spacing:.12em;
+    font-weight:800;
+    color:var(--muted);
+  }
+  .phase-title::after{
+    content:"";
+    height:1px;
+    flex:1;
+    background:rgba(38,34,28,.25);
+  }
+  .lesson{
+    display:grid;
+    grid-template-columns:58px 1fr;
+    gap:0;
+    border:2px solid var(--ink);
+    border-radius:9px;
+    background:#fff;
+    margin-bottom:16px;
+    overflow:hidden;
+  }
+  .lesson-no{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:"Songti SC",serif;
+    font-size:24px;
+    font-weight:800;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:17px;
+    letter-spacing:.02em;
+  }
+  .lesson:nth-child(3n+1) .lesson-no{background:var(--blue);}
+  .lesson:nth-child(3n+2) .lesson-no{background:var(--red);}
+  .lesson:nth-child(3n) .lesson-no{background:var(--teal);}
+  .lesson-body{padding:16px 20px 14px;}
+  .lesson-head{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-bottom:6px;
+  }
+  .chip{
+    font-size:11px;
+    border:1.5px solid var(--ink);
+    border-radius:999px;
+    padding:1px 9px;
+    background:var(--paper);
+    white-space:nowrap;
+  }
+  .chip.proto{background:#DFF0EA;border-color:var(--teal);color:#125E52;font-weight:700;}
+  .bigq{
+    font-size:13.5px;
+    color:var(--red);
+    font-weight:700;
+    margin:0 0 10px;
+  }
+  .lesson dl{
+    display:block;
+    margin:0;
+    font-size:13px;
+    line-height:1.65;
+  }
+  .lesson dl>div{
+    display:grid;
+    grid-template-columns:82px 1fr;
+    gap:4px 12px;
+    padding:2px 0;
+  }
+  .lesson dt{
+    font-weight:800;
+    color:var(--muted);
+    white-space:nowrap;
+    font-size:12px;
+    padding-top:1px;
+  }
+  .lesson dd{
+    margin:0;
+    color:#3D372E;
+  }
+  .lesson dd b{color:var(--ink);background:linear-gradient(transparent 62%, #F6D98B 62%);}
+  .lesson-goal{
+    font-size:13px;
+    line-height:1.65;
+    color:#4A443A;
+    margin:0 0 11px;
+    padding:7px 10px;
+    background:#FBF4E6;
+    border-radius:6px;
+  }
+  .lesson-goal b{color:var(--ink);}
+  .steps{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+  .steps>li{
+    border:1.5px solid rgba(38,34,28,.2);
+    border-radius:8px;
+    background:#FDFBF5;
+    padding:9px 12px 8px;
+    margin-bottom:9px;
+  }
+  .steps>li:last-child{margin-bottom:0;}
+  .step-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:5px;
+  }
+  .step-badge{
+    width:22px;height:22px;flex:none;
+    border-radius:6px;
+    background:var(--ink);
+    color:var(--paper);
+    font-size:12px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .steps>li:nth-child(3n+1) .step-badge{background:var(--blue);}
+  .steps>li:nth-child(3n+2) .step-badge{background:var(--red);}
+  .steps>li:nth-child(3n) .step-badge{background:var(--teal);}
+  .step-head b{font-size:14px;line-height:1.35;}
+  .step-mini{font-size:10px;color:var(--muted);margin-left:auto;white-space:nowrap;}
+  .step-dl{
+    margin:0;
+    font-size:12.5px;
+    line-height:1.6;
+  }
+  .step-dl>div{
+    display:grid;
+    grid-template-columns:66px 1fr;
+    gap:2px 10px;
+    padding:1px 0;
+  }
+  .step-dl dt{
+    font-size:11px;
+    font-weight:800;
+    color:var(--muted);
+    white-space:nowrap;
+    padding-top:1px;
+  }
+  .step-dl dd{margin:0;color:#3D372E;}
+  .step-dl dd b{color:var(--ink);background:linear-gradient(transparent 62%, #F6D98B 62%);}
+  .output{
+    margin:10px 0 0;
+    padding-top:8px;
+    border-top:1px dashed rgba(38,34,28,.3);
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .output b{color:var(--ink);}
+
+  /* 节奏 */
+  .timeline{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:0;
+    border:2px solid var(--ink);
+    border-radius:9px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .time-cell{
+    padding:13px 11px;
+    border-right:1px solid rgba(38,34,28,.22);
+    font-size:12px;
+    line-height:1.55;
+  }
+  .time-cell:last-child{border-right:none;}
+  .time-cell b{display:block;font-size:19px;font-family:"Songti SC",serif;margin-bottom:4px;}
+  .time-cell:nth-child(odd){background:#FAF4E8;}
+  .time-cell span{color:var(--muted);}
+
+  /* 话术 */
+  .talk-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .talk{
+    border:2px solid var(--ink);
+    border-radius:8px;
+    padding:16px 18px;
+    background:#fff;
+  }
+  .talk.no{background:#FBE9E3;}
+  .talk.yes{background:#E5F1EC;}
+  .talk h3{font-size:15px;margin-bottom:8px;}
+  .talk ul{margin:0;padding-left:18px;font-size:13px;line-height:1.7;}
+  .talk li{margin-bottom:4px;}
+
+  .callout{
+    margin-top:18px;
+    border-left:6px solid var(--yellow);
+    background:#FBF1D4;
+    padding:14px 18px;
+    border-radius:0 7px 7px 0;
+    font-size:13.5px;
+  }
+  .callout b{color:var(--red);}
+
+  .rubric{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+    border:2px solid var(--ink);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .rubric th{background:var(--paper-deep);color:var(--ink);border-bottom:2px solid var(--ink);}
+  .rubric td{border-bottom:1px solid rgba(38,34,28,.18);padding:9px 11px;background:#fff;}
+  .rubric tr:last-child td{border-bottom:none;}
+
+  .end-note{
+    margin-top:56px;
+    border-top:2px solid var(--ink);
+    padding-top:16px;
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    font-size:11.5px;
+    color:var(--muted);
+    letter-spacing:.06em;
+  }
+
+  @media (max-width:760px){
+    body{padding:16px 10px 50px;}
+    .page{padding:28px 20px 40px;box-shadow:6px 6px 0 var(--ink);}
+    h1{font-size:30px;letter-spacing:0;}
+    .lede{font-size:16px;}
+    .principles,.talk-grid{grid-template-columns:1fr;}
+    .phase-strip{grid-template-columns:1fr 1fr;}
+    .scroll-hint{display:block;}
+    .timeline{grid-template-columns:1fr 1fr;}
+    .time-cell{border-bottom:1px solid rgba(38,34,28,.2);}
+    .lesson{grid-template-columns:44px 1fr;}
+    .lesson-body{padding:14px 14px 12px;}
+    .lesson dl>div{grid-template-columns:1fr;gap:1px;}
+    .lesson dt{padding-top:6px;}
+    .step-dl>div{grid-template-columns:1fr;gap:1px;}
+    .step-dl dt{padding-top:4px;}
+    .step-mini{display:none;}
+    .end-note{flex-direction:column;}
+  }
+  @media (max-width:430px){
+    h2{font-size:22px;}
+    .phase-strip{grid-template-columns:1fr;}
+    .phase-pill{min-height:0;padding:9px 11px 8px;}
+    .stamp{font-size:10.5px;letter-spacing:.1em;padding:3px 7px;}
+    .topline{gap:10px;}
+  }
+  @media print{
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;border:none;max-width:none;padding:0;}
+    section{break-inside:avoid;}
+    .lesson,.principle,.talk,.table-wrap{break-inside:avoid;}
+    .page::before{display:none;}
+    .table-wrap{overflow:visible;box-shadow:none;}
+    .table-wrap table{min-width:0;}
+    table{font-size:9.5px;}
+    .scroll-hint{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topline">
+    <strong>数学发明家 / MATH INVENTOR</strong>
+    <span class="stamp">课程骨架 · 试玩版</span>
+  </div>
+
+  <h1>不背公式，<br><span class="accent">把数学重新发明一遍。</span></h1>
+  <p class="lede">
+    面向小学四、五年级（10–11 岁）的数学入门课。灵感来自《烧掉数学书》的方法：
+    数学不是被颁布的规则，而是人遇到问题时发明出来的工具。每关都从“旧工具不够用了”开始，
+    让孩子先动手、再描述、最后才得到符号。
+  </p>
+
+  <div class="meta-row">
+    <span class="meta"><b>10</b> 个关卡节点</span>
+    <span class="meta"><b>48</b> 个小台阶</span>
+    <span class="meta"><b>18–22</b> 课时（可按需裁剪）</span>
+    <span class="meta">每关 <b>45–90</b> 分钟</span>
+    <span class="meta">配套 <b>6</b> 个可玩机制</span>
+    <span class="meta">无需先背公式</span>
+  </div>
+
+  <section id="position">
+    <div class="sec-head"><span class="sec-num">01</span><h2>这套课到底在做什么</h2></div>
+    <p>
+      传统课堂常常先给公式，再配例题，最后靠练习记牢。这套课反过来：
+      <b>先制造一个“算不下去”的时刻</b>，让孩子感到旧工具不够用；再让他们用画图、摆实物、造机器的方式
+      发明一个新工具；最后才告诉孩子“数学家给这个发明取了个名字”，并说明符号只是一种缩写。
+    </p>
+    <p>
+      所以，孩子在这门课里最重要的动作不是“记住”，而是三句话：
+      <b>“原来哪里不够用？” “我发明了什么？” “它为什么好用？”</b>
+      能说清这三句话，比算对十道题更重要。
+    </p>
+    <div class="callout">
+      <b>边界说明：</b>本课程借用《烧掉数学书》的方法论与精神气质，不复用书中的原文、例题与插图；
+      所有情境、活动、文案均为面向 10–11 岁儿童重新设计。课程不追求覆盖小学课标全部知识点，
+      而是用 10 个节点建立“数学是可以被发明的”这一底层态度，并与课内知识互相照亮。
+    </div>
+  </section>
+
+  <section id="principles">
+    <div class="sec-head"><span class="sec-num">02</span><h2>四条设计原则</h2></div>
+    <div class="principles">
+      <div class="principle">
+        <span class="tag">原则 1</span>
+        <h3>先“坏掉”，再发明</h3>
+        <p>每关开头都先让旧工具失效：整数不够减、除法分不完、乘法写太长、公式算不了曲边面积。孩子亲身感到“卡住”，才有发明的动力。</p>
+      </div>
+      <div class="principle">
+        <span class="tag">原则 2</span>
+        <h3>先动手，后符号</h3>
+        <p>符号必须晚于经验出现。孩子先能用大白话描述规律，再看到数学家的缩写，并知道“符号只是把这句话写短”。</p>
+      </div>
+      <div class="principle">
+        <span class="tag">原则 3</span>
+        <h3>把规则想成机器</h3>
+        <p>用“输入—输出”的机器比喻函数、运算和公式。孩子从“算出一个答案”转向“看见一条关系”，这是代数思维的起点。</p>
+      </div>
+      <div class="principle">
+        <span class="tag">原则 4</span>
+        <h3>允许用自己的话</h3>
+        <p>不急着纠正“不标准”的说法。先让孩子把发现讲清楚，再逐步提供更精确的词。评价看解释与迁移，不看术语背诵。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="age">
+    <div class="sec-head"><span class="sec-num">03</span><h2>为什么这样设计适合 10–11 岁</h2></div>
+    <table class="rubric">
+      <tr><th style="width:26%">这个年龄的特点</th><th>课程里的对应设计</th></tr>
+      <tr><td>正从具体运算走向形式运算</td><td>每个抽象概念都先配一个可看、可拖、可摆的模型；但活动后一定追问“如果换成更大的数，还成立吗”，推动形式化。</td></tr>
+      <tr><td>渴望掌控感，不喜欢被“教”</td><td>统一用“你来发明”“机器交给你调”的口吻；答案是孩子操作出来的，不是老师宣布的。</td></tr>
+      <tr><td>同伴影响强，爱讲也爱辩</td><td>每关固定留出“讲给同伴听”的 5 分钟，用“你能用一张图说服他吗”替代“谁来回答”。</td></tr>
+      <tr><td>注意力窗口约 10–15 分钟</td><td>单关按“情境 10′ → 动手 15′ → 互讲 10′ → 收敛 5′ → 迁移 5′”切块，动静交替。</td></tr>
+      <tr><td>对“幼稚化”敏感</td><td>视觉与语言保持“工坊 / 发明家”的酷感，不哄小孩；挑战有难度，但允许反复试。</td></tr>
+    </table>
+    <div class="callout">
+      <b>语言三条硬规则：</b>每句只表达一个意思；第一次出现的术语必须紧跟一句“人话解释”；禁止使用“显然”“易得”“众所周知”。
+    </div>
+  </section>
+
+  <section id="map">
+    <div class="sec-head"><span class="sec-num">04</span><h2>课程地图：4 阶段 10 节点</h2></div>
+
+    <div class="phase-strip">
+      <div class="phase-pill"><b>开营</b><span>数学是人发明的</span></div>
+      <div class="phase-pill"><b>阶段 A · 数不够用了</b><span>多少 / 合并 / 负数 / 分数</span></div>
+      <div class="phase-pill"><b>阶段 B · 写得太累了</b><span>乘方 / 函数</span></div>
+      <div class="phase-pill"><b>阶段 C · 看穿变化</b><span>斜率 / 切片面积</span></div>
+      <div class="phase-pill"><b>结营</b><span>自己的发明发布会</span></div>
+    </div>
+
+    <p class="scroll-hint">← 表格较宽，可左右滑动查看 →</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>关卡</th>
+            <th>孩子要自己发现</th>
+            <th>怎么发现（核心动作）</th>
+            <th>对应书里的核心思路</th>
+            <th>小台阶</th>
+            <th>产出</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-no">00</td>
+            <td><b>开营：数学从哪来</b></td>
+            <td>数学规则不是天生的，是人遇到问题后发明的。</td>
+            <td>“没有数字的一天”情境；用石子、刻痕完成交易；集体列出“哪里卡住了”。</td>
+            <td>全书立场：数学是可被重建的人类发明，而非需要服从的规则清单。</td>
+            <td class="td-step">5 级</td>
+            <td>“坏掉的规则”清单</td>
+          </tr>
+          <tr>
+            <td class="td-no">01</td>
+            <td><b>多少：给“一堆”取名字</b></td>
+            <td>数是描述“多少”的工具；单位是人约定的，换单位不改变多少。</td>
+            <td>估堆比赛；用回形针、铅笔、手掌量同一张桌子；自创计数符号。</td>
+            <td>“muchness（多少）”先于数字；数字与符号只是方便的缩写。</td>
+            <td class="td-step">4 级</td>
+            <td>一套自创计数符号</td>
+          </tr>
+          <tr>
+            <td class="td-no">02</td>
+            <td><b>合并：加法不是背的</b></td>
+            <td>加法就是“倒在一起”；交换两堆的顺序，总量不变。</td>
+            <td>两个仓库倒货；用天平与筹码验证；设计一台“合并机器”。</td>
+            <td>运算来自真实动作；先有经验，再有运算符号。</td>
+            <td class="td-step">4 级</td>
+            <td>合并机器说明书</td>
+          </tr>
+          <tr>
+            <td class="td-no">03</td>
+            <td><b>零下世界</b> <span class="proto-dot"></span></td>
+            <td>3 减 5 不是“算不了”，而是需要发明比 0 更小的数。</td>
+            <td>电梯下到地下层；温度计越过 0；拖动数轴上的珠子，把数轴向下延长。</td>
+            <td>旧数系不够用时，就扩展它——负数是被“逼”出来的发明。</td>
+            <td class="td-step">5 级</td>
+            <td>零下世界地图</td>
+          </tr>
+          <tr>
+            <td class="td-no">04</td>
+            <td><b>公平切分</b> <span class="proto-dot"></span></td>
+            <td>分不完时，把“1”切成相等的份；分母是切几份，分子是拿几份。</td>
+            <td>分巧克力 / 分披萨；用不同切法得到同样多（1/2 = 2/4）；拼分数拼图。</td>
+            <td>通过“坏掉”发明新数；符号来自操作，而不是凭空规定。</td>
+            <td class="td-step">5 级</td>
+            <td>分数拼图与解释卡</td>
+          </tr>
+          <tr>
+            <td class="td-no">05</td>
+            <td><b>折叠机器</b> <span class="proto-dot"></span></td>
+            <td>重复相乘可以写成缩写；每折一次，层数翻倍，增长快得反直觉。</td>
+            <td>折纸实验；预测 6 次、14 次后的层数与厚度；把 2×2×2 写成自己的缩写。</td>
+            <td>符号是缩写；新运算来自重复模式，而不是记忆口诀。</td>
+            <td class="td-step">5 级</td>
+            <td>折纸预测表 + 自创乘方记号</td>
+          </tr>
+          <tr>
+            <td class="td-no">06</td>
+            <td><b>黑箱机器</b> <span class="proto-dot"></span></td>
+            <td>一条固定的“输入→输出”规则就是一台机器；可以用它预测没试过的数。</td>
+            <td>黑箱猜规则；自己造机器；机器接力（上一台的输出喂给下一台）。</td>
+            <td>用“机器”理解函数：关系比单个答案更重要。</td>
+            <td class="td-step">5 级</td>
+            <td>自造机器卡片</td>
+          </tr>
+          <tr>
+            <td class="td-no">07</td>
+            <td><b>陡峭比赛</b> <span class="proto-dot"></span></td>
+            <td>“陡不陡”可以用“上升多少 ÷ 前进多少”来描述，不必先学公式。</td>
+            <td>拖拽滑梯顶端；比较不同坡道；给三条滑梯贴“陡度标签”。</td>
+            <td>斜率是变化率，是从图景中读出来的，不是背出来的。</td>
+            <td class="td-step">5 级</td>
+            <td>三条滑梯的陡度标签</td>
+          </tr>
+          <tr>
+            <td class="td-no">08</td>
+            <td><b>切片面积</b> <span class="proto-dot"></span></td>
+            <td>曲线围出的面积可以切成很多细长条来逼近；切得越细，越接近真实。</td>
+            <td>网格数面积；用矩形切片；拖动滑块增加片数；观察误差缩小。</td>
+            <td>切片与逼近的直觉——积分不是新魔法，而是“切细了再加起来”。</td>
+            <td class="td-step">5 级</td>
+            <td>切片实验报告</td>
+          </tr>
+          <tr>
+            <td class="td-no">09</td>
+            <td><b>结营：发明发布会</b></td>
+            <td>我也能提出一个问题，并为它发明一个工具。</td>
+            <td>从“坏掉的规则”清单里选题；设计符号 / 机器 / 图；向同伴讲解并接受提问。</td>
+            <td>发明者的姿态：数学永远还有下一处可以改进的地方。</td>
+            <td class="td-step">5 级</td>
+            <td>一件原创“数学发明”</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="legend"><span class="proto-dot"></span> 标记的 6 关，在配套互动原型中已有可玩机制；原型用于课堂导入或家庭预学，不替代完整课程。</p>
+  </section>
+
+  <section id="lessons">
+    <div class="sec-head"><span class="sec-num">05</span><h2>每关怎么上：把大问题拆成小台阶</h2></div>
+    <p>
+      每个节点不再一步到位，而是拆成 <b>4–5 个小台阶</b>。一个小台阶只做一件事，并且写清四件事：
+      <b>这一步让孩子发现什么、怎么操作、会看到什么反馈、下一步为什么顺理成章</b>。
+      台阶之间是“旧工具刚好不够用”的链条，而不是知识点的并列。
+    </p>
+    <div class="callout" style="margin-bottom:22px">
+      <b>使用方式：</b>每关先看“这一关要走到”，再顺着台阶走。时间标记只是参考，孩子卡住时可以停在某一级，
+      把那一级的“反馈”多问两遍；不要为了赶进度直接跳到符号。
+    </div>
+
+    <div class="phase-title">开营 · 建立“发明家”身份</div>
+
+    <article class="lesson">
+      <div class="lesson-no">00</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>数学从哪来</h3><span class="chip">1 课时</span><span class="chip">5 级台阶</span></div>
+        <p class="bigq">核心问题：如果世界上还没有数字，你要怎么告诉别人“我有多少”？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子亲手经历一次“工具不够用—造记号—大家约定”的过程，愿意把自己当成规则的发明者，而不是执行者。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>没有数字的市场</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>不用数字也能比较多少：只要让一个果子配一颗石子。</dd></div>
+              <div><dt>操作</dt><dd>两人一组，一篮果子、一堆石子，用“一果一石”完成一次交换；故意让对方多放或少放。</dd></div>
+              <div><dt>反馈</dt><dd>配不上对的那一堆立刻显得更多；孩子会脱口而出“你的石子多了”。</dd></div>
+              <div><dt>为何接下去</dt><dd>可石子不能带走、也不能隔天保存——东西一多，怎么记住？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>刻痕替我记得</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>一个记号可以代表一个实物，记号能离开现场、留到明天。</dd></div>
+              <div><dt>操作</dt><dd>在木棍或纸上刻竖线记录果子数；把木棍收起来，第二天只看刻痕复原数量。</dd></div>
+              <div><dt>反馈</dt><dd>数量真的被“带回来”了；但刻到三十多条时，谁也一眼读不出是多少。</dd></div>
+              <div><dt>为何接下去</dt><dd>竖线太多读不动，需要给“一堆”取一个更好读的名字。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>给一堆取名字</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>把十个刻痕捆成一组，读起来会快很多；分组是人想出来的办法。</dd></div>
+              <div><dt>操作</dt><dd>每十条画一个圈，或换一种记号；设计自己的“一组”，再记录同一堆果子。</dd></div>
+              <div><dt>反馈</dt><dd>同伴读得更快了；但有人五个一组、有人十个一组，两边读出的数对不上。</dd></div>
+              <div><dt>为何接下去</dt><dd>各写各的，交易时就会吵架——记号需要大家约定。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>规矩撞车</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>符号只有被大家共同约定，才能拿来交流；约定不是天经地义，而是为了少出错。</dd></div>
+              <div><dt>操作</dt><dd>两组用不同记号记同一笔交易，交换着读；把读错的地方圈出来，商量一条共同规则。</dd></div>
+              <div><dt>反馈</dt><dd>误读让交易失败；孩子自己提出“我们先说好用哪一种”，并发现规则一改，大家都方便了。</dd></div>
+              <div><dt>为何接下去</dt><dd>既然符号可以约定，那“数学规则”是不是也可以被修改、被重新发明？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">5</span><b>把“卡住”贴上墙</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>数学是人造的工具；工具会坏，坏了可以修，也可以换。</dd></div>
+              <div><dt>操作</dt><dd>每人写一条“今天哪条规则不够用”，贴到班级发明墙；领取“发明家”身份卡。</dd></div>
+              <div><dt>反馈</dt><dd>墙上出现“没有 0”“分不完”“写太长”等条目，它们就是后面每一关的入口。</dd></div>
+              <div><dt>为何接下去</dt><dd>下一关就从最基础的一条开始：怎么表示“多少”。</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>一张“坏掉的规则”清单，贴在本班“发明墙”上，后面每关回来补一条。</p>
+      </div>
+    </article>
+
+    <div class="phase-title">阶段 A · 数不够用了</div>
+
+    <article class="lesson">
+      <div class="lesson-no">01</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>多少：给“一堆”取名字</h3><span class="chip">2 课时</span><span class="chip">4 级台阶</span></div>
+        <p class="bigq">核心问题：不数数，你能判断哪一堆更多吗？数字到底在记录什么？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能说清“数量先于数字”，并造出一套别人也能读懂的计数符号。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>目测两堆</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>“看起来更多”会被摆放方式骗，感觉不能当证据。</dd></div>
+              <div><dt>操作</dt><dd>把同样多的豆子摆成紧挨的一堆和摊开的一堆，先猜哪堆多，再数。</dd></div>
+              <div><dt>反馈</dt><dd>多数人猜摊开的那堆更多，数完发现一样多，现场出现“咦”。</dd></div>
+              <div><dt>为何接下去</dt><dd>既然眼睛不可靠，就需要一种不靠感觉的比较方法。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>一一配对</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>两堆一对一配起来，剩下几个，就多几个；这比数总数更直接。</dd></div>
+              <div><dt>操作</dt><dd>用线把果子与石子连起来，或把两排物品上下对齐，记录“剩下了几个”。</dd></div>
+              <div><dt>反馈</dt><dd>不用数到一百，也能说出“多 3 个”；孩子开始主动用配对解决新的比较。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果要把“多多少”带回教室，光靠配对还不够，得留下一个数字。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>换把尺子量</b><span class="step-mini">约 10 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>同一张桌子，用回形针、铅笔、手掌量，数字不同，但桌子的长度没变。</dd></div>
+              <div><dt>操作</dt><dd>三人分别用三种“单位”量同一张课桌，把数字写进同一张表。</dd></div>
+              <div><dt>反馈</dt><dd>表格里出现 24、8、5 三个数；孩子争论“到底哪个对”，最后发现三个都对，只是尺子不同。</dd></div>
+              <div><dt>为何接下去</dt><dd>数字后面必须跟着单位，否则这个数就说不清在量什么。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>自创计数符号</b><span class="step-mini">约 10 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>好用的符号要能分组、能一眼读、别人也能学会。</dd></div>
+              <div><dt>操作</dt><dd>设计一套自己的符号，记录教室里某件物品的数量；请同伴只看符号说出数量。</dd></div>
+              <div><dt>反馈</dt><dd>同伴读对了，说明符号可用；读错了，孩子会回去补“分组线”或“单位说明”。</dd></div>
+              <div><dt>为何接下去</dt><dd>会表示“多少”之后，下一步自然是把两堆合起来。</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>一套自创计数符号，并用它记录一件教室里的物品数量。</p>
+      </div>
+    </article>
+
+    <article class="lesson">
+      <div class="lesson-no">02</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>合并：加法不是背的</h3><span class="chip">2 课时</span><span class="chip">4 级台阶</span></div>
+        <p class="bigq">核心问题：为什么 3 + 5 和 5 + 3 总是一样多？这是规定，还是必然？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能把加法还原成“倒在一起”的动作，并用图解释交换顺序为什么不影响总量。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>两仓倒一起</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>加法就是“把两堆倒进同一个容器”，不是一串要背的口诀。</dd></div>
+              <div><dt>操作</dt><dd>两个透明杯子分别装豆子，倒进第三个大杯；数一数合起来有多少。</dd></div>
+              <div><dt>反馈</dt><dd>豆子总数等于两杯之和；孩子能用自己的话说出“合起来”。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果先倒第二杯，再倒第一杯，结果会变吗？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>换个顺序倒</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>交换两堆的顺序，总量不变；这是动作本身带来的，不是老师规定的。</dd></div>
+              <div><dt>操作</dt><dd>同一组数做两次：先 A 后 B，再先 B 后 A；把两次结果并排写。</dd></div>
+              <div><dt>反馈</dt><dd>两个结果一样；有孩子说“反正都倒进同一个杯子”。</dd></div>
+              <div><dt>为何接下去</dt><dd>两堆可以换，那三堆、四堆呢？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>三堆连倒</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>三堆先合并哪两堆都一样，总数不变；合并的顺序可以自由安排。</dd></div>
+              <div><dt>操作</dt><dd>用三杯豆子试三种倒法，记录每次的中间结果和最后总数。</dd></div>
+              <div><dt>反馈</dt><dd>三种倒法总数相同；孩子发现“先凑十”只是让中间数更好算。</dd></div>
+              <div><dt>为何接下去</dt><dd>每次都真的倒一遍太慢，能不能造一台“合并机器”？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>造合并机器</b><span class="step-mini">约 12 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>符号只是把动作写短；“3 + 5 = 8”记录的是倒豆子的过程。</dd></div>
+              <div><dt>操作</dt><dd>画一台机器：两个入口、一个出口；给机器写说明书，再用“+”“=”把说明书缩写成一行。</dd></div>
+              <div><dt>反馈</dt><dd>同伴能照着说明书操作并得到同样结果；孩子第一次感到符号是“省事的写法”。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果从一个数里拿走比它更大的数，合并机器还够用吗？</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>一台“合并机器”的说明书：用图、箭头和自己的话解释交换顺序为什么不影响结果。</p>
+      </div>
+    </article>
+
+    <article class="lesson">
+      <div class="lesson-no">03</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>零下世界</h3><span class="chip">2 课时</span><span class="chip">5 级台阶</span><span class="chip proto">原型可玩</span></div>
+        <p class="bigq">核心问题：3 减 5，真的“算不了”吗？0 是数字的尽头吗？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能自己把数轴往 0 以下延长，并用“方向相反”解释负数的大小与加减。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>电梯穿过 0</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>0 楼下面还有楼层，0 不是“没有”之后就结束。</dd></div>
+              <div><dt>操作</dt><dd>电梯从 2 楼往下开到地下 2 层；把经过的楼层按顺序说出来。</dd></div>
+              <div><dt>反馈</dt><dd>屏幕依次出现 −1、−2；孩子发现数字还能继续往下排。</dd></div>
+              <div><dt>为何接下去</dt><dd>这些地下楼层该怎么命名，才能和地上区分？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>给地下取名字</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>负号表示“和正方向相反”，−2 就是地面下 2 层。</dd></div>
+              <div><dt>操作</dt><dd>在数轴上标出 −1、−2、−3；用温度计、电梯、海拔三种图各标一次。</dd></div>
+              <div><dt>反馈</dt><dd>同一套“−”号能同时描述地下、零下和低于海平面，孩子感到它很省事。</dd></div>
+              <div><dt>为何接下去</dt><dd>既然有 −1、−2、−3，它们之间谁更低？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>谁更低</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>在 0 以下，负得越多反而越小；数字大小要看它在数轴上的位置。</dd></div>
+              <div><dt>操作</dt><dd>把 −2 与 −5 放到同一条数轴上排队；再用温度计判断哪边更冷。</dd></div>
+              <div><dt>反馈</dt><dd>−5 在 −2 的更下方；孩子修正“5 比 2 大，所以 −5 更大”的直觉。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果从 1 楼一直下到 −3 楼，中间跨过了几格？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>跨过 0 的减法</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>跨过 0 的减法要分段数：先到 0，再往下；答案可以是负数。</dd></div>
+              <div><dt>操作</dt><dd>电梯从 1 到 −3，边走边数格；把“1 → 0 → −1 → −2 → −3”画成跳格图。</dd></div>
+              <div><dt>反馈</dt><dd>一共 4 格；孩子自己说出“3 减 5 不是算不了，是走到 0 以下”。</dd></div>
+              <div><dt>为何接下去</dt><dd>生活中还有哪些地方，非用“0 以下”不可？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">5</span><b>零下世界地图</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>负数是一类真实场景的共同工具，不只属于电梯。</dd></div>
+              <div><dt>操作</dt><dd>画一张“零下世界地图”，标出至少 4 个会出现负数的场景，并写一句“这里的 − 表示什么”。</dd></div>
+              <div><dt>反馈</dt><dd>同伴能根据地图说出每个负数的意思；有人补上“欠钱”“地下车库”。</dd></div>
+              <div><dt>为何接下去</dt><dd>负数解决了“不够减”，那“分不完”又该怎么办？</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>一张“零下世界地图”，标出至少 4 个生活中会出现负数的场景。</p>
+      </div>
+    </article>
+
+    <article class="lesson">
+      <div class="lesson-no">04</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>公平切分</h3><span class="chip">2 课时</span><span class="chip">5 级台阶</span><span class="chip proto">原型可玩</span></div>
+        <p class="bigq">核心问题：3 块巧克力分给 4 个人，每人能拿到多少？整数不够用了怎么办？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能把“切几份、拿几份”变成一个分数，并用重叠或折叠说明两个分数一样多。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>3 块分 4 人</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>整数块数不够分，不是“题目错了”，而是旧工具不够用。</dd></div>
+              <div><dt>操作</dt><dd>4 人分 3 块巧克力，先试着整块分；把分不下去的地方指出来。</dd></div>
+              <div><dt>反馈</dt><dd>总有一个人拿不到整块；孩子提出“可以切开”，但不知道怎么切才公平。</dd></div>
+              <div><dt>为何接下去</dt><dd>要公平，就得把“1”切成同样大的几份。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>把 1 切开</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>把一块平均切成 4 份，其中的 1 份就是“四分之一”。</dd></div>
+              <div><dt>操作</dt><dd>把一块巧克力切成 4 等份，拿走 1 份；用纸片覆盖验证 4 份一样大。</dd></div>
+              <div><dt>反馈</dt><dd>4 份能完全重合；孩子给这 1 份取名“四分之一”。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果拿走 3 份，这个量该怎么记？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>分母与分子</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>分母记录“切成几份”，分子记录“拿走几份”；符号对应两个动作。</dd></div>
+              <div><dt>操作</dt><dd>反复做“切 4 拿 1、切 4 拿 3、切 6 拿 2”，每做一次写一个分数。</dd></div>
+              <div><dt>反馈</dt><dd>孩子能指着分母说“这是刀数”，指着分子说“这是拿走的块数”。</dd></div>
+              <div><dt>为何接下去</dt><dd>切法不同，拿到的量会不会一样多？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>等值分数</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>1/2、2/4、4/8 表示同一个量；切得更碎，拿的份数也更多，总量不变。</dd></div>
+              <div><dt>操作</dt><dd>把三条同样长的纸条分别折成 2、4、8 份，涂出 1/2、2/4、4/8，叠在一起比较。</dd></div>
+              <div><dt>反馈</dt><dd>涂色部分完全对齐；孩子自己说出“名字变了，多少没变”。</dd></div>
+              <div><dt>为何接下去</dt><dd>既然能切 2 份、4 份，那能不能切 0 份？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">5</span><b>分母不能是 0</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>“切 0 份”在动作上根本做不到，所以分母 0 被规则排除。</dd></div>
+              <div><dt>操作</dt><dd>真的尝试“把一块巧克力切成 0 份”，再试“切成 1 份”，比较两种结果。</dd></div>
+              <div><dt>反馈</dt><dd>切 0 份时什么也拿不到，也说不清一份多大；孩子接受“这不是规定，是没法操作”。</dd></div>
+              <div><dt>为何接下去</dt><dd>分数能表示“部分”，那很多个相同的部分相乘，能不能写得更短？</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>分数拼图：用至少两种切法表示同一个量，并配一句自己的解释。</p>
+      </div>
+    </article>
+
+    <div class="phase-title">阶段 B · 写得太累了</div>
+
+    <article class="lesson">
+      <div class="lesson-no">05</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>折叠机器</h3><span class="chip">1–2 课时</span><span class="chip">5 级台阶</span><span class="chip proto">原型可玩</span></div>
+        <p class="bigq">核心问题：一张纸对折 14 次，会有多厚？为什么答案这么离谱？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能从“每次翻倍”推出层数，并自己发明一个比连乘更短的记号。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>折到折不动</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>每对折一次，层数不是加一，而是翻一倍。</dd></div>
+              <div><dt>操作</dt><dd>真的拿纸对折，每折一次记录层数：1、2、4、8……直到折不动。</dd></div>
+              <div><dt>反馈</dt><dd>层数长得比手快；孩子发现“第 4 次已经是 16 层”。</dd></div>
+              <div><dt>为何接下去</dt><dd>不真的折，能不能提前知道第 6 次有几层？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>先猜 6 次</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>翻倍的增长远超直觉，凭感觉猜常常差很远。</dd></div>
+              <div><dt>操作</dt><dd>先写下对折 6 次的猜测，再用“1→2→4→8→16→32→64”逐步验证。</dd></div>
+              <div><dt>反馈</dt><dd>实际 64 层；猜 12 或 66 的孩子看到差距，愿意改用“翻倍表”。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果折 14 次，纸堆会有多高？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>14 次的厚度</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>翻倍继续下去会变成“指数爆炸”，结果可以远超日常经验。</dd></div>
+              <div><dt>操作</dt><dd>算出 14 次是 16384 层，再乘一张纸的厚度，和同学身高、教室高度比较。</dd></div>
+              <div><dt>反馈</dt><dd>纸堆约 1.64 米，比四年级同学还高；孩子第一次对“翻倍”产生敬畏。</dd></div>
+              <div><dt>为何接下去</dt><dd>把 14 个 2 相乘写下来太累，能不能发明一个短记号？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>发明短记号</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>符号是缩写；只要大家约定，短的记号可以代替一长串乘法。</dd></div>
+              <div><dt>操作</dt><dd>自己设计一种写法表示“14 个 2 相乘”，请同伴读；再对照数学家的写法 2¹⁴。</dd></div>
+              <div><dt>反馈</dt><dd>不同写法都能说通，但 2¹⁴ 最快；孩子理解“右上角的数”在数“乘了几个 2”。</dd></div>
+              <div><dt>为何接下去</dt><dd>翻倍和“每次加 2”，看起来都在变大，它们真的一样吗？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">5</span><b>翻倍与加 2</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>每次加 2 是直线增长，每次翻倍会越翻越快；两种“变大”完全不同。</dd></div>
+              <div><dt>操作</dt><dd>并排填表：0–6 次时，“加 2”得到 1、3、5…13，“翻倍”得到 1、2、4…64。</dd></div>
+              <div><dt>反馈</dt><dd>第 6 次时 64 对 13，差距一目了然；孩子能举出“细菌分裂”“复利”类例子。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果不知道内部规则，只看到输入和输出，能不能把规则猜出来？</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>折纸预测表（次数 / 层数 / 厚度），以及自己发明的乘方记号。</p>
+      </div>
+    </article>
+
+    <article class="lesson">
+      <div class="lesson-no">06</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>黑箱机器</h3><span class="chip">2 课时</span><span class="chip">5 级台阶</span><span class="chip proto">原型可玩</span></div>
+        <p class="bigq">核心问题：一个箱子，输入 3 就输出 6。它里面一定是什么规则？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能设计“能区分两个猜想的输入”，并用一台自造机器向同伴证明规则。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>输入 3，输出 6</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>一个输入输出对不够定规则，“乘 2”“加 3”“平方减 3”都可能。</dd></div>
+              <div><dt>操作</dt><dd>只看“3 → 6”，每人写下一个可能的规则，贴到黑板上。</dd></div>
+              <div><dt>反馈</dt><dd>黑板上出现好几种都说得通的规则，孩子意识到“一个例子不能证明”。</dd></div>
+              <div><dt>为何接下去</dt><dd>再投哪个数，最能拆穿其中一种猜想？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>设计关键测试</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>好的测试输入，会让两个猜想给出不同答案。</dd></div>
+              <div><dt>操作</dt><dd>从 2、3、5、10 中挑一个数投进去，先预测各猜想会输出什么，再看实际结果。</dd></div>
+              <div><dt>反馈</dt><dd>某些输入直接排除一半猜想；孩子开始说“我要挑一个能分开它们的数”。</dd></div>
+              <div><dt>为何接下去</dt><dd>排除到最后只剩一条规则，怎么确认它真的稳定？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>锁定规则</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>固定不变的“输入→输出”关系就是一台机器；数学把它叫做函数。</dd></div>
+              <div><dt>操作</dt><dd>用没试过的数再验证两三次；只有当所有结果都符合时，才宣布规则被找到。</dd></div>
+              <div><dt>反馈</dt><dd>新输入仍然符合，孩子能用自己的话说“它每次都这样变”。</dd></div>
+              <div><dt>为何接下去</dt><dd>能不能反过来，自己造一台机器让别人猜？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>自造机器</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>规则可以由自己设计；造机器就是把“想让它怎么变”写清楚。</dd></div>
+              <div><dt>操作</dt><dd>写一条规则、做一张输入输出表，让同伴只通过投数来猜。</dd></div>
+              <div><dt>反馈</dt><dd>同伴能猜中，说明规则稳定；猜不中，孩子会回去补“输出表”。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果一台机器的输出，直接喂给另一台机器呢？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">5</span><b>机器接力</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>两台机器接起来，会合成一条新规则；顺序不同，结果可能不同。</dd></div>
+              <div><dt>操作</dt><dd>把“×2”的输出喂给“+3”，记录 2→4→7；再交换两台机器，比较结果。</dd></div>
+              <div><dt>反馈</dt><dd>孩子发现 2→7 与 2→10 不一样，明白“先做什么”会改变规则。</dd></div>
+              <div><dt>为何接下去</dt><dd>生活里还有哪些“输入进去、输出出来”的机器？</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>一张“自造机器”卡片：规则、输入输出表、一个能难住同伴的问题。</p>
+      </div>
+    </article>
+
+    <div class="phase-title">阶段 C · 看穿变化</div>
+
+    <article class="lesson">
+      <div class="lesson-no">07</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>陡峭比赛</h3><span class="chip">2 课时</span><span class="chip">5 级台阶</span><span class="chip proto">原型可玩</span></div>
+        <p class="bigq">核心问题：两条滑梯，哪条更陡？不量角度，你能怎么比较？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能用“上升 ÷ 前进”比较坡度，并解释为什么长短不同不会改变陡度。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>目测两条滑梯</b><span class="step-mini">约 6 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>只靠眼睛看，坡度接近时很容易判断反。</dd></div>
+              <div><dt>操作</dt><dd>看两条长度不同的滑梯，先投票哪条更陡，再听不同意见。</dd></div>
+              <div><dt>反馈</dt><dd>班里出现分歧；孩子意识到“看起来”不足以说服别人。</dd></div>
+              <div><dt>为何接下去</dt><dd>要比得公平，得先控制一个条件相同。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>控制前进距离</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>前进距离一样时，上升多的那条更陡。</dd></div>
+              <div><dt>操作</dt><dd>在网格上画两条前进都是 3 格的坡道，一条上升 1 格，一条上升 2 格。</dd></div>
+              <div><dt>反馈</dt><dd>上升 2 格的那条明显更陡；孩子能指着图说明理由。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果前进距离不一样，还能直接比上升吗？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>每前进 1 格升几格</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>把“上升 ÷ 前进”算成一个数，就能公平比较任何两条坡道。</dd></div>
+              <div><dt>操作</dt><dd>算 A（前进 4、上升 2）与 B（前进 2、上升 4）的比值，再回头验证目测。</dd></div>
+              <div><dt>反馈</dt><dd>A 是 0.5，B 是 2；B 更陡。孩子发现比值和目测一致，开始信任这个方法。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果把同一条坡道画长一倍，比值会变吗？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>同陡不同长</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>坡道长短不改变陡度，只要上升和前进按同样比例放大。</dd></div>
+              <div><dt>操作</dt><dd>画“前进 4、上升 2”和“前进 2、上升 1”，把两条叠在同一条直线上。</dd></div>
+              <div><dt>反馈</dt><dd>两条坡道落在同一条直线上，比值都是 0.5；孩子说“它们只是同一条坡的不同长度”。</dd></div>
+              <div><dt>为何接下去</dt><dd>生活里还有哪些“陡度”，也能用比值描述？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">5</span><b>生活中的斜率</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>屋顶、山路、速度、价格变化，都能看成“每前进一点，变化多少”。</dd></div>
+              <div><dt>操作</dt><dd>给三条不同场景的“坡”贴陡度标签，并写一句“每前进 1 格，变化几格”。</dd></div>
+              <div><dt>反馈</dt><dd>同伴能根据标签排出陡峭顺序；孩子把“斜率”从滑梯迁移到生活。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果坡是弯的，每一点的陡度都不一样，又该怎么量？</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>三条滑梯的“陡度标签”，每条配一句比较理由。</p>
+      </div>
+    </article>
+
+    <article class="lesson">
+      <div class="lesson-no">08</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>切片面积</h3><span class="chip">2 课时</span><span class="chip">5 级台阶</span><span class="chip proto">原型可玩</span></div>
+        <p class="bigq">核心问题：一片弯弯的山坡，下面的面积怎么算？没有现成公式怎么办？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能自己发现“切得越细越接近”，并说清为什么无限细是一个可以逼近的目标。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>数格子估面积</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>规则图形能数格子，弯弯曲曲的边界却数不清。</dd></div>
+              <div><dt>操作</dt><dd>在网格上数山坡下的整格与半格，记录一个粗略估计。</dd></div>
+              <div><dt>反馈</dt><dd>每个人数出的结果都不一样；半格算不算，大家吵起来。</dd></div>
+              <div><dt>为何接下去</dt><dd>与其数半格，不如用能算面积的长方形去盖。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>用长方形盖</b><span class="step-mini">约 9 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>用少数几个大长方形估算，会多算或少算，误差很大。</dd></div>
+              <div><dt>操作</dt><dd>用 4 个大长方形覆盖山坡，把它们的面积加起来，和真实面积比较。</dd></div>
+              <div><dt>反馈</dt><dd>估算 11.00，真实约 14.67，差了 3 格多；孩子想“能不能盖得更贴合”。</dd></div>
+              <div><dt>为何接下去</dt><dd>把长方形切窄一点，会不会更贴合？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>切片 4→8→40</b><span class="step-mini">约 10 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>片数越多，长方形越贴近山坡，估算越接近真实。</dd></div>
+              <div><dt>操作</dt><dd>从 4 片拖到 8 片、32 片、40 片，每次记录估算面积和误差。</dd></div>
+              <div><dt>反馈</dt><dd>8 片误差 1.92，32 片误差 0.49，40 片误差 0.40；误差在缩小，但没有一下变成 0。</dd></div>
+              <div><dt>为何接下去</dt><dd>既然一直有误差，为什么还说能“算准”？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>逼近</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>逼近不是一次算准，而是让误差小到可以接受，并且知道它会继续变小。</dd></div>
+              <div><dt>操作</dt><dd>把 4、8、16、32、40 片的误差排成一列，观察下降的趋势。</dd></div>
+              <div><dt>反馈</dt><dd>孩子发现“片数翻倍，误差大约减半”，开始用“趋势”而不是“单次答案”看问题。</dd></div>
+              <div><dt>为何接下去</dt><dd>如果片数没有上限，会发生什么？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">5</span><b>无限细的想象</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>无限多片、每片无限薄时，估算会无限接近真实面积；数学家把这件事叫做积分。</dd></div>
+              <div><dt>操作</dt><dd>画一张“越来越细”的连续图，讨论“切到 0 片会怎样”，再用一句话写下自己的理解。</dd></div>
+              <div><dt>反馈</dt><dd>孩子能说出“不是真的切到 0，而是想切多细就多细”；有人把它比作像素越来越小。</dd></div>
+              <div><dt>为何接下去</dt><dd>还有哪些“算不了”的东西，可以先切小、再逼近？</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>一张切片实验报告：片数、估算面积、误差，以及一句“我发现的规律”。</p>
+      </div>
+    </article>
+
+    <div class="phase-title">结营 · 成为发明者</div>
+
+    <article class="lesson">
+      <div class="lesson-no">09</div>
+      <div class="lesson-body">
+        <div class="lesson-head"><h3>我的发明发布会</h3><span class="chip">2 课时</span><span class="chip">5 级台阶</span></div>
+        <p class="bigq">核心问题：你能提出一个“现有工具不够用”的问题，并发明一个自己的工具吗？</p>
+        <p class="lesson-goal"><b>这一关要走到：</b>孩子能独立完成“找问题—造工具—写说明—讲给同伴—预言它何时再坏”的完整发明循环。</p>
+        <ol class="steps">
+          <li>
+            <div class="step-head"><span class="step-badge">1</span><b>回看坏掉的规则</b><span class="step-mini">约 7 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>好问题来自真实的“卡住”，不是凭空想一个名字。</dd></div>
+              <div><dt>操作</dt><dd>从发明墙上挑一条自己最想解决的“不够用”，用一句话写清“谁在什么情况下卡住了”。</dd></div>
+              <div><dt>反馈</dt><dd>同伴能听懂这个麻烦；说不清的地方，孩子会补一个具体场景。</dd></div>
+              <div><dt>为何接下去</dt><dd>问题清楚了，下一步要让人看见你的解决办法。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">2</span><b>画草图，做模型</b><span class="step-mini">约 10 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>发明要能被使用，光有一个想法还不够。</dd></div>
+              <div><dt>操作</dt><dd>画一张草图或做一个纸面模型：入口是什么、经过哪几步、出口是什么。</dd></div>
+              <div><dt>反馈</dt><dd>请同伴照着模型试一次；卡住的地方就是需要补的步骤。</dd></div>
+              <div><dt>为何接下去</dt><dd>别人能操作了，还需要一个名字和一份说明书。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">3</span><b>取名，写说明书</b><span class="step-mini">约 8 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>名字和说明书是发明的一部分，它们让别人不用你在场也能用。</dd></div>
+              <div><dt>操作</dt><dd>给发明取名，写“三步用法”，再写一句“它最适合解决什么”。</dd></div>
+              <div><dt>反馈</dt><dd>同伴只看说明书就能复现；读不懂的地方，孩子回去改词而不是改发明。</dd></div>
+              <div><dt>为何接下去</dt><dd>说明书能用了，接下来要经得起现场提问。</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">4</span><b>三分钟发布会</b><span class="step-mini">约 12 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>能讲清“坏在哪—造了什么—怎么用”，就是一次真正的数学发明。</dd></div>
+              <div><dt>操作</dt><dd>每人 3 分钟发布，按“问题—工具—演示—局限”四段讲；同伴提两个问题。</dd></div>
+              <div><dt>反馈</dt><dd>听众能复述别人的发明；被问住的地方，成为下一版改进的入口。</dd></div>
+              <div><dt>为何接下去</dt><dd>最后一个问题：你的发明什么时候会再次不够用？</dd></div>
+            </dl>
+          </li>
+          <li>
+            <div class="step-head"><span class="step-badge">5</span><b>预言下一次“坏掉”</b><span class="step-mini">约 6 分钟</span></div>
+            <dl class="step-dl">
+              <div><dt>发现</dt><dd>数学永远还有下一处可以改进；发明者不害怕工具坏，而是等着它坏。</dd></div>
+              <div><dt>操作</dt><dd>写一句“当……出现时，我的发明就不够用了”，贴回发明墙，留给下一届。</dd></div>
+              <div><dt>反馈</dt><dd>墙上形成一条“发明—坏掉—再发明”的链条；孩子知道自己已经是链条中的一环。</dd></div>
+              <div><dt>为何接下去</dt><dd>课程结束，但发明循环可以随时重新开始。</dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p class="output"><b>产出：</b>一件原创“数学发明”（符号 / 机器 / 图 / 规则），以及 3 分钟讲解。</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="rhythm">
+    <div class="sec-head"><span class="sec-num">06</span><h2>一节 45 分钟怎么排</h2></div>
+    <div class="timeline">
+      <div class="time-cell"><b>5′</b>情境挑战<br><span>抛出一个“算不下去”的问题</span></div>
+      <div class="time-cell"><b>10′</b>独立动手<br><span>画、摆、拖、试，不急着给结论</span></div>
+      <div class="time-cell"><b>10′</b>同伴互讲<br><span>两人一组，用图说服对方</span></div>
+      <div class="time-cell"><b>10′</b>全班收敛<br><span>把不同说法并排，找到共同规律</span></div>
+      <div class="time-cell"><b>5′</b>给出符号<br><span>数学家怎么缩写？和我们的说法对应</span></div>
+      <div class="time-cell"><b>5′</b>迁移挑战<br><span>换一个情境，再用一次</span></div>
+    </div>
+    <div class="callout">
+      <b>关键节奏：</b>“给出符号”只占 5 分钟。如果一节课大部分时间都在讲符号和例题，就偏离了这套课的核心。
+      这 6 个时间段可以对应 4–6 个小台阶：动手与互讲通常各占一到两级，收敛和给符号可以合并成一个收尾台阶。
+    </div>
+    <p class="small muted" style="margin-top:10px">小台阶不必平均分配时间。孩子在某一级卡住时，宁可停在那里把“反馈”问透，也不要为了走完台阶而跳到符号。</p>
+  </section>
+
+  <section id="talk">
+    <div class="sec-head"><span class="sec-num">07</span><h2>老师 / 家长话术：多说与少说</h2></div>
+    <div class="talk-grid">
+      <div class="talk no">
+        <h3>尽量少说</h3>
+        <ul>
+          <li>“记住这个公式，考试要考。”</li>
+          <li>“别想那么复杂，按我说的做。”</li>
+          <li>“这题的标准答案是……”</li>
+          <li>“你怎么连这个都不会？”</li>
+          <li>“先背下来，以后就懂了。”</li>
+        </ul>
+      </div>
+      <div class="talk yes">
+        <h3>尽量多说</h3>
+        <ul>
+          <li>“你觉得原来的工具哪里不够用？”</li>
+          <li>“如果让你发明一个符号，你会怎么画？”</li>
+          <li>“你能用一张图说服我吗？”</li>
+          <li>“这个规律换一个数还成立吗？”</li>
+          <li>“你的错误帮我们发现了什么？”</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <b>处理错误：</b>把错误当作“旧工具坏掉”的证据，先记录，再讨论。孩子说“3 减 5 算不了”时，不要立刻纠正，而是追问：“如果非要给它一个名字，你会叫它什么？”——这正是负数诞生的入口。
+    </div>
+  </section>
+
+  <section id="assess">
+    <div class="sec-head"><span class="sec-num">08</span><h2>怎么判断孩子真的“发明”了</h2></div>
+    <table class="rubric">
+      <tr>
+        <th style="width:22%">观察维度</th>
+        <th>刚起步</th>
+        <th>有发现</th>
+        <th>能迁移</th>
+      </tr>
+      <tr>
+        <td><b>说清“坏在哪”</b></td>
+        <td>能跟着操作，但说不清为什么要发明新东西。</td>
+        <td>能指出“原来的数不够减 / 分不完 / 写太长”。</td>
+        <td>能自己找到生活中另一个“不够用”的例子。</td>
+      </tr>
+      <tr>
+        <td><b>解释新工具</b></td>
+        <td>只会模仿老师给的符号。</td>
+        <td>能用自己的话解释符号各部分的意思。</td>
+        <td>能换一种图或说法，向低年级同学讲明白。</td>
+      </tr>
+      <tr>
+        <td><b>使用与预测</b></td>
+        <td>会算，但换情境就不会。</td>
+        <td>能在新数字上使用，并预测结果。</td>
+        <td>能判断新工具什么时候会再次“坏掉”。</td>
+      </tr>
+      <tr>
+        <td><b>发明者姿态</b></td>
+        <td>等老师给答案。</td>
+        <td>愿意试错，能提出自己的猜想。</td>
+        <td>主动提出改进方案，并邀请同伴挑战。</td>
+      </tr>
+    </table>
+    <p class="small muted" style="margin-top:10px">建议只做描述性反馈，不打分、不排名。可以记录“本周最精彩的一次卡住”和“最会用图说服人的一次”。</p>
+  </section>
+
+  <section id="prototype">
+    <div class="sec-head"><span class="sec-num">09</span><h2>与互动原型的关系</h2></div>
+    <p>
+      配套原型《数学发明家》把第 03–08 关的核心动作做成了 6 个可玩机制，每个机制 <b>4–5 轮</b>，
+      从“先看见”到“再预测”再到“说规律”，一层层加深；手机竖屏 375×667，双击即可打开，无需联网。它适合三种场景：
+    </p>
+    <table class="rubric">
+      <tr><th style="width:24%">场景</th><th>怎么用</th></tr>
+      <tr><td>课堂导入（5 分钟）</td><td>投屏玩一关，只玩“发现”部分，不急着讲符号；让孩子先猜机器里发生了什么。</td></tr>
+      <tr><td>家庭预学（10 分钟）</td><td>孩子先玩 2–3 关，把“最惊讶的一次”带到课堂分享。</td></tr>
+      <tr><td>课后复述（5 分钟）</td><td>孩子关掉屏幕，用纸笔重现一关的图，并解释给自己听。</td></tr>
+    </table>
+    <div class="callout">
+      <b>原型不是答案机。</b>它故意不教解题步骤，只提供“可以动手试”的模型。真正的学习发生在孩子关掉屏幕之后，
+      能用嘴和纸把刚才的发现讲清楚的那一刻。
+    </div>
+  </section>
+
+  <div class="end-note">
+    <span>数学发明家 · 课程骨架 v1.0</span>
+    <span>方法灵感：Burn Math Class（《烧掉数学书》）· 内容与文案为原创设计</span>
+  </div>
+
+</div>
+</body>
+</html>

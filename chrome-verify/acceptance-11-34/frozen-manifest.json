@@ -1,0 +1,177 @@
+{
+  "version": "v2.0-frozen-20261204",
+  "frozenAt": "2026-12-04T05:59:20.720Z",
+  "note": "15/16站热区修复已入库；冻结后所有验收只读frozen/副本，禁止改动HTML",
+  "browser": "Chrome for Testing 158.0.8127.91",
+  "viewport": "375x667@2",
+  "files": [
+    {
+      "station": "11",
+      "type": "A",
+      "file": "数学发明家-第11站-有理数运算-分层操作版.html",
+      "bytes": 73962,
+      "sha256": "a19eec9d14743ba71ca6c167234e5d1c1bf32cb4edc7ce765df7c2ba23535482"
+    },
+    {
+      "station": "12",
+      "type": "A",
+      "file": "数学发明家-第12站-代数式与整式-分层操作版.html",
+      "bytes": 75051,
+      "sha256": "9f422db46b220075f400f2b392f4dbf6e167618d2c0106a68c460804899061f9"
+    },
+    {
+      "station": "13",
+      "type": "A",
+      "file": "数学发明家-第13站-一元一次方程-分层操作版.html",
+      "bytes": 77855,
+      "sha256": "58d6e2b25cac11c30233e0401e52a85ff09e5b41f8378668a93da97e5f9b5520"
+    },
+    {
+      "station": "14",
+      "type": "A",
+      "file": "数学发明家-第14站-几何语言与平行线-分层操作版.html",
+      "bytes": 167554,
+      "sha256": "9586d4bdfbfe1942af94a8882c7b5e165a578c91522a4bd86da883aa2f648524"
+    },
+    {
+      "station": "15",
+      "type": "A",
+      "file": "数学发明家-第15站-三角形-分层操作版.html",
+      "bytes": 169879,
+      "sha256": "4c9764690b4140ec1c095a08173fe312784ef13e40127e542a56f7c788bf1a27"
+    },
+    {
+      "station": "16",
+      "type": "A",
+      "file": "数学发明家-第16站-全等与轴对称-分层操作版.html",
+      "bytes": 169888,
+      "sha256": "5fd8a1ef408930babb65e7bd3da5ec43d16c00f8309b8eba9985276e4885fbac"
+    },
+    {
+      "station": "17",
+      "type": "A",
+      "file": "数学发明家-第17站-实数-分层操作版.html",
+      "bytes": 70655,
+      "sha256": "8908e09a89a7d0117e99b4179f507588e70e607a1ab3ac707365f7e4ceb1fd85"
+    },
+    {
+      "station": "18",
+      "type": "A",
+      "file": "数学发明家-第18站-整式乘除、因式分解与分式-分层操作版.html",
+      "bytes": 64360,
+      "sha256": "60acbbb8adcfb759804717ab61ab9e59d6bfd178d5ccd6dc4ef718ea2ec345aa"
+    },
+    {
+      "station": "19",
+      "type": "A",
+      "file": "数学发明家-第19站-二次根式-分层操作版.html",
+      "bytes": 58225,
+      "sha256": "51af7dc9b8d76be1623a080a7c29b2cb7a75f1741cc40c4bae992b1e6b97a47d"
+    },
+    {
+      "station": "20",
+      "type": "A",
+      "file": "数学发明家-第20站-勾股定理-分层操作版.html",
+      "bytes": 71129,
+      "sha256": "e997986f6fafddd60b4a8645e61c2ec004d7d91ff124ad336ec0d62e836d47e5"
+    },
+    {
+      "station": "21",
+      "type": "A",
+      "file": "数学发明家-第21站-一次函数-分层操作版.html",
+      "bytes": 63355,
+      "sha256": "5a578afaf773889d2dd8af326e643e6138f44fe4f6e3dbd5300c72751ef9dcd9"
+    },
+    {
+      "station": "22",
+      "type": "A",
+      "file": "数学发明家-第22站-一元二次方程-分层操作版.html",
+      "bytes": 79988,
+      "sha256": "2fda783778839275fa8072ec23fec98ad656b9b8aa9778515861e4b56e26efa3"
+    },
+    {
+      "station": "23",
+      "type": "A",
+      "file": "数学发明家-第23站-二次函数-分层操作版.html",
+      "bytes": 66016,
+      "sha256": "364b70ae1c3d0edc15986cb15d3446a3ddd011be8ef01d1ec8959f84a7c8c18f"
+    },
+    {
+      "station": "24",
+      "type": "A",
+      "file": "数学发明家-第24站-相似与锐角三角函数-分层操作版.html",
+      "bytes": 79515,
+      "sha256": "d9fc86deceb8c198baea7a8eab487ae0b5699dc2874b7c1e8a19775fe19aca51"
+    },
+    {
+      "station": "25",
+      "type": "A",
+      "file": "数学发明家-第25站-概率-分层操作版.html",
+      "bytes": 77084,
+      "sha256": "c5b3bfbfcf3b05c09c27e1f61af71be2e4279e0e1da89d8ae2a60a3f2203a4dd"
+    },
+    {
+      "station": "26",
+      "type": "B",
+      "file": "数学发明家-第26站-变化有多快.html",
+      "bytes": 42091,
+      "sha256": "71ea8c93c214fd31b761f479fff05ce85b020c1ada6fdba496a3fed6f1a4df12"
+    },
+    {
+      "station": "27",
+      "type": "B",
+      "file": "数学发明家-第27站-切线.html",
+      "bytes": 40556,
+      "sha256": "23174ab78f54cc0a75c62af279a947bec54cc970218b8da7e1c73bedf903ac5b"
+    },
+    {
+      "station": "28",
+      "type": "B",
+      "file": "数学发明家-第28站-导数.html",
+      "bytes": 43903,
+      "sha256": "b77edb19bc7b51ea9cf5dc444ee2bb1dd99d9f76835a92909367fa5bd5112c0d"
+    },
+    {
+      "station": "29",
+      "type": "B",
+      "file": "数学发明家-第29站-累积.html",
+      "bytes": 43011,
+      "sha256": "fb8a0a0a91b0e5490313dc3601f879b538c8d55830795a00e09fcea96d721eb0"
+    },
+    {
+      "station": "30",
+      "type": "B",
+      "file": "数学发明家-第30站-定积分.html",
+      "bytes": 68856,
+      "sha256": "09e9b1aedbddc52f8389d8ed482d1c69870ba38daf6c582618112b0e1313c4a3"
+    },
+    {
+      "station": "31",
+      "type": "B",
+      "file": "数学发明家-第31站-基本定理.html",
+      "bytes": 65854,
+      "sha256": "75a5bb7665093101094d934fb0bebe01b6e9d36c002b2d0ee9e01d6f8c5fd1e3"
+    },
+    {
+      "station": "32",
+      "type": "B",
+      "file": "数学发明家-第32站-极值与最优化.html",
+      "bytes": 68194,
+      "sha256": "0baf0494d709a6d6ff22d1aff36cbbd6cbf121fc58834036179924ee7f2e157c"
+    },
+    {
+      "station": "33",
+      "type": "B",
+      "file": "数学发明家-第33站-指数增长与衰减.html",
+      "bytes": 65846,
+      "sha256": "d527d9090061cef8cbba3fcf281115959eb4a71b61be31ba969b45481367dfb7"
+    },
+    {
+      "station": "34",
+      "type": "B",
+      "file": "数学发明家-第34站-简单的微分方程.html",
+      "bytes": 65896,
+      "sha256": "209f446e048fd6de315152fd0b5d68ae88b34c6c5636af0d9e8025fe7083512b"
+    }
+  ]
+}

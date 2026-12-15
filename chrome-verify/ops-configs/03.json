@@ -1,0 +1,301 @@
+{
+  "levels": {
+    "carry999": {
+      "mis": {
+        "type": "drag",
+        "from": [
+          46,
+          200
+        ],
+        "to": [
+          160,
+          160
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "from": [
+            46,
+            200
+          ],
+          "to": [
+            256,
+            64
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "drag",
+          "fromSel": "#carryChip",
+          "to": [
+            186,
+            64
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "drag",
+          "fromSel": "#carryChip",
+          "to": [
+            116,
+            64
+          ],
+          "wait": 1100
+        }
+      ],
+      "notes": "个位加1，再逐级把进1拖到十位、百位"
+    },
+    "place352": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#tile3520",
+        "to": [
+          160,
+          150
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#tile3520",
+          "to": [
+            75,
+            72
+          ],
+          "wait": 500
+        },
+        {
+          "type": "drag",
+          "fromSel": "#tile3521",
+          "to": [
+            165,
+            72
+          ],
+          "wait": 500
+        },
+        {
+          "type": "drag",
+          "fromSel": "#tile3522",
+          "to": [
+            255,
+            72
+          ],
+          "wait": 800
+        }
+      ],
+      "notes": "3/5/2 依次进入百十个位"
+    },
+    "zero3005": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#zTile0",
+        "to": [
+          267,
+          70
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#zTile0",
+          "to": [
+            48,
+            70
+          ],
+          "wait": 600
+        },
+        {
+          "type": "drag",
+          "fromSel": "#zTile1",
+          "to": [
+            121,
+            70
+          ],
+          "wait": 600
+        },
+        {
+          "type": "drag",
+          "fromSel": "#zTile3",
+          "to": [
+            267,
+            70
+          ],
+          "wait": 700
+        }
+      ],
+      "notes": "3进千位，两个0占百十位，5进个位"
+    },
+    "compare": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#cmpCard0a",
+        "to": [
+          238,
+          160
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#cmpCard0a",
+          "to": [
+            82,
+            160
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#cmpCard1b",
+          "to": [
+            160,
+            174
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#cmpCard2a",
+          "to": [
+            160,
+            174
+          ],
+          "wait": 700
+        }
+      ],
+      "notes": "先按位数分筐，再分两轮把更大的数拖进大框"
+    },
+    "group": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#divider",
+        "to": [
+          200,
+          201
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#divider",
+          "to": [
+            112,
+            100
+          ],
+          "wait": 600
+        },
+        {
+          "type": "paint",
+          "points": [
+            [
+              138,
+              77
+            ],
+            [
+              186,
+              77
+            ],
+            [
+              234,
+              77
+            ],
+            [
+              282,
+              77
+            ]
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "分级线插到25与0000之间，再扫掉4个0"
+    },
+    "read4080": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#rTile0",
+        "to": [
+          121,
+          70
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#rTile0",
+          "to": [
+            48,
+            70
+          ],
+          "wait": 600
+        },
+        {
+          "type": "drag",
+          "fromSel": "#rTile1",
+          "to": [
+            121,
+            70
+          ],
+          "wait": 600
+        },
+        {
+          "type": "drag",
+          "fromSel": "#rTile2",
+          "to": [
+            194,
+            70
+          ],
+          "wait": 700
+        }
+      ],
+      "notes": "4/0/8/0 依次进入千百十个位"
+    },
+    "tenThousand": {
+      "mis": {
+        "type": "drag",
+        "from": [
+          76,
+          178
+        ],
+        "to": [
+          40,
+          60
+        ],
+        "wait": 350
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "from": [
+            76,
+            178
+          ],
+          "to": [
+            160,
+            66
+          ],
+          "wait": 500
+        },
+        {
+          "type": "drag",
+          "from": [
+            244,
+            178
+          ],
+          "to": [
+            160,
+            66
+          ],
+          "wait": 800
+        }
+      ],
+      "notes": "两把5个一千拖进万位筐凑成10个"
+    }
+  }
+}

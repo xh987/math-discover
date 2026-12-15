@@ -1,0 +1,60 @@
+{
+  "levels": {
+    "sqrt": {
+      "actions": [
+        {"type":"drag","fromSel":"#sqrtHandle","to":[152,116]},
+        {"type":"wait","ms":1100},
+        {"type":"drag","fromSel":"#sqrtHandle","to":[182,146]}
+      ],
+      "notes": "9 格 → 16 格"
+    },
+    "cube": {
+      "actions": [
+        {"type":"range","sel":"#wRange","value":3},
+        {"type":"range","sel":"#dRange","value":3},
+        {"type":"wait","ms":1100},
+        {"type":"range","sel":"#hRange","value":3}
+      ],
+      "notes": "长宽高都到 3"
+    },
+    "tworoot": {
+      "actions": [
+        {"type":"drag","fromSel":"#twoHandle","to":[250,132]},
+        {"type":"wait","ms":1100},
+        {"type":"drag","fromSel":"#twoHandle","to":[70,132]}
+      ],
+      "notes": "+3 和 −3"
+    },
+    "diag": {
+      "actions": [
+        {"type":"drag","fromSel":"#diagScissors","to":[138,144]},
+        {"type":"drag","fromSel":"#diagBar","toSel":"#diagBarTarget"}
+      ],
+      "notes": "剪开并量斜边"
+    },
+    "sort": {
+      "actions": [
+        {"type":"drag","fromSel":"#sortChip_a","toSel":".bin[data-bin='rat']"},
+        {"type":"drag","fromSel":"#sortChip_c","toSel":".bin[data-bin='irr']"},
+        {"type":"drag","fromSel":"#sortChip_b","toSel":".bin[data-bin='irr']"}
+      ],
+      "notes": "√9 有理，√2、π 无理"
+    },
+    "axis": {
+      "actions": [
+        {"type":"drag","fromSel":"#mkPos","toSel":"#tgtPos"},
+        {"type":"wait","ms":1100},
+        {"type":"drag","fromSel":"#mkNeg","toSel":"#tgtNeg"}
+      ],
+      "notes": "√2 与 −√2 上数轴"
+    },
+    "est": {
+      "mis": {"type":"drag","fromSel":"#leftClamp","to":[61,126]},
+      "actions": [
+        {"type":"drag","fromSel":"#leftClamp","toSel":"#estTgtL"},
+        {"type":"drag","fromSel":"#rightClamp","toSel":"#estTgtR"}
+      ],
+      "notes": "2.2 和 2.3 夹住 √5"
+    }
+  }
+}

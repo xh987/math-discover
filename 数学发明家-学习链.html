@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="数学发明家">
+<link rel="apple-touch-icon" href="./pwa/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./pwa/icon-192.png">
+<title>数学发明家 · 学习链</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#E7A81E; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  a{color:inherit;text-decoration:none;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  .shell{position:absolute;inset:0;display:flex;flex-direction:column;}
+
+  /* 顶栏 */
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:9px;padding:0 13px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:5;
+  }
+  .brand-mark{
+    width:30px;height:30px;flex:none;border:2px solid var(--ink);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--blue);color:#fff;font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:17px;font-weight:900;transform:rotate(-4deg);box-shadow:0 2px 0 var(--ink);
+  }
+  .tb-title{flex:1;min-width:0;line-height:1.2;}
+  .tb-title span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);white-space:nowrap;}
+  .tb-title b{display:block;font-size:14.5px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-tag{
+    flex:none;font-size:9px;font-weight:800;letter-spacing:.03em;color:var(--muted);
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:3px 8px;white-space:nowrap;
+  }
+
+  /* 滚动区 */
+  .scroll{
+    flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+    scroll-behavior:smooth;
+  }
+  .scroll::-webkit-scrollbar{display:none;}
+  .inner{padding:16px 17px 26px;}
+
+  /* 首屏 */
+  .hero{position:relative;padding-bottom:14px;}
+  .kicker{
+    display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:900;
+    letter-spacing:.13em;color:var(--muted);margin-bottom:6px;
+  }
+  .kicker::before{content:"";width:16px;height:2px;background:var(--red);display:inline-block;}
+  .hero h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:34px;line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:900;
+  }
+  .hero h1 em{color:var(--red);font-style:normal;position:relative;}
+  .hero p{font-size:11.5px;line-height:1.58;color:#4C453A;margin:9px 0 0;max-width:320px;}
+  .stats{display:flex;gap:7px;margin-top:12px;}
+  .stat{
+    flex:1;border:2px solid var(--ink);border-radius:10px;background:var(--card);
+    box-shadow:2px 2px 0 var(--ink);padding:5px 8px 6px;
+  }
+  .stat b{
+    display:block;font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:19px;line-height:1;font-weight:900;
+  }
+  .stat span{display:block;font-size:8.5px;font-weight:800;color:var(--muted);letter-spacing:.08em;margin-top:3px;}
+  .stat:nth-child(1) b{color:var(--red);}
+  .stat:nth-child(2) b{color:var(--teal);}
+  .stat:nth-child(3) b{color:var(--blue);}
+
+  /* 阶段 */
+  .stage{margin-top:20px;--sc:var(--blue);--on:#fff;}
+  .stage-head{
+    display:flex;align-items:flex-end;gap:9px;padding-bottom:7px;
+    border-bottom:2px solid var(--ink);margin-bottom:11px;
+  }
+  .stage-no{
+    flex:none;width:34px;height:34px;border:2px solid var(--ink);border-radius:9px;
+    background:var(--sc);color:var(--on);box-shadow:2px 2px 0 var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:900;letter-spacing:.02em;transform:rotate(-3deg);
+  }
+  .stage-info{flex:1;min-width:0;}
+  .stage-meta{
+    display:block;font-size:8.5px;font-weight:900;letter-spacing:.1em;
+    color:var(--muted);margin-bottom:1px;
+  }
+  .stage-info h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:20px;line-height:1.12;margin:0;font-weight:900;letter-spacing:-.01em;
+  }
+  .stage-count{
+    flex:none;font-size:9px;font-weight:800;color:var(--muted);
+    border:1.5px solid rgba(37,33,27,.3);border-radius:999px;padding:3px 7px;
+    margin-bottom:2px;white-space:nowrap;
+  }
+  .stage-desc{font-size:10px;line-height:1.5;color:#5A5348;margin:-4px 0 10px;}
+
+  /* 站卡片 */
+  .card{
+    display:block;position:relative;border:2px solid var(--ink);border-top:4px solid var(--sc);
+    border-radius:12px;background:var(--card);box-shadow:3px 3px 0 var(--ink);
+    padding:8px 10px 9px;margin-bottom:10px;cursor:pointer;
+    transition:transform .1s, box-shadow .1s, background .15s;
+  }
+  .card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);background:#FFF9EC;}
+  .card.soon{opacity:.66;cursor:default;}
+  .card.soon:active{transform:none;box-shadow:3px 3px 0 var(--ink);background:var(--card);}
+  .card-top{display:flex;align-items:center;gap:8px;}
+  .no{
+    flex:none;width:29px;height:23px;border:2px solid var(--ink);border-radius:6px;
+    background:var(--sc);color:var(--on);display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:900;letter-spacing:.02em;box-shadow:1.5px 1.5px 0 var(--ink);
+  }
+  .name{
+    flex:1;min-width:0;font-size:14px;font-weight:900;letter-spacing:-.01em;line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .go{
+    flex:none;width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;
+    color:var(--ink);background:var(--paper);
+  }
+  .levels{
+    display:grid;grid-template-columns:1fr 1fr;gap:2px 9px;margin-top:7px;
+  }
+  .lv{
+    display:flex;align-items:baseline;gap:4px;font-size:10px;line-height:1.42;
+    color:#3E382F;font-weight:700;min-width:0;
+  }
+  .lv b{
+    flex:none;font-size:8px;font-weight:900;color:var(--sc);
+    min-width:8px;text-align:right;
+  }
+  .lv:nth-child(5){grid-column:1/-1;}
+
+  /* 页脚 */
+  .foot{
+    margin-top:22px;padding-top:13px;border-top:2px dashed rgba(37,33,27,.28);
+    text-align:center;
+  }
+  .foot b{display:block;font-size:10.5px;font-weight:900;color:#4C453A;}
+  .foot span{display:block;font-size:9px;line-height:1.6;color:var(--muted);margin-top:4px;}
+  .foot .dots{display:flex;justify-content:center;gap:5px;margin-bottom:8px;}
+  .foot .dots i{width:7px;height:7px;border-radius:2px;border:1px solid var(--ink);display:block;}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:70px;padding:0 30px;gap:14px;}
+    .brand-mark{width:42px;height:42px;font-size:22px;border-radius:10px;}
+    .tb-title span{font-size:10.5px;}
+    .tb-title b{font-size:20px;}
+    .tb-tag{font-size:12px;padding:5px 12px;}
+
+    .inner{padding:30px 34px calc(44px + env(safe-area-inset-bottom,0px));max-width:1200px;margin:0 auto;}
+    .hero{padding-bottom:20px;}
+    .kicker{font-size:12px;margin-bottom:9px;}
+    .kicker::before{width:22px;height:3px;}
+    .hero h1{font-size:clamp(42px,4.6vw,64px);}
+    .hero p{font-size:15px;line-height:1.65;max-width:680px;margin-top:14px;}
+    .stats{gap:14px;margin-top:18px;max-width:680px;}
+    .stat{padding:10px 14px 11px;border-radius:12px;}
+    .stat b{font-size:28px;}
+    .stat span{font-size:11px;}
+
+    .stage{margin-top:30px;}
+    .stage-head{gap:14px;padding-bottom:10px;margin-bottom:14px;}
+    .stage-no{width:44px;height:44px;font-size:15px;border-radius:11px;}
+    .stage-meta{font-size:10.5px;}
+    .stage-info h2{font-size:26px;}
+    .stage-count{font-size:11.5px;padding:4px 10px;}
+    .stage-desc{font-size:13px;margin:-2px 0 14px;}
+
+    .card{padding:12px 14px 13px;margin-bottom:13px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .card-top{gap:12px;}
+    .no{width:40px;height:32px;font-size:14px;border-radius:8px;}
+    .name{font-size:18px;}
+    .go{width:32px;height:32px;font-size:14px;}
+    .levels{gap:4px 18px;margin-top:10px;}
+    .lv{font-size:12.5px;line-height:1.5;}
+    .lv b{font-size:10px;min-width:12px;}
+
+    .foot{margin-top:28px;padding-top:18px;}
+    .foot b{font-size:14px;}
+    .foot span{font-size:12px;line-height:1.7;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：阶段卡片双栏 ================= */
+  @media (min-width:960px){
+    .inner{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;row-gap:30px;align-items:start;}
+    .hero{grid-column:1/-1;}
+    .foot{grid-column:1/-1;}
+    .stage{margin-top:0;}
+    .stage-desc{min-height:36px;}
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-mark">数</div>
+      <div class="tb-title">
+        <span>MATH INVENTOR · 34 STATIONS</span>
+        <b>数学发明家 · 学习链</b>
+      </div>
+      <div class="tb-tag">离线可用</div>
+    </header>
+
+    <main class="scroll">
+      <div class="inner">
+
+        <section class="hero">
+          <div class="kicker">从数数，到函数</div>
+          <h1>数学发明家<br><em>学习链</em></h1>
+          <p>34 站 · 216 关。每一关都不是背公式，而是亲手把数学“发明”出来。选一站，开始动手。</p>
+          <div class="stats">
+            <div class="stat"><b>06</b><span>学习阶段</span></div>
+            <div class="stat"><b>34</b><span>发明站</span></div>
+            <div class="stat"><b>216</b><span>闯关任务</span></div>
+          </div>
+        </section>
+
+        <!-- 阶段一 -->
+        <section class="stage" style="--sc:var(--red);--on:#fff;">
+          <div class="stage-head">
+            <div class="stage-no">01</div>
+            <div class="stage-info">
+              <span class="stage-meta">小学低段 · 1–3 站</span>
+              <h2>数感启蒙</h2>
+            </div>
+            <div class="stage-count">3 站 · 19 关</div>
+          </div>
+          <p class="stage-desc">把“数”从一个一个数，变成可以捆、可以拆、可以进位的小工具。</p>
+
+          <a class="card" href="数学发明家-第01站-认数与加减-分层操作版.html" aria-label="第01站 认数与加减，6 个关卡">
+            <div class="card-top"><span class="no">01</span><span class="name">认数与加减</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>十根一捆</span><span class="lv"><b>2</b>凑十法</span>
+              <span class="lv"><b>3</b>破十法</span><span class="lv"><b>4</b>满十进一</span>
+              <span class="lv"><b>5</b>加减互逆</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第02站-乘除-分层操作版.html" aria-label="第02站 乘除，6 个关卡">
+            <div class="card-top"><span class="no">02</span><span class="name">乘除</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>相同加数</span><span class="lv"><b>2</b>乘法口诀</span>
+              <span class="lv"><b>3</b>平均分</span><span class="lv"><b>4</b>余数</span>
+              <span class="lv"><b>5</b>乘除互逆</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第03站-大数与位值-分层操作版.html" aria-label="第03站 大数与位值，7 个关卡">
+            <div class="card-top"><span class="no">03</span><span class="name">大数与位值</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>满十进一</span><span class="lv"><b>2</b>数位与位值</span>
+              <span class="lv"><b>3</b>0 占位</span><span class="lv"><b>4</b>比大小</span>
+              <span class="lv"><b>5</b>分级与改写</span>
+            </div>
+          </a>
+        </section>
+
+        <!-- 阶段二 -->
+        <section class="stage" style="--sc:var(--yellow);--on:#25211B;">
+          <div class="stage-head">
+            <div class="stage-no">02</div>
+            <div class="stage-info">
+              <span class="stage-meta">小学高段 · 4–9 站</span>
+              <h2>分数 · 图形 · 比例</h2>
+            </div>
+            <div class="stage-count">6 站 · 41 关</div>
+          </div>
+          <p class="stage-desc">分数、面积、比例、圆——用数学把身边的世界量出来。</p>
+
+          <a class="card" href="数学发明家-第04站-分数与小数-分层操作版.html" aria-label="第04站 分数与小数，7 个关卡">
+            <div class="card-top"><span class="no">04</span><span class="name">分数与小数</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>十分之几</span><span class="lv"><b>2</b>小数就是分数</span>
+              <span class="lv"><b>3</b>分数化小数</span><span class="lv"><b>4</b>小数化分数</span>
+              <span class="lv"><b>5</b>比大小与混算</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第05站-运算律与字母-分层操作版.html" aria-label="第05站 运算律与字母，7 个关卡">
+            <div class="card-top"><span class="no">05</span><span class="name">运算律与字母</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>先算哪一对</span><span class="lv"><b>2</b>括号先放哪</span>
+              <span class="lv"><b>3</b>拆开再算</span><span class="lv"><b>4</b>用字母装规律</span>
+              <span class="lv"><b>5</b>把数装进去</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第06站-面积-分层操作版.html" aria-label="第06站 面积，7 个关卡">
+            <div class="card-top"><span class="no">06</span><span class="name">面积</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>一格一格数</span><span class="lv"><b>2</b>长乘宽</span>
+              <span class="lv"><b>3</b>斜着的图形</span><span class="lv"><b>4</b>半个平行四边形</span>
+              <span class="lv"><b>5</b>拆成几块算</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第07站-因数与分数运算-分层操作版.html" aria-label="第07站 因数与分数运算，7 个关卡">
+            <div class="card-top"><span class="no">07</span><span class="name">因数与分数运算</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>谁能整除它</span><span class="lv"><b>2</b>只能被 1 和自己整除</span>
+              <span class="lv"><b>3</b>两家共有的因数</span><span class="lv"><b>4</b>两家共有的倍数</span>
+              <span class="lv"><b>5</b>因数帮分数算得快</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第08站-比与比例-分层操作版.html" aria-label="第08站 比与比例，7 个关卡">
+            <div class="card-top"><span class="no">08</span><span class="name">比与比例</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>几比几</span><span class="lv"><b>2</b>把比说简单</span>
+              <span class="lv"><b>3</b>按比分配</span><span class="lv"><b>4</b>两个比相等</span>
+              <span class="lv"><b>5</b>地图和配方</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第09站-圆与圆柱-分层操作版.html" aria-label="第09站 圆与圆柱，6 个关卡">
+            <div class="card-top"><span class="no">09</span><span class="name">圆与圆柱</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>绕一圈有多长</span><span class="lv"><b>2</b>圆里能铺多少格</span>
+              <span class="lv"><b>3</b>把圆柱的侧面展开</span><span class="lv"><b>4</b>两个圆加一个长方形</span>
+              <span class="lv"><b>5</b>能装多少水</span>
+            </div>
+          </a>
+        </section>
+
+        <!-- 阶段三 -->
+        <section class="stage" style="--sc:var(--teal);--on:#fff;">
+          <div class="stage-head">
+            <div class="stage-no">03</div>
+            <div class="stage-info">
+              <span class="stage-meta">初中代数基础 · 10–13 站</span>
+              <h2>从负数到方程</h2>
+            </div>
+            <div class="stage-count">4 站 · 28 关</div>
+          </div>
+          <p class="stage-desc">数不够减，就发明负数；关系说不清，就让字母来帮忙。</p>
+
+          <a class="card" href="数学发明家-第10站-负数-分层操作版.html" aria-label="第10站 负数，7 个关卡">
+            <div class="card-top"><span class="no">10</span><span class="name">负数</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>欠账记录</span><span class="lv"><b>2</b>给事情贴符号</span>
+              <span class="lv"><b>3</b>把数排成线</span><span class="lv"><b>4</b>镜子里的一对</span>
+              <span class="lv"><b>5</b>只看距离</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第11站-有理数运算-分层操作版.html" aria-label="第11站 有理数运算，7 个关卡">
+            <div class="card-top"><span class="no">11</span><span class="name">有理数运算</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>有理数加法</span><span class="lv"><b>2</b>有理数减法</span>
+              <span class="lv"><b>3</b>有理数乘法</span><span class="lv"><b>4</b>有理数除法</span>
+              <span class="lv"><b>5</b>混合运算</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第12站-代数式与整式-分层操作版.html" aria-label="第12站 代数式与整式，7 个关卡">
+            <div class="card-top"><span class="no">12</span><span class="name">代数式与整式</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>用字母表示数</span><span class="lv"><b>2</b>代数式求值</span>
+              <span class="lv"><b>3</b>合并同类项</span><span class="lv"><b>4</b>去括号</span>
+              <span class="lv"><b>5</b>整式加减</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第13站-一元一次方程-分层操作版.html" aria-label="第13站 一元一次方程，7 个关卡">
+            <div class="card-top"><span class="no">13</span><span class="name">一元一次方程</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>等式性质</span><span class="lv"><b>2</b>移项</span>
+              <span class="lv"><b>3</b>合并同类项解方程</span><span class="lv"><b>4</b>去括号与去分母</span>
+              <span class="lv"><b>5</b>列方程解应用题</span>
+            </div>
+          </a>
+        </section>
+
+        <!-- 阶段四 -->
+        <section class="stage" style="--sc:var(--blue);--on:#fff;">
+          <div class="stage-head">
+            <div class="stage-no">04</div>
+            <div class="stage-info">
+              <span class="stage-meta">几何与概率 · 14–16 / 20 / 24–25 站</span>
+              <h2>看见，再证明</h2>
+            </div>
+            <div class="stage-count">6 站 · 42 关</div>
+          </div>
+          <p class="stage-desc">从几何语言到全等、勾股、相似，最后用概率衡量“可能”。</p>
+
+          <a class="card" href="数学发明家-第14站-几何语言与平行线-分层操作版.html" aria-label="第14站 几何语言与平行线，7 个关卡">
+            <div class="card-top"><span class="no">14</span><span class="name">几何语言与平行线</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>给图形起名字</span><span class="lv"><b>2</b>量出角的大小</span>
+              <span class="lv"><b>3</b>相交线里的秘密</span><span class="lv"><b>4</b>最短的那条路</span>
+              <span class="lv"><b>5</b>证明它们平行</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第15站-三角形-分层操作版.html" aria-label="第15站 三角形，7 个关卡">
+            <div class="card-top"><span class="no">15</span><span class="name">三角形</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>三根小棒围一围</span><span class="lv"><b>2</b>三个角加起来</span>
+              <span class="lv"><b>3</b>三角形里的特殊线</span><span class="lv"><b>4</b>为什么推不动</span>
+              <span class="lv"><b>5</b>两边一样长</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第16站-全等与轴对称-分层操作版.html" aria-label="第16站 全等与轴对称，7 个关卡">
+            <div class="card-top"><span class="no">16</span><span class="name">全等与轴对称</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>一模一样，怎么证明</span><span class="lv"><b>2</b>六个条件，都要验吗</span>
+              <span class="lv"><b>3</b>隔着池塘量距离</span><span class="lv"><b>4</b>折一折，能重合</span>
+              <span class="lv"><b>5</b>将军饮马</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第20站-勾股定理-分层操作版.html" aria-label="第20站 勾股定理，7 个关卡">
+            <div class="card-top"><span class="no">20</span><span class="name">勾股定理</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>从方格子里发现</span><span class="lv"><b>2</b>知道两边，求第三边</span>
+              <span class="lv"><b>3</b>三边能拼出直角吗</span><span class="lv"><b>4</b>整数的直角三角形</span>
+              <span class="lv"><b>5</b>梯子、轮船和距离</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第24站-相似与锐角三角函数-分层操作版.html" aria-label="第24站 相似与锐角三角函数，7 个关卡">
+            <div class="card-top"><span class="no">24</span><span class="name">相似与锐角三角函数</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>形状一样，大小不同</span><span class="lv"><b>2</b>角够不够</span>
+              <span class="lv"><b>3</b>周长和面积怎么变</span><span class="lv"><b>4</b>边和角，怎么挂钩</span>
+              <span class="lv"><b>5</b>不爬树，也能测高</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第25站-概率-分层操作版.html" aria-label="第25站 概率，7 个关卡">
+            <div class="card-top"><span class="no">25</span><span class="name">概率</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>一定会发生吗</span><span class="lv"><b>2</b>谁更容易发生</span>
+              <span class="lv"><b>3</b>数一数就知道</span><span class="lv"><b>4</b>列表和树状图</span>
+              <span class="lv"><b>5</b>试很多次</span>
+            </div>
+          </a>
+        </section>
+
+        <!-- 阶段五 -->
+        <section class="stage" style="--sc:var(--purple);--on:#fff;">
+          <div class="stage-head">
+            <div class="stage-no">05</div>
+            <div class="stage-info">
+              <span class="stage-meta">八九年级代数 · 17–19 / 21–23 站</span>
+              <h2>式与函数的台阶</h2>
+            </div>
+            <div class="stage-count">6 站 · 41 关</div>
+          </div>
+          <p class="stage-desc">实数、整式、根式打地基，再用一次函数、二次方程和抛物线往上走。</p>
+
+          <a class="card" href="数学发明家-第17站-实数-分层操作版.html" aria-label="第17站 实数，7 个关卡">
+            <div class="card-top"><span class="no">17</span><span class="name">实数</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>量出正方形的边</span><span class="lv"><b>2</b>给体积开一条边</span>
+              <span class="lv"><b>3</b>写不完的小数</span><span class="lv"><b>4</b>把两类数合起来</span>
+              <span class="lv"><b>5</b>请 √2 上数轴</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第18站-整式乘除、因式分解与分式-分层操作版.html" aria-label="第18站 整式乘除、因式分解与分式，7 个关卡">
+            <div class="card-top"><span class="no">18</span><span class="name">整式乘除、因式分解与分式</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>把乘法压短</span><span class="lv"><b>2</b>乘与除，逐项来</span>
+              <span class="lv"><b>3</b>相同与相反</span><span class="lv"><b>4</b>别漏掉中间项</span>
+              <span class="lv"><b>5</b>把展开倒过来</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第19站-二次根式-分层操作版.html" aria-label="第19站 二次根式，7 个关卡">
+            <div class="card-top"><span class="no">19</span><span class="name">二次根式</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>根号下的底线</span><span class="lv"><b>2</b>根号也能平方</span>
+              <span class="lv"><b>3</b>根号相乘除</span><span class="lv"><b>4</b>先化简再合并</span>
+              <span class="lv"><b>5</b>分母不许带根号</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第21站-一次函数-分层操作版.html" aria-label="第21站 一次函数，7 个关卡">
+            <div class="card-top"><span class="no">21</span><span class="name">一次函数</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>一个 x，一个 y</span><span class="lv"><b>2</b>把点连成直线</span>
+              <span class="lv"><b>3</b>k 与 b 在说什么</span><span class="lv"><b>4</b>两点定一条直线</span>
+              <span class="lv"><b>5</b>直线交点就是答案</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第22站-一元二次方程-分层操作版.html" aria-label="第22站 一元二次方程，7 个关卡">
+            <div class="card-top"><span class="no">22</span><span class="name">一元二次方程</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>先认出它的样子</span><span class="lv"><b>2</b>把平方凑出来</span>
+              <span class="lv"><b>3</b>一把万能钥匙</span><span class="lv"><b>4</b>拆成两个括号</span>
+              <span class="lv"><b>5</b>两根之间的小秘密</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第23站-二次函数-分层操作版.html" aria-label="第23站 二次函数，6 个关卡">
+            <div class="card-top"><span class="no">23</span><span class="name">二次函数</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>让直线弯起来</span><span class="lv"><b>2</b>开口朝哪边</span>
+              <span class="lv"><b>3</b>把抛物线搬家</span><span class="lv"><b>4</b>从一般式找顶点</span>
+              <span class="lv"><b>5</b>交点与最高点</span>
+            </div>
+          </a>
+        </section>
+
+        <!-- 阶段六 · 微积分线 -->
+        <section class="stage" style="--sc:var(--green);--on:#fff;">
+          <div class="stage-head">
+            <div class="stage-no">06</div>
+            <div class="stage-info">
+              <span class="stage-meta">微积分启蒙 · 26–34 站</span>
+              <h2>变化与累积</h2>
+            </div>
+            <div class="stage-count">9 站 · 45 关</div>
+          </div>
+          <p class="stage-desc">从“变化有多快”出发，走过切线、导数、累积、定积分，再到最优化、指数与微分方程。</p>
+
+          <a class="card" href="数学发明家-第26站-变化有多快.html" aria-label="第26站 变化有多快，5 个关卡">
+            <div class="card-top"><span class="no">26</span><span class="name">变化有多快</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>谁更陡</span><span class="lv"><b>2</b>两点之间</span>
+              <span class="lv"><b>3</b>越来越近</span><span class="lv"><b>4</b>瞬时速度</span>
+              <span class="lv"><b>5</b>正负与零</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第27站-切线.html" aria-label="第27站 切线，5 个关卡">
+            <div class="card-top"><span class="no">27</span><span class="name">切线</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>碰一下就分开</span><span class="lv"><b>2</b>切点会移动</span>
+              <span class="lv"><b>3</b>写出这条切线</span><span class="lv"><b>4</b>切线当尺子</span>
+              <span class="lv"><b>5</b>水平切线</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第28站-导数.html" aria-label="第28站 导数，5 个关卡">
+            <div class="card-top"><span class="no">28</span><span class="name">导数</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>把斜率收起来</span><span class="lv"><b>2</b>导数也是函数</span>
+              <span class="lv"><b>3</b>常用导数配对</span><span class="lv"><b>4</b>导数的正负</span>
+              <span class="lv"><b>5</b>越陡导数越大</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第29站-累积.html" aria-label="第29站 累积，5 个关卡">
+            <div class="card-top"><span class="no">29</span><span class="name">累积</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>一条一条加起来</span><span class="lv"><b>2</b>左端点还是右端点</span>
+              <span class="lv"><b>3</b>面积变成函数</span><span class="lv"><b>4</b>速度的累积是路程</span>
+              <span class="lv"><b>5</b>面积也会抵消</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第30站-定积分.html" aria-label="第30站 定积分，5 个关卡">
+            <div class="card-top"><span class="no">30</span><span class="name">定积分</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>给面积一个记号</span><span class="lv"><b>2</b>用矩形算积分</span>
+              <span class="lv"><b>3</b>积分的三条规矩</span><span class="lv"><b>4</b>算出一个数</span>
+              <span class="lv"><b>5</b>平均值</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第31站-基本定理.html" aria-label="第31站 基本定理，5 个关卡">
+            <div class="card-top"><span class="no">31</span><span class="name">基本定理</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>累积的导数</span><span class="lv"><b>2</b>一条捷径</span>
+              <span class="lv"><b>3</b>找原函数</span><span class="lv"><b>4</b>上下限一减</span>
+              <span class="lv"><b>5</b>微积分的回路</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第32站-极值与最优化.html" aria-label="第32站 极值与最优化，5 个关卡">
+            <div class="card-top"><span class="no">32</span><span class="name">极值与最优化</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>山顶与谷底</span><span class="lv"><b>2</b>一阶还是二阶</span>
+              <span class="lv"><b>3</b>围出最大面积</span><span class="lv"><b>4</b>最省料的盒子</span>
+              <span class="lv"><b>5</b>现实最优点</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第33站-指数增长与衰减.html" aria-label="第33站 指数增长与衰减，5 个关卡">
+            <div class="card-top"><span class="no">33</span><span class="name">指数增长与衰减</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>每次都乘同一个数</span><span class="lv"><b>2</b>e 是怎么来的</span>
+              <span class="lv"><b>3</b>增长还是衰减</span><span class="lv"><b>4</b>半衰期</span>
+              <span class="lv"><b>5</b>指数模型</span>
+            </div>
+          </a>
+
+          <a class="card" href="数学发明家-第34站-简单的微分方程.html" aria-label="第34站 简单的微分方程，5 个关卡">
+            <div class="card-top"><span class="no">34</span><span class="name">简单的微分方程</span><span class="go">→</span></div>
+            <div class="levels">
+              <span class="lv"><b>1</b>变化率里带着自己</span><span class="lv"><b>2</b>解出来是什么样</span>
+              <span class="lv"><b>3</b>冷却模型</span><span class="lv"><b>4</b>细菌繁殖</span>
+              <span class="lv"><b>5</b>用微分方程预测</span>
+            </div>
+          </a>
+        </section>
+
+        <footer class="foot">
+          <div class="dots"><i style="background:var(--red)"></i><i style="background:var(--yellow)"></i><i style="background:var(--teal)"></i><i style="background:var(--blue)"></i><i style="background:var(--purple)"></i><i style="background:var(--green)"></i></div>
+          <b>34 站，216 关，一条可以自己走完的路</b>
+          <span>本站只做导航，不记录进度 · 双击文件即可离线打开</span>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="./pwa-register.js" defer></script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

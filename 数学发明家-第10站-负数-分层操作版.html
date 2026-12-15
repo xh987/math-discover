@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第10站 负数 · 分层操作版</title>
+<style>
+:root{
+  --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+  --red:#D94F2B; --teal:#1D7F70; --yellow:#D99A12; --blue:#35658F; --purple:#74548C;
+  --green:#4C7A43; --accent:var(--teal);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+    radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+  color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+  display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+}
+button{font-family:inherit;color:inherit;}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+.phone{
+  width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+  border:3px solid #17130F;border-radius:30px;
+  box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+}
+#app{position:absolute;inset:0;display:flex;flex-direction:column;}
+#modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+#modalRoot:empty{display:none;}
+.screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+.btn{
+  border:2px solid var(--ink);border-radius:12px;background:var(--card);
+  box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+  min-height:48px;padding:12px 14px;cursor:pointer;
+  transition:transform .08s, box-shadow .08s, background .15s;
+}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+.btn.primary{background:var(--ink);color:var(--paper);}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+.topbar{
+  height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+  border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+}
+.icon-btn{
+  width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--ink);border-radius:11px;background:var(--card);
+  box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+}
+.icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+.tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+.tb-title span{display:block;font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:800;}
+.tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-count{
+  width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+  font-size:11px;font-weight:800;letter-spacing:.04em;
+}
+
+/* 首页 */
+.home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+.home::-webkit-scrollbar{display:none;}
+.brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);}
+.brand-mark{
+  width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+}
+.brand-tag{
+  font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+  border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+}
+.home h1{
+  font-family:"Songti SC","STSong","Noto Serif SC",serif;
+  font-size:32px;line-height:1.12;letter-spacing:-.02em;margin:12px 0 6px;font-weight:900;
+}
+.home h1 em{color:var(--accent);font-style:normal;}
+.home-sub{font-size:12px;line-height:1.58;color:#4C453A;margin:0;max-width:320px;}
+.home-progress{margin-top:11px;display:flex;align-items:center;gap:10px;}
+.progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease;}
+.progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+.howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+.howto b{color:var(--ink);font-size:10px;}
+.howto .ar{opacity:.4;font-size:11px;}
+.map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+.station{
+  position:relative;min-height:82px;text-align:left;border:2px solid var(--ink);
+  border-top:5px solid var(--sc,var(--accent));border-radius:12px;background:var(--card);
+  box-shadow:3px 3px 0 var(--ink);padding:8px 9px 7px;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  transition:transform .12s, box-shadow .12s;
+}
+.station.wide{grid-column:1/-1;min-height:66px;}
+.station:nth-child(even){transform:translateY(10px);}
+.station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+.station:nth-child(even):active{transform:translateY(12px);box-shadow:1px 1px 0 var(--ink);}
+.station.done{background:#F1F8F3;}
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--accent));}
+.st-check{
+  width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+.st-check svg{width:11px;height:11px;}
+.st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+.st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+.st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+.st-inv b{color:var(--sc,var(--accent));}
+.st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+.home-foot{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+}
+.link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+/* 关卡 */
+.level{height:100%;display:flex;flex-direction:column;--accent:var(--teal);}
+.level-scroll{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:11px 17px 4px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.level-scroll::-webkit-scrollbar{display:none;}
+.mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+.ops-chip{
+  font-size:9px;letter-spacing:.06em;font-weight:800;color:#125E52;
+  background:#E5F1EA;border:1.5px solid #BFDCCF;border-radius:999px;padding:2px 8px;white-space:nowrap;
+}
+.mission h2{
+  font-family:"Songti SC","STSong","Noto Serif SC",serif;
+  font-size:21px;line-height:1.22;margin:3px 0 3px;letter-spacing:-.01em;font-weight:900;
+}
+.mission p{font-size:11.6px;line-height:1.52;color:#4A4338;margin:0;}
+.mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+.step-strip{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:nowrap;overflow:hidden;}
+.step-pill{
+  display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(37,33,27,.25);
+  border-radius:999px;padding:2px 7px 2px 3px;font-size:9px;font-weight:800;color:var(--muted);
+  background:#fff;transition:all .18s;white-space:nowrap;
+}
+.step-pill b{
+  width:14px;height:14px;border-radius:50%;background:rgba(37,33,27,.12);
+  display:flex;align-items:center;justify-content:center;font-size:8px;flex:none;
+}
+.step-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.step-pill.on b{background:rgba(255,255,255,.3);color:#fff;}
+.step-pill.done{background:#E5F1EA;border-color:#BFDCCF;color:#125E52;}
+.step-pill.done b{background:var(--teal);color:#fff;}
+.step-arrow{color:rgba(37,33,27,.28);font-size:10px;font-weight:900;flex:none;}
+.stage{margin-top:8px;}
+.stage-pass .panel{border-color:var(--teal);box-shadow:3px 3px 0 var(--teal);background:#F5FBF8;}
+.feedback{
+  margin-top:9px;min-height:46px;border:1.5px solid rgba(37,33,27,.22);
+  border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+  padding:7px 10px;font-size:11.5px;line-height:1.5;color:#3D372E;
+  transition:background .2s, border-color .2s;
+}
+.feedback b{color:var(--ink);}
+.feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+.feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+.actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+.actionbar .btn{width:100%;}
+
+/* 通用面板与读数 */
+.panel{
+  border:2px solid var(--ink);border-radius:13px;background:var(--card);
+  box-shadow:3px 3px 0 var(--ink);padding:9px 10px;
+}
+.panel.tight{padding:8px 10px;}
+.panel-title{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted);text-align:center;margin-bottom:5px;}
+.mini-caption{font-size:9px;color:var(--muted);text-align:center;margin-top:5px;line-height:1.4;}
+.readout{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:7px;padding-top:6px;border-top:1.5px dashed rgba(37,33,27,.25);
+  font-size:11px;font-weight:800;color:#4A4338;line-height:1.3;
+}
+.readout .bigv{font-size:21px;line-height:1;color:var(--accent);margin-right:2px;font-variant-numeric:tabular-nums;}
+.duo-readout{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;padding-top:6px;
+  border-top:1.5px dashed rgba(37,33,27,.25);text-align:center;
+}
+.duo-readout span{font-size:9.5px;font-weight:800;color:#4A4338;line-height:1.2;}
+.duo-readout b{display:block;font-size:19px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums;}
+.target-chip{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  border:1.5px solid var(--ink);background:#FFF3D6;border-radius:999px;
+  padding:3px 9px;font-size:10px;font-weight:800;margin:0 auto 2px;width:max-content;max-width:100%;
+}
+.live-formula{
+  text-align:center;font-size:16px;font-weight:900;letter-spacing:.02em;margin-top:6px;
+  font-variant-numeric:tabular-nums;color:#7B7164;
+}
+.board-svg{
+  display:block;width:100%;max-width:298px;height:auto;margin:2px auto 0;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.svg-piece{cursor:grab;touch-action:none;}
+.svg-piece:active{cursor:grabbing;}
+.svg-static{cursor:default;}
+.dash-slot{fill:rgba(255,255,255,.35);stroke:rgba(37,33,27,.35);stroke-width:1.5;stroke-dasharray:5 5;}
+.hit{fill:transparent;cursor:grab;}
+.hit-static{fill:transparent;}
+
+/* 完成弹层 */
+.overlay{
+  position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+  display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+}
+.overlay.show{opacity:1;}
+.completion{
+  position:relative;width:100%;max-width:322px;background:var(--paper);
+  border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+  padding:19px 18px 16px;text-align:center;transform:translateY(14px) scale(.96);
+  transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+}
+.completion::-webkit-scrollbar{display:none;}
+.overlay.show .completion{transform:none;}
+.comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+.comp-badge{
+  min-width:84px;height:84px;margin:10px auto 9px;padding:0 12px;border:2.5px solid var(--ink);border-radius:50%;
+  background:var(--yellow);display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:24px;font-weight:900;
+  line-height:1;font-family:"Songti SC","STSong",serif;white-space:nowrap;
+}
+.comp-badge.small{font-size:17px;letter-spacing:.01em;}
+.completion h2{font-size:22px;margin:0 0 7px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+.completion .comp-body{font-size:12px;line-height:1.65;color:#4A4338;margin:0 0 11px;}
+.takeaway{
+  border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+  padding:8px 10px;text-align:left;margin-bottom:13px;
+}
+.takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+.takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+.completion .btn{width:100%;min-height:44px;font-size:13px;}
+.completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+@media (max-width:430px){
+  body{padding:0;display:block;background:var(--paper);}
+  .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+}
+
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:19px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .ops-chip{font-size:12px;padding:3px 12px;}
+    .mission h2{font-size:clamp(26px,2.5vw,34px);margin:5px 0 6px;}
+    .mission p{font-size:15px;line-height:1.62;}
+    .step-strip{gap:7px;margin-top:10px;flex-wrap:wrap;overflow:visible;}
+    .step-pill{font-size:12px;padding:3px 12px 3px 5px;gap:6px;}
+    .step-pill b{width:21px;height:21px;font-size:11px;}
+    .step-arrow{font-size:14px;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .panel{padding:14px 18px;border-radius:16px;}
+    .panel-title{font-size:12px;margin-bottom:8px;}
+    .mini-caption{font-size:12px;margin-top:7px;}
+    .readout{margin-top:10px;padding-top:9px;font-size:14px;gap:14px;}
+    .readout .bigv{font-size:27px;}
+    .duo-readout span{font-size:12.5px;}
+    .duo-readout b{font-size:26px;}
+    .target-chip{font-size:13px;padding:5px 14px;margin-bottom:6px;border-width:2px;}
+    .live-formula{font-size:23px;margin-top:8px;}
+    .stage .board-svg{width:100%;max-width:100%!important;height:auto;max-height:min(52vh,560px);margin-top:4px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{min-width:104px;height:104px;font-size:31px;}
+    .comp-badge.small{font-size:23px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.panel{width:100%;}
+    .stage .board-svg{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+  const VIEWS = {};
+const STATION = {
+  no:"10", key:"negative", storeKey:"math-inventor-negative-ops-v1",
+  brand:"负数站", title:"负数", color:"#35658F",
+  heading:'3 减 5，<br>为什么<em>算不了</em>？',
+  sub:"没有选择题，也没有填空。付钱、贴符号、开电梯、摆数轴、照镜子、量距离，把负数一步一步亲手做出来。",
+  levels:[
+    {id:"owe", no:"01", title:"欠账记录", invention:"负数", mini:"3 − 5 = −2",
+     copy:{badge:"−2", cls:"", title:"你发明了负数",
+       body:"3 减 5 不是算不了，只是你原来的数不够用。你给“欠 2 元”发明了一个新写法：−2。",
+       take:"不够减的时候，负数来接住答案。"}},
+    {id:"sign", no:"02", title:"给事情贴符号", invention:"正数与负数", mini:"+ 和 − 表示方向",
+     copy:{badge:"+ − 0", cls:"small", title:"你分清了正负",
+       body:"你用 + 和 − 给相反方向的事情贴标签。0 是分界：一边正，一边负，它自己既不是正也不是负。",
+       take:"符号不是好坏，是方向。"}},
+    {id:"boundary", no:"03", title:"0 是分界", invention:"0 的两边", mini:"上正下负，停在地面是 0",
+     copy:{badge:"0", cls:"", title:"0 是一个分界",
+       body:"电梯往上是正，往下是负，停在地面就是 0。0 不是“没有”，它是正负两边共同的分界点。",
+       take:"0 站在正负中间，是分界。"}},
+    {id:"axis", no:"04", title:"把数排成线", invention:"数轴", mini:"越往右，数越大",
+     copy:{badge:"→", cls:"", title:"你造出了数轴",
+       body:"你把正数、0、负数排成一条线。越往右数越大，越往左数越小，比大小不用再靠猜。",
+       take:"一条线，把所有的数排出了顺序。"}},
+    {id:"compare", no:"05", title:"谁大谁小", invention:"比较大小", mini:"右边的数更大",
+     copy:{badge:">", cls:"", title:"你会用数轴比大小",
+       body:"−1 在 −3 的右边，所以 −1 更大；2 在 −3 的右边，所以 2 更大。数轴上，右边的数永远更大。",
+       take:"比大小，看谁在右边。"}},
+    {id:"mirror", no:"06", title:"镜子里的一对", invention:"相反数", mini:"关于 0 对称，和为 0",
+     copy:{badge:"±", cls:"", title:"你找到了相反数",
+       body:"关于 0 对称的两个数，方向相反、距离相同，相加正好是 0。它们互为相反数。",
+       take:"相反数，是 0 两边的一面镜子。"}},
+    {id:"abs", no:"07", title:"只看距离", invention:"绝对值", mini:"离 0 有多远",
+     copy:{badge:"|−4|", cls:"small", title:"你摸到了绝对值",
+       body:"你先把方向放一边，只看离 0 有多远。−4 和 4 方向相反，但到 0 的距离都是 4。",
+       take:"绝对值问的是距离，不是方向。"}}
+  ]
+};
+
+function pt(svg,e){
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function setT(el,x,y){ el.setAttribute("transform", `translate(${x},${y})`); }
+function getT(el){
+  const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(el.getAttribute("transform")||"");
+  return m ? {x:+m[1], y:+m[2]} : {x:0, y:0};
+}
+function dist(ax,ay,bx,by){ return Math.hypot(ax-bx, ay-by); }
+function inRect(x,y,r){ return x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h; }
+function padDraggables(){
+    const NS = "http://www.w3.org/2000/svg";
+    function placePad(g){
+      if(!g.isConnected) return;
+      let r = null;
+      for(const c of g.children){ if(c.dataset && c.dataset.hitpad){ r = c; break; } }
+      if(r) r.remove();
+      let bb; try{ bb = g.getBBox(); }catch(e){ return; }
+      if(!isFinite(bb.width) || !isFinite(bb.height)) return;
+      const w = Math.max(46, bb.width || 0), h = Math.max(46, bb.height || 0);
+      if(!r){
+        r = document.createElementNS(NS, "rect");
+        r.dataset.hitpad = "1";
+        r.setAttribute("fill", "#fff"); r.setAttribute("fill-opacity", "0");
+      }
+      r.setAttribute("x", bb.x + bb.width/2 - w/2);
+      r.setAttribute("y", bb.y + bb.height/2 - h/2);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      g.appendChild(r);
+    }
+    $$("#app svg").forEach(svg => $$("g", svg).forEach(g => {
+      if(g.dataset.hitpad) return;
+      const cs = getComputedStyle(g);
+      if(!/grab|grabbing|resize|move/.test(cs.cursor)) return;
+      const p = g.parentElement;
+      if(p && p.tagName.toLowerCase() === "g" && getComputedStyle(p).cursor === cs.cursor) return;
+      g.dataset.hitpad = "1";
+      placePad(g);
+    }));
+    if(!padDraggables.timer){
+      padDraggables.timer = setInterval(() => {
+        $$("#app svg g[data-hitpad]").forEach(placePad);
+      }, 150);
+    }
+  }
+function makeDragger(svg, el, isActive, onDrop, onMove){
+  let drag = false, ox = 0, oy = 0, px = 0, py = 0;
+  el.addEventListener("pointerdown", e => {
+    if(!isActive()) return;
+    e.preventDefault();
+    const p = pt(svg,e);
+    const t = getT(el);
+    ox = t.x; oy = t.y; px = p.x; py = p.y; drag = true;
+    el.style.cursor = "grabbing";
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointermove", e => {
+    if(!drag) return;
+    const p = pt(svg,e);
+    const nx = ox + (p.x-px), ny = oy + (p.y-py);
+    setT(el, nx, ny);
+    if(onMove) onMove(nx, ny);
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointerup", e => {
+    if(!drag) return;
+    drag = false;
+    el.style.cursor = "grab";
+    const p = pt(svg,e);
+    onDrop(ox + (p.x-px), oy + (p.y-py));
+  }, {signal:state.abort.signal});
+  window.addEventListener("pointercancel", () => { drag = false; el.style.cursor = "grab"; }, {signal:state.abort.signal});
+}
+
+/* ================= 第 1 关：负数 ================= */
+VIEWS.owe = function(d){
+  const STEPS = [
+    {name:"付 5 元", instruction:"一枚一枚地把硬币拖进付款盘，付满 5 元。",
+     go:"把 3 枚硬币都拖进付款盘。"},
+    {name:"记欠账", instruction:"还差 2 元。把 <b>−2</b> 的账牌拖进账本，记下这笔欠账。",
+     go:"把 −2 的账牌拖进账本格。"}
+  ];
+  const SLOTS = [[95,80],[130,80],[165,80],[200,80],[235,80]];
+  let step = 0, paid = 0, busy = false;
+
+  return {
+    title:"3 元，买 5 元的东西",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">小满有 3 枚硬币 · 要付 5 元</div>
+      <svg class="board-svg" id="m10a1Svg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="付钱并记录欠账">
+        <text x="28" y="32" font-size="9.5" font-weight="900" fill="#35658F">小满的硬币</text>
+        <text x="212" y="32" font-size="9.5" font-weight="900" fill="#D94F2B">付款盘（5 元）</text>
+        <rect x="86" y="56" width="172" height="48" rx="9" fill="#FDEDE7" stroke="#D94F2B" stroke-width="1.6" stroke-dasharray="5 5"/>
+        ${SLOTS.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="rgba(217,79,43,.3)" stroke-width="1.2"/>`).join("")}
+        ${[0,1,2].map(i=>`<g class="coin10 svg-piece" data-i="${i}" transform="translate(${30+i*34},180)">
+          <circle r="14" fill="#F0C9B8" stroke="#25211B" stroke-width="2"/>
+          <text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B" pointer-events="none">1</text>
+        </g>`).join("")}
+        <circle id="payTarget" cx="180" cy="80" r="24" fill="transparent" pointer-events="none"/>
+        <text id="oweStage" x="160" y="128" text-anchor="middle" font-size="11" font-weight="900" fill="#7B7164">还差 5 元</text>
+        <g id="debtCard" opacity="0" pointer-events="none" class="svg-piece" transform="translate(80,190)">
+          <rect x="-34" y="-17" width="68" height="34" rx="9" fill="#FFF3D6" stroke="#D94F2B" stroke-width="2"/>
+          <text y="6" text-anchor="middle" font-size="17" font-weight="900" fill="#D94F2B">−2</text>
+        </g>
+        <rect id="ledgerSlot" x="180" y="173" width="90" height="34" rx="8" class="dash-slot" pointer-events="none"/>
+        <text x="225" y="166" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">账本</text>
+        <text x="225" y="220" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164" id="ledgerLab">记下欠多少</text>
+      </svg>
+      <div class="readout">
+        <span id="m10a1Stage">付了 0 / 5 元</span>
+        <span>余额 <b class="bigv" id="m10a1Val">3</b> 元</span>
+      </div>
+    </div>`,
+    lead:"一枚一枚地把 3 枚硬币拖进付款盘。",
+    bind(dd, setStep){
+      const svg = $("#m10a1Svg");
+      const card = $("#debtCard");
+
+      function update(){
+        $("#m10a1Stage").textContent = paid < 5 ? `付了 ${paid} / 5 元` : "付了 3 元，还差 2 元";
+        $("#m10a1Val").textContent = Math.max(0, 3-Math.min(paid,3));
+        $("#oweStage").textContent = paid < 5 ? `还差 ${5-paid} 元` : "还差 2 元，记成 −2";
+      }
+      $$(".coin10").forEach(el => {
+        const i = +el.dataset.i, hx = 30+i*34;
+        makeDragger(svg, el,
+          () => step === 0 && !dd.done && !el.dataset.fixed,
+          (tx,ty) => {
+            if(inRect(tx,ty,{x:86,y:56,w:172,h:48}) || dist(tx,ty,180,80) < 50){
+              $$(".coin10").forEach(coin => {
+                if(coin.dataset.fixed) return;
+                const k = paid;
+                if(k >= 3) return;
+                const s = SLOTS[k];
+                setT(coin, s[0], s[1]);
+                coin.dataset.fixed = "1"; coin.classList.add("svg-static");
+                paid++;
+              });
+              update();
+              step = 1;
+              card.setAttribute("opacity","1");
+              card.style.pointerEvents = "auto";
+              $("#ledgerLab").textContent = "拖 −2 进来";
+              setFeedback("3 枚都付完了，还差 <b>2 元</b>。把 −2 记进账本。", "good");
+              setTimeout(() => setStep(1, STEPS[1].instruction), 650);
+            }else{
+              setT(el,hx,180);
+              setFeedback("把硬币拖进付款盘里。", "warn");
+            }
+          }
+        );
+      });
+
+      makeDragger(svg, card,
+        () => step === 1 && !dd.done,
+        (tx,ty) => {
+          if(inRect(tx,ty,{x:180,y:173,w:90,h:34}) || dist(tx,ty,225,190) < 45){
+            setT(card,225,190);
+            card.style.pointerEvents = "none";
+            $("#ledgerLab").textContent = "欠 2 元 = −2";
+            $("#m10a1Stage").textContent = "3 − 5 = −2";
+            $("#m10a1Val").textContent = "−2";
+            passLevel(dd, "3 减 5 不够减，欠的 2 元记成 −2。不够减的时候，负数来接住答案。");
+          }else{
+            setT(card,80,190);
+            setFeedback("把 −2 的账牌拖进账本格。", "warn");
+          }
+        }
+      );
+      update();
+      // coins: fix base offset (circle centered at 0, slot snap uses x-5)
+      $$(".coin10").forEach((el,i)=>{ el.dataset.homeX = 30+i*34; });
+    }
+  };
+};
+
+/* ================= 第 2 关：正负号 ================= */
+VIEWS.sign = function(d){
+  const STEPS = [
+    {name:"贴气温", instruction:"给三件事贴上符号：上升贴 <b>+3</b>，下降贴 <b>−2</b>，不变贴 <b>0</b>。",
+     go:"把符号牌拖到对应的事情上。"},
+    {name:"贴电梯", instruction:"再给电梯的三件事贴符号：上升 <b>+2</b>，下降 <b>−3</b>，停在地面 <b>0</b>。",
+     go:"上升用 +，下降用 −，停住用 0。"}
+  ];
+  const ROWY = [30,78,126];
+  let step = 0, placed0 = 0, placed1 = 0;
+
+  const sets = [
+    {
+      events:["气温上升 3℃","气温下降 2℃","气温不变"],
+      stamps:[{v:"+3",exp:0},{v:"−2",exp:1},{v:"0",exp:2}],
+      homes:[[62,208],[160,208],[258,208]]
+    },
+    {
+      events:["电梯上升 2 层","电梯下降 3 层","电梯停在地面"],
+      stamps:[{v:"+2",exp:0},{v:"−3",exp:1},{v:"0",exp:2}],
+      homes:[[62,208],[160,208],[258,208]]
+    }
+  ];
+
+  return {
+    title:"用 + 和 − 给事情贴符号",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">上升用 +，下降用 −，不变用 0</div>
+      <svg class="board-svg" id="m10a2Svg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="给事情贴正负号">
+        ${ROWY.map((y,i)=>`
+          <rect x="14" y="${y-18}" width="186" height="36" rx="8" fill="#F8F1E3" stroke="rgba(37,33,27,.35)" stroke-width="1.5"/>
+          <text x="24" y="${y+4}" font-size="10.5" font-weight="800" fill="#25211B" id="ev${i}"></text>
+          <rect x="212" y="${y-18}" width="88" height="36" rx="8" class="dash-slot" id="slot${i}" pointer-events="none"/>
+        `).join("")}
+        ${sets.map((s,si)=>`
+          <g id="set${si}" ${si?"opacity='0' pointer-events='none'":""}>
+            ${s.stamps.map((st,i)=>`<g id="sg${si}_${i}" class="svg-piece" transform="translate(${s.homes[i][0]},${s.homes[i][1]})">
+              <rect x="-30" y="-16" width="60" height="32" rx="8" fill="#FFF3D6" stroke="#25211B" stroke-width="2"/>
+              <text y="5" text-anchor="middle" font-size="15" font-weight="900" fill="${st.v==="0"?"#7B7164":(st.v[0]==="+"?"#35658F":"#D94F2B")}">${st.v}</text>
+            </g>`).join("")}
+          </g>`).join("")}
+      </svg>
+      <div class="readout">
+        <span id="m10a2Stage">贴好 0 / 3</span>
+        <span>0 是分界</span>
+      </div>
+    </div>`,
+    lead:"先给三件气温的事情贴符号。",
+    bind(dd, setStep){
+      const svg = $("#m10a2Svg");
+      function showSet(si){
+        sets[si].events.forEach((t,i)=>{ const el=$("#ev"+i); if(el) el.textContent = t; });
+        $("#set0").setAttribute("opacity", si===0 ? "1" : "0");
+        $("#set0").style.pointerEvents = si===0 ? "auto" : "none";
+        $("#set1").setAttribute("opacity", si===1 ? "1" : "0");
+        $("#set1").style.pointerEvents = si===1 ? "auto" : "none";
+        $("#m10a2Stage").textContent = `贴好 0 / 3`;
+      }
+      showSet(0);
+
+      function bindSet(si){
+        const s = sets[si];
+        s.stamps.forEach((st,i)=>{
+          const el = $("#sg"+si+"_"+i);
+          makeDragger(svg, el,
+            () => step === si && !dd.done && !el.dataset.fixed,
+            (tx,ty) => {
+              let hit = -1;
+              ROWY.forEach((y,r)=>{ if(inRect(tx,ty,{x:212,y:y-18,w:88,h:36})) hit = r; });
+              if(hit === st.exp){
+                s.stamps.forEach((st2,j) => {
+                  const e2 = $("#sg"+si+"_"+j);
+                  if(!e2 || e2.dataset.fixed) return;
+                  setT(e2, 256, ROWY[st2.exp]);
+                  e2.dataset.fixed = "1"; e2.classList.add("svg-static");
+                });
+                if(si === 0){
+                  placed0 = 3; $("#m10a2Stage").textContent = `贴好 ${placed0} / 3`;
+                  step = 1;
+                  setFeedback("气温的三件事都贴对了。<b>0</b> 贴在“不变”上，它是分界。", "good");
+                  setTimeout(() => { showSet(1); setStep(1, STEPS[1].instruction); }, 700);
+                }else{
+                  placed1 = 3; $("#m10a2Stage").textContent = `贴好 ${placed1} / 3`;
+                  passLevel(dd, "上升用 +，下降用 −，停住用 0。符号不是好坏，是方向。");
+                }
+              }else if(hit >= 0){
+                setT(el, s.homes[i][0], s.homes[i][1]);
+                setFeedback("看清楚方向：上升用 +，下降用 −，不变用 0。", "warn");
+              }else{
+                setT(el, s.homes[i][0], s.homes[i][1]);
+                setFeedback("把符号牌拖到右边对应事情的框里。", "");
+              }
+            }
+          );
+        });
+      }
+      bindSet(0); bindSet(1);
+    }
+  };
+};
+
+/* ================= 第 3 关：0 是分界 ================= */
+VIEWS.boundary = function(d){
+  const STEPS = [
+    {name:"上 3 楼", instruction:"把电梯往上拖到 <b>3 楼</b>，看看它在 0 的哪一边。",
+     go:"把电梯拖到最上面的 3 楼。"},
+    {name:"下 −2 楼", instruction:"再把电梯拖到 <b>−2 楼</b>，看看 0 的下面怎么记。",
+     go:"把电梯拖到地面下 2 层。"},
+    {name:"回 0 贴牌", instruction:"把电梯拖回 <b>0 楼</b>，再把“0 分界”的牌子贴到 0 线上。",
+     go:"先回到 0 楼，再拖分界牌。"}
+  ];
+  const FLOORS = [3,2,1,0,-1,-2,-3];
+  const FY = v => 35 + (3-v)*27;
+  let step = 0, floor = 0, tagDone = false, busy = false;
+
+  return {
+    title:"0，是正负两边的分界",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">电梯：地面是 0 楼</div>
+      <svg class="board-svg" id="m10a3Svg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="电梯上下与 0 分界">
+        <line x1="50" y1="${FY(0)}" x2="235" y2="${FY(0)}" stroke="#D94F2B" stroke-width="2.5" stroke-dasharray="6 4"/>
+        ${FLOORS.map(v=>`<line x1="50" y1="${FY(v)}" x2="235" y2="${FY(v)}" stroke="rgba(37,33,27,.16)" stroke-width="1"/>
+          <text x="38" y="${FY(v)+4}" text-anchor="end" font-size="10" font-weight="900" fill="${v===0?"#D94F2B":"#7B7164"}">${v>0?"+"+v:v}</text>`).join("")}
+        <rect x="60" y="${FY(0)-10}" width="175" height="20" fill="rgba(217,79,43,.06)"/>
+        <text x="255" y="${FY(0)-8}" font-size="9" font-weight="800" fill="#D94F2B">0 分界</text>
+        <g id="elevator" class="svg-piece" transform="translate(165,${FY(0)})">
+          <rect x="-40" y="-12" width="80" height="24" rx="6" fill="#B9D3E8" stroke="#25211B" stroke-width="2"/>
+          <text id="elevLab" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B" pointer-events="none">0 楼</text>
+        </g>
+        <circle id="floor3" cx="165" cy="${FY(3)}" r="16" fill="transparent" pointer-events="none"/>
+        <circle id="floorM2" cx="165" cy="${FY(-2)}" r="16" fill="transparent" pointer-events="none"/>
+        <circle id="floor0" cx="165" cy="${FY(0)}" r="16" fill="transparent" pointer-events="none"/>
+        <g id="zeroTag" opacity="0" pointer-events="none" class="svg-piece" transform="translate(250,205)">
+          <rect x="-34" y="-16" width="68" height="32" rx="8" fill="#FFF3D6" stroke="#D94F2B" stroke-width="2"/>
+          <text y="5" text-anchor="middle" font-size="12" font-weight="900" fill="#D94F2B">0 分界</text>
+        </g>
+        <circle id="zeroSlot" cx="255" cy="${FY(0)}" r="22" fill="transparent" pointer-events="none"/>
+      </svg>
+      <div class="readout">
+        <span id="m10a3Stage">电梯在 0 楼</span>
+        <span>0 的上面是正，下面是负</span>
+      </div>
+    </div>`,
+    lead:"先把电梯往上拖到 3 楼。",
+    bind(dd, setStep){
+      const svg = $("#m10a3Svg");
+      const car = $("#elevator");
+      const tag = $("#zeroTag");
+
+      function readFloor(v){
+        const y = FY(v);
+        setT(car, 165, y);
+        floor = v;
+        $("#elevLab").textContent = `${v>0?"+":""}${v} 楼`;
+        $("#m10a3Stage").textContent = `电梯在 ${v>0?"+":""}${v} 楼`;
+      }
+      makeDragger(svg, car,
+        () => !dd.done && !busy && step < 2,
+        (tx,ty) => {
+          const v = FLOORS.reduce((best,f)=> Math.abs(FY(f)-ty) < Math.abs(FY(best)-ty) ? f : best, FLOORS[0]);
+          readFloor(v);
+          if(step === 0){
+            if(v === 3){
+              busy = true;
+              setFeedback("到 <b>+3 楼</b>，在 0 的上面。", "good");
+              setTimeout(() => { if(dd.done) return; busy = false; step = 1; setStep(1, STEPS[1].instruction); }, 650);
+            }else{
+              setFeedback(`现在在 ${v>0?"+":""}${v} 楼，往上拖到 3 楼。`, "");
+            }
+          }else if(step === 1){
+            if(v === -2){
+              busy = true;
+              setFeedback("到 <b>−2 楼</b>，在 0 的下面。", "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                busy = false; step = 2;
+                tag.setAttribute("opacity","1");
+                tag.style.pointerEvents = "auto";
+                setStep(2, STEPS[2].instruction);
+                setFeedback("把“0 分界”拖到红线上，电梯会回到 <b>0 楼</b>。", "");
+              }, 650);
+            }else{
+              setFeedback(`现在在 ${v>0?"+":""}${v} 楼，往下拖到 −2 楼。`, "");
+            }
+          }else if(step === 2){
+            if(v === 0){
+              tag.setAttribute("opacity","1");
+              tag.style.pointerEvents = "auto";
+              setFeedback("回到 <b>0 楼</b> 了。把“0 分界”拖到红线上。", "good");
+            }else{
+              setFeedback("先回到 <b>0 楼</b>，再贴分界牌。", "");
+            }
+          }
+        },
+        (tx,ty) => {
+          if(!dd.done) setT(car, 165, clamp(ty, 30, 200));
+        }
+      );
+
+      makeDragger(svg, tag,
+        () => step === 2 && !dd.done && !tagDone,
+        (tx,ty) => {
+          if(dist(tx,ty,255,FY(0)) < 40){
+            readFloor(0);
+            setT(tag,255,FY(0));
+            tag.style.pointerEvents = "none";
+            tagDone = true;
+            passLevel(dd, "电梯往上 +3，往下 −2，停在地面是 0。0 站在正负中间，是分界。");
+          }else{
+            setT(tag,250,205);
+            setFeedback("把“0 分界”拖到红色的 0 线上。", "warn");
+          }
+        }
+      );
+    }
+  };
+};
+
+/* ================= 第 4 关：数轴 ================= */
+VIEWS.axis = function(d){
+  const STEPS = [
+    {name:"摆数字", instruction:"把 −3、−1、0、2、4 五块数字牌拖到数轴对应的刻度上。",
+     go:"按数字大小，放到对应的刻度。"},
+    {name:"往右走", instruction:"拖蓝色箭头，从最左边慢慢往右走，感受“越往右越大”。",
+     go:"把箭头一路拖到 4。"}
+  ];
+  const AX = v => 160 + v*26;
+  let step = 0, placed = 0, busy = false;
+  const TILES = [{v:-3,x:45},{v:-1,x:95},{v:0,x:145},{v:2,x:195},{v:4,x:245}];
+
+  return {
+    title:"把正数、0、负数排成一条线",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">数轴：越往右，数越大</div>
+      <svg class="board-svg" id="m10a4Svg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="摆数轴">
+        <line x1="24" y1="150" x2="296" y2="150" stroke="#25211B" stroke-width="2"/>
+        <polygon points="296,150 286,145 286,155" fill="#25211B"/>
+        ${[-5,-4,-3,-2,-1,0,1,2,3,4,5].map(v=>`<line x1="${AX(v)}" y1="144" x2="${AX(v)}" y2="156" stroke="#25211B" stroke-width="1.6"/>
+          <text x="${AX(v)}" y="172" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">${v}</text>`).join("")}
+        <text x="160" y="190" text-anchor="middle" font-size="9" font-weight="800" fill="#7B7164">← 越往左越小　　越往右越大 →</text>
+        ${TILES.map((t,i)=>`<g class="tile10 svg-piece" data-v="${t.v}" data-i="${i}" transform="translate(${t.x},222)">
+          <rect x="-18" y="-14" width="36" height="28" rx="6" fill="#E1EBF2" stroke="#25211B" stroke-width="2"/>
+          <text y="4" text-anchor="middle" font-size="13" font-weight="900" fill="#25211B" pointer-events="none">${t.v}</text>
+        </g>`).join("")}
+        <circle id="tickM3" cx="${AX(-3)}" cy="150" r="14" fill="transparent" pointer-events="none"/>
+        <circle id="tickM1" cx="${AX(-1)}" cy="150" r="14" fill="transparent" pointer-events="none"/>
+        <circle id="tick0" cx="${AX(0)}" cy="150" r="14" fill="transparent" pointer-events="none"/>
+        <circle id="tick2" cx="${AX(2)}" cy="150" r="14" fill="transparent" pointer-events="none"/>
+        <circle id="tick4" cx="${AX(4)}" cy="150" r="14" fill="transparent" pointer-events="none"/>
+        <g id="axisMarker" opacity="0" pointer-events="none" class="svg-piece" transform="translate(24,130)">
+          <polygon points="-8,-6 8,-6 0,8" fill="#35658F"/>
+          <text y="-10" text-anchor="middle" font-size="9" font-weight="900" fill="#35658F">走</text>
+        </g>
+        <circle id="axisEnd" cx="${AX(4)}" cy="130" r="14" fill="transparent" pointer-events="none"/>
+      </svg>
+      <div class="readout">
+        <span id="m10a4Stage">摆好 0 / 5</span>
+        <span>越往右 <b class="bigv" id="m10a4Val">→</b></span>
+      </div>
+    </div>`,
+    lead:"先把 −3 拖到数轴上 −3 的位置。",
+    bind(dd, setStep){
+      const svg = $("#m10a4Svg");
+
+      $$(".tile10").forEach(el => {
+        const v = +el.dataset.v, homeX = +el.dataset.i*0 + 45 + (+el.dataset.i)*50, homeY = 222;
+        makeDragger(svg, el,
+          () => step === 0 && !dd.done && !el.dataset.fixed,
+          (tx,ty) => {
+            const targetX = AX(v);
+            if(Math.abs(tx-targetX) < 16 && Math.abs(ty-150) < 30){
+              TILES.forEach(t => {
+                const e2 = $('.tile10[data-i="'+TILES.indexOf(t)+'"]');
+                setT(e2, AX(t.v), 150);
+                e2.dataset.fixed = "1"; e2.classList.add("svg-static");
+              });
+              placed = 5;
+              $("#m10a4Stage").textContent = `摆好 ${placed} / 5`;
+              step = 1;
+              $("#axisMarker").setAttribute("opacity","1");
+              $("#axisMarker").style.pointerEvents = "auto";
+              setFeedback("五块牌都摆好了。<b>越往右，数越大</b>。拖箭头走一遍。", "good");
+              setTimeout(() => setStep(1, STEPS[1].instruction), 650);
+            }else{
+              setT(el, homeX, homeY);
+              setFeedback("把数字牌放到数轴上对应的刻度。", "warn");
+            }
+          }
+        );
+      });
+
+      const marker = $("#axisMarker");
+      let md = false;
+      marker.addEventListener("pointerdown", e => {
+        if(step !== 1 || dd.done) return;
+        e.preventDefault(); md = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!md || dd.done || step !== 1) return;
+        const p = pt(svg,e);
+        const x = clamp(p.x, 24, AX(4));
+        setT(marker, x, 130);
+        const v = Math.round((x-160)/26);
+        $("#m10a4Val").textContent = `${v}`;
+        $("#m10a4Stage").textContent = `走到 ${v>0?"+":""}${v}`;
+        if(v < 4) setFeedback(`走到 <b>${v>0?"+":""}${v}</b>，继续往右，数会变大。`, "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!md) return;
+        md = false;
+        const x = +getT(marker).x;
+        if(x >= AX(4)-8){
+          setT(marker, AX(4), 130);
+          $("#m10a4Val").textContent = "4";
+          passLevel(dd, "−5 到 5 排成一条线：−3 < −1 < 0 < 2 < 4。越往右，数越大。");
+        }
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => { md = false; }, {signal:state.abort.signal});
+    }
+  };
+};
+
+/* ================= 第 5 关：比大小 ================= */
+VIEWS.compare = function(d){
+  const STEPS = [
+    {name:"比 −3 和 −1", instruction:"把 −3 和 −1 拖到数轴上，再把“更大”的皇冠戴到较大的数上。",
+     go:"谁在右边，谁就更大。"},
+    {name:"比 −3 和 2", instruction:"再比 −3 和 2，把皇冠戴到较大的数上。",
+     go:"负数在 0 左边，正数在 0 右边。"}
+  ];
+  const AX = v => 160 + v*24;
+  let step = 0, aVal = -3, bVal = -1, aDone = false, bDone = false, busy = false;
+  const homes = [[70,225],[130,225]];
+
+  return {
+    title:"数轴上，谁在右边谁更大",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">比一比：谁更大？</div>
+      <svg class="board-svg" id="m10a5Svg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="用数轴比大小">
+        <line x1="30" y1="160" x2="292" y2="160" stroke="#25211B" stroke-width="2"/>
+        <polygon points="292,160 282,155 282,165" fill="#25211B"/>
+        ${[-5,-4,-3,-2,-1,0,1,2,3,4,5].map(v=>`<line x1="${AX(v)}" y1="154" x2="${AX(v)}" y2="166" stroke="#25211B" stroke-width="1.5"/>
+          <text x="${AX(v)}" y="182" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">${v}</text>`).join("")}
+        <g id="ballA" class="svg-piece" transform="translate(70,225)">
+          <circle r="15" fill="#B9D3E8" stroke="#25211B" stroke-width="2"/>
+          <text id="ballAt" y="5" text-anchor="middle" font-size="12" font-weight="900" fill="#25211B" pointer-events="none">−3</text>
+        </g>
+        <g id="ballB" class="svg-piece" transform="translate(130,225)">
+          <circle r="15" fill="#F6E1BE" stroke="#25211B" stroke-width="2"/>
+          <text id="ballBt" y="5" text-anchor="middle" font-size="12" font-weight="900" fill="#25211B" pointer-events="none">−1</text>
+        </g>
+        <g id="crown" opacity="0" pointer-events="none" class="svg-piece" transform="translate(160,34)">
+          <polygon points="-18,10 -18,-10 -6,0 0,-14 6,0 18,-10 18,10" fill="#D99A12" stroke="#25211B" stroke-width="1.6"/>
+          <text y="-18" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7B7164">更大</text>
+        </g>
+        <circle id="cmpTickM3" cx="${AX(-3)}" cy="160" r="14" fill="transparent" pointer-events="none"/>
+        <circle id="cmpTickM1" cx="${AX(-1)}" cy="160" r="14" fill="transparent" pointer-events="none"/>
+        <circle id="cmpTick2" cx="${AX(2)}" cy="160" r="14" fill="transparent" pointer-events="none"/>
+      </svg>
+      <div class="readout">
+        <span id="m10a5Stage">先摆两个数</span>
+        <span>比较 <b class="bigv" id="m10a5Val">?</b></span>
+      </div>
+    </div>`,
+    lead:"先把 −3 和 −1 拖到数轴上。",
+    bind(dd, setStep){
+      const svg = $("#m10a5Svg");
+      const ballA = $("#ballA"), ballB = $("#ballB"), crown = $("#crown");
+
+      function resetBalls(){
+        aDone = false; bDone = false;
+        setT(ballA, homes[0][0], homes[0][1]);
+        setT(ballB, homes[1][0], homes[1][1]);
+        ballA.style.pointerEvents = "auto"; ballB.style.pointerEvents = "auto";
+        ballA.classList.remove("svg-static"); ballB.classList.remove("svg-static");
+        crown.setAttribute("opacity","0"); crown.style.pointerEvents = "none";
+        setT(crown, 160, 34);
+        $("#ballAt").textContent = aVal;
+        $("#ballBt").textContent = bVal;
+        $("#m10a5Stage").textContent = "先摆两个数";
+        $("#m10a5Val").textContent = "?";
+      }
+      resetBalls();
+
+      function place(which){
+        const el = which === "A" ? ballA : ballB;
+        makeDragger(svg, el,
+          () => step < 2 && !dd.done && !(which === "A" ? aDone : bDone) && !busy,
+          (tx,ty) => {
+            const val = which === "A" ? aVal : bVal;
+            if(Math.abs(tx-AX(val)) < 16 && Math.abs(ty-160) < 28){
+              setT(el, AX(val), 160);
+              el.classList.add("svg-static");
+              if(which === "A") aDone = true; else bDone = true;
+              if(!bDone){ setT(ballB, AX(bVal), 160); ballB.classList.add("svg-static"); bDone = true; }
+              if(!aDone){ setT(ballA, AX(aVal), 160); ballA.classList.add("svg-static"); aDone = true; }
+              if(aDone && bDone){
+                const bigVal = Math.max(aVal, bVal);
+                setT(crown, AX(bigVal), 124);
+                crown.setAttribute("opacity","1");
+                crown.style.pointerEvents = "none";
+                $("#m10a5Val").textContent = bigVal;
+                if(step === 0){
+                  busy = true;
+                  $("#m10a5Stage").textContent = "戴上皇冠";
+                  setFeedback(`<b>${bigVal}</b> 在右边，所以更大。再比 −3 和 2。`, "good");
+                  setTimeout(() => {
+                    if(dd.done) return;
+                    busy = false;
+                    step = 1; aVal = -3; bVal = 2;
+                    resetBalls();
+                    setStep(1, STEPS[1].instruction);
+                  }, 900);
+                }else{
+                  passLevel(dd, "−1 在 −3 右边，所以 −1 > −3；2 在 −3 右边，所以 2 > −3。右边的数更大。");
+                }
+              }else{
+                setFeedback("再摆另一个数。", "");
+              }
+            }else{
+              setT(el, which === "A" ? homes[0][0] : homes[1][0], 225);
+              setFeedback("把数拖到数轴上它自己的刻度。", "warn");
+            }
+          }
+        );
+      }
+      place("A"); place("B");
+
+      makeDragger(svg, crown,
+        () => aDone && bDone && !dd.done,
+        (tx,ty) => {
+          const bigVal = Math.max(aVal,bVal);
+          const bigX = AX(bigVal);
+          if(dist(tx,ty,bigX,160) < 34){
+            setT(crown,bigX,124);
+            crown.style.pointerEvents = "none";
+            $("#m10a5Val").textContent = bigVal;
+            if(step === 0){
+              busy = true;
+              setFeedback(`<b>${bigVal}</b> 在右边，所以更大。再比 −3 和 2。`, "good");
+              setTimeout(() => {
+                if(dd.done) return;
+                busy = false;
+                step = 1; aVal = -3; bVal = 2;
+                resetBalls();
+                setStep(1, STEPS[1].instruction);
+              }, 750);
+            }else{
+              passLevel(dd, "−1 在 −3 右边，所以 −1 > −3；2 在 −3 右边，所以 2 > −3。右边的数更大。");
+            }
+          }else{
+            setT(crown,160,34);
+            setFeedback("把皇冠戴到数轴上靠右的那个数上。", "warn");
+          }
+        }
+      );
+    }
+  };
+};
+
+/* ================= 第 6 关：相反数 ================= */
+VIEWS.mirror = function(d){
+  const STEPS = [
+    {name:"找影子", instruction:"把影子球拖到镜子里 <b>2</b> 的对面，让它和 2 离 0 一样远。",
+     go:"2 在右边 2 格，影子在左边 2 格。"},
+    {name:"凑成 0", instruction:"把 <b>2</b> 和 <b>−2</b> 两张数牌拖上天平两端，看它们正好抵消成 0。",
+     go:"相反数相加，正好是 0。"}
+  ];
+  const AX = v => 160 + v*24;
+  let step = 0, shadowDone = false, cardL = false, cardR = false, busy = false;
+
+  return {
+    title:"0 两边的镜子",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">把 0 当成一面镜子</div>
+      <svg class="board-svg" id="m10a6Svg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="相反数与和为 0">
+        <line x1="${AX(0)}" y1="28" x2="${AX(0)}" y2="206" stroke="#74548C" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="${AX(0)}" y="24" text-anchor="middle" font-size="9.5" font-weight="900" fill="#74548C">0 · 镜面</text>
+        <line x1="24" y1="150" x2="296" y2="150" stroke="#25211B" stroke-width="2"/>
+        ${[-5,-4,-3,-2,-1,0,1,2,3,4,5].map(v=>`<line x1="${AX(v)}" y1="144" x2="${AX(v)}" y2="156" stroke="#25211B" stroke-width="1.5"/>
+          <text x="${AX(v)}" y="172" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">${v}</text>`).join("")}
+        <line x1="${AX(-2)}" y1="132" x2="${AX(0)}" y2="132" stroke="#1D7F70" stroke-width="1.5" stroke-dasharray="3 3" opacity="0" id="distL"/>
+        <line x1="${AX(0)}" y1="132" x2="${AX(2)}" y2="132" stroke="#1D7F70" stroke-width="1.5" stroke-dasharray="3 3" opacity="0" id="distR"/>
+        <circle id="mirrorSpot" cx="${AX(-2)}" cy="150" r="16" fill="transparent" pointer-events="none"/>
+        <g id="permanent2" class="svg-static">
+          <circle cx="${AX(2)}" cy="150" r="15" fill="#F6E1BE" stroke="#25211B" stroke-width="2"/>
+          <text x="${AX(2)}" y="155" text-anchor="middle" font-size="12" font-weight="900" fill="#25211B">2</text>
+        </g>
+        <circle cx="${AX(-2)}" cy="150" r="15" fill="none" stroke="#74548C" stroke-width="1.6" stroke-dasharray="4 4" opacity=".55"/>
+        <g id="shadowBall" class="svg-piece" transform="translate(${AX(2)},70)">
+          <circle r="15" fill="#D9CBE6" stroke="#25211B" stroke-width="2"/>
+          <text y="5" text-anchor="middle" font-size="12" font-weight="900" fill="#25211B" pointer-events="none">−2?</text>
+        </g>
+        <g id="balanceGroup" opacity="0" pointer-events="none">
+          <line id="beam" x1="70" y1="196" x2="250" y2="196" stroke="#25211B" stroke-width="3" stroke-linecap="round"/>
+          <line x1="160" y1="196" x2="160" y2="216" stroke="#25211B" stroke-width="2"/>
+          <rect id="panL" x="60" y="184" width="80" height="28" rx="7" class="dash-slot" pointer-events="none"/>
+          <rect id="panR" x="180" y="184" width="80" height="28" rx="7" class="dash-slot" pointer-events="none"/>
+          <text x="100" y="178" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">左盘</text>
+          <text x="220" y="178" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">右盘</text>
+          <text id="sumLab" x="160" y="238" text-anchor="middle" font-size="11" font-weight="900" fill="#7B7164">2 + (−2) = ?</text>
+        </g>
+        <g id="cardP2" opacity="0" pointer-events="none" class="svg-piece" transform="translate(60,228)">
+          <rect x="-22" y="-14" width="44" height="28" rx="6" fill="#F6E1BE" stroke="#25211B" stroke-width="2"/>
+          <text y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#25211B">2</text>
+        </g>
+        <g id="cardM2" opacity="0" pointer-events="none" class="svg-piece" transform="translate(260,228)">
+          <rect x="-22" y="-14" width="44" height="28" rx="6" fill="#D9CBE6" stroke="#25211B" stroke-width="2"/>
+          <text y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#25211B">−2</text>
+        </g>
+      </svg>
+      <div class="readout">
+        <span id="m10a6Stage">2 的对面是谁</span>
+        <span>相加 <b class="bigv" id="m10a6Val">?</b></span>
+      </div>
+    </div>`,
+    lead:"把影子球拖到 2 的对面，让两边离 0 一样远。",
+    bind(dd, setStep){
+      const svg = $("#m10a6Svg");
+      const shadow = $("#shadowBall");
+      const cardP = $("#cardP2"), cardM = $("#cardM2");
+
+      makeDragger(svg, shadow,
+        () => step === 0 && !dd.done,
+        (tx,ty) => {
+          if(dist(tx,ty,AX(-2),150) < 26){
+            setT(shadow, AX(-2), 150);
+            shadow.style.pointerEvents = "none";
+            $("#shadowBall text").textContent = "−2";
+            $("#distL").setAttribute("opacity","1");
+            $("#distR").setAttribute("opacity","1");
+            $("#m10a6Stage").textContent = "2 和 −2，离 0 都是 2 格";
+            $("#m10a6Val").textContent = "0";
+            step = 1;
+            $("#balanceGroup").setAttribute("opacity","1");
+            $("#balanceGroup").style.pointerEvents = "auto";
+            $("#cardP2").setAttribute("opacity","1");
+            $("#cardP2").style.pointerEvents = "auto";
+            $("#cardM2").setAttribute("opacity","1");
+            $("#cardM2").style.pointerEvents = "auto";
+            setFeedback("<b>−2</b> 是 2 的相反数。再把两张数牌放上天平，让它们相加。", "good");
+            setTimeout(() => setStep(1, STEPS[1].instruction), 700);
+          }else{
+            setT(shadow, AX(2), 70);
+            setFeedback("镜面两边要一样远：2 在右边 2 格，影子在左边 2 格。", "warn");
+          }
+        }
+      );
+
+      function checkBalance(){
+        if(cardL && cardR){
+          $("#beam").setAttribute("transform","rotate(0 160 196)");
+          $("#sumLab").textContent = "2 + (−2) = 0";
+          $("#m10a6Val").textContent = "0";
+          passLevel(dd, "2 和 −2 关于 0 对称，相加正好是 0。相反数，是 0 两边的一面镜子。");
+        }
+      }
+      makeDragger(svg, cardP,
+        () => step === 1 && !dd.done && !cardL,
+        (tx,ty) => {
+          if(inRect(tx,ty,{x:60,y:184,w:80,h:28})){
+            if(cardL){ setT(cardP,60,228); setFeedback("左盘已经有牌了，把这张放到右盘。", "warn"); return; }
+            setT(cardP,100,198); cardP.style.pointerEvents = "none"; cardL = true;
+            $("#beam").setAttribute("transform","rotate(-3 160 196)");
+            setFeedback("右盘再放 −2。", "good"); checkBalance();
+          }else if(inRect(tx,ty,{x:180,y:184,w:80,h:28})){
+            if(cardR){ setT(cardP,60,228); setFeedback("右盘已经有牌了，把这张放到左盘。", "warn"); return; }
+            setT(cardP,220,198); cardP.style.pointerEvents = "none"; cardR = true;
+            $("#beam").setAttribute("transform","rotate(3 160 196)");
+            setFeedback("左盘再放 −2。", "good"); checkBalance();
+          }else{
+            setT(cardP,60,228);
+            setFeedback("把数牌放到天平的一个盘里。", "warn");
+          }
+        }
+      );
+      makeDragger(svg, cardM,
+        () => step === 1 && !dd.done && !cardR,
+        (tx,ty) => {
+          if(inRect(tx,ty,{x:180,y:184,w:80,h:28})){
+            if(cardR){ setT(cardM,260,228); setFeedback("右盘已经有牌了，把这张放到左盘。", "warn"); return; }
+            setT(cardM,220,198); cardM.style.pointerEvents = "none"; cardR = true;
+            $("#beam").setAttribute("transform","rotate(3 160 196)");
+            setFeedback("两盘都放好了。", "good"); checkBalance();
+          }else if(inRect(tx,ty,{x:60,y:184,w:80,h:28})){
+            if(cardL){ setT(cardM,260,228); setFeedback("左盘已经有牌了，把这张放到右盘。", "warn"); return; }
+            setT(cardM,100,198); cardM.style.pointerEvents = "none"; cardL = true;
+            $("#beam").setAttribute("transform","rotate(-3 160 196)");
+            setFeedback("两盘都放好了。", "good"); checkBalance();
+          }else{
+            setT(cardM,260,228);
+            setFeedback("把数牌放到天平的一个盘里。", "warn");
+          }
+        }
+      );
+    }
+  };
+};
+
+/* ================= 第 7 关：绝对值 ================= */
+VIEWS.abs = function(d){
+  const STEPS = [
+    {name:"量 −4", instruction:"把距离尺从 0 拉到 <b>−4</b>，只看它离 0 有多远。",
+     go:"把尺头拖到左边的 −4。"},
+    {name:"量 4", instruction:"再把距离尺从 0 拉到 <b>4</b>，比较两次的距离。",
+     go:"把尺头拖到右边的 4。"},
+    {name:"比远近", instruction:"最后比 −6 和 3，把“更远”的旗子插到离 0 更远的那个上。",
+     go:"离 0 的格数多，就更远。"}
+  ];
+  const AX = v => 160 + v*20;
+  let step = 0, tapeVal = 0, flagDone = false;
+
+  return {
+    title:"把方向放一边，只看距离",
+    steps:STEPS,
+    stage:`<div class="panel tight">
+      <div class="panel-title">绝对值：离 0 有多远</div>
+      <svg class="board-svg" id="m10a7Svg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" aria-label="量绝对值">
+        <line x1="20" y1="140" x2="300" y2="140" stroke="#25211B" stroke-width="2"/>
+        ${[-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7].map(v=>`<line x1="${AX(v)}" y1="134" x2="${AX(v)}" y2="146" stroke="#25211B" stroke-width="1.4"/>
+          <text x="${AX(v)}" y="160" text-anchor="middle" font-size="8" font-weight="800" fill="#7B7164">${v}</text>`).join("")}
+        <line id="tape" x1="${AX(0)}" y1="120" x2="${AX(0)}" y2="120" stroke="#D94F2B" stroke-width="4" stroke-linecap="round"/>
+        <g id="tapeHandle" class="svg-piece" transform="translate(${AX(0)},120)">
+          <circle r="16" fill="transparent"/>
+          <circle r="9" fill="#D99A12" stroke="#25211B" stroke-width="2"/>
+        </g>
+        <text id="tapeLab" x="160" y="108" text-anchor="middle" font-size="10.5" font-weight="900" fill="#D94F2B">离 0 有 0 格</text>
+        <circle id="absM4" cx="${AX(-4)}" cy="120" r="14" fill="transparent" pointer-events="none"/>
+        <circle id="absP4" cx="${AX(4)}" cy="120" r="14" fill="transparent" pointer-events="none"/>
+        <g id="compareAbs" opacity="0" pointer-events="none">
+          <circle cx="${AX(-6)}" cy="190" r="14" fill="#D9CBE6" stroke="#25211B" stroke-width="2"/>
+          <text x="${AX(-6)}" y="195" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">−6</text>
+          <circle cx="${AX(3)}" cy="190" r="14" fill="#F6E1BE" stroke="#25211B" stroke-width="2"/>
+          <text x="${AX(3)}" y="195" text-anchor="middle" font-size="10" font-weight="900" fill="#25211B">3</text>
+          <text x="${AX(-6)}" y="216" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">|−6| = 6</text>
+          <text x="${AX(3)}" y="216" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7B7164">|3| = 3</text>
+        </g>
+        <g id="farFlag" opacity="0" pointer-events="none" class="svg-piece" transform="translate(160,228)">
+          <line x1="0" y1="0" x2="0" y2="-28" stroke="#1D7F70" stroke-width="2.5"/>
+          <polygon points="0,-28 26,-21 0,-14" fill="#1D7F70" stroke="#25211B" stroke-width="1.5"/>
+          <circle cy="0" r="15" fill="transparent"/>
+          <text y="-31" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1D7F70">更远</text>
+        </g>
+        <circle id="farM6" cx="${AX(-6)}" cy="112" r="22" fill="transparent" pointer-events="none"/>
+      </svg>
+      <div class="readout">
+        <span id="m10a7Stage">把尺头拉到 −4</span>
+        <span>距离 <b class="bigv" id="m10a7Val">0</b> 格</span>
+      </div>
+    </div>`,
+    lead:"先把尺头从 0 拉到 −4。",
+    bind(dd, setStep){
+      const svg = $("#m10a7Svg");
+      const handle = $("#tapeHandle");
+      const tape = $("#tape");
+      const flag = $("#farFlag");
+
+      function setTape(v){
+        tapeVal = v;
+        setT(handle, AX(v), 120);
+        tape.setAttribute("x2", AX(v));
+        $("#tapeLab").textContent = `离 0 有 ${Math.abs(v)} 格`;
+        $("#m10a7Val").textContent = Math.abs(v);
+        $("#m10a7Stage").textContent = `|x| = ${Math.abs(v)}`;
+      }
+      setTape(0);
+
+      let td = false;
+      handle.addEventListener("pointerdown", e => {
+        if(step > 1 || dd.done) return;
+        e.preventDefault(); td = true;
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointermove", e => {
+        if(!td || dd.done || step > 1) return;
+        const p = pt(svg,e);
+        const v = clamp(Math.round((p.x-160)/20), -7, 7);
+        setTape(v);
+        const target = step === 0 ? -4 : 4;
+        if(v !== target) setFeedback(`现在离 0 有 <b>${Math.abs(v)}</b> 格，把尺头拖到 ${target}。`, "");
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointerup", () => {
+        if(!td) return;
+        td = false;
+        if(step === 0 && tapeVal === -4){
+          step = 1;
+          setFeedback("<b>|−4| = 4</b>，方向不管，距离是 4 格。再量 4。", "good");
+          setTimeout(() => setStep(1, STEPS[1].instruction), 650);
+        }else if(step === 1 && tapeVal === 4){
+          step = 2;
+          $("#compareAbs").setAttribute("opacity","1");
+          $("#farFlag").setAttribute("opacity","1");
+          $("#farFlag").style.pointerEvents = "auto";
+          setFeedback("|−4| = 4，|4| = 4，距离一样。再比 −6 和 3。", "good");
+          setTimeout(() => setStep(2, STEPS[2].instruction), 650);
+        }
+      }, {signal:state.abort.signal});
+      window.addEventListener("pointercancel", () => { td = false; }, {signal:state.abort.signal});
+
+      makeDragger(svg, flag,
+        () => step === 2 && !dd.done && !flagDone,
+        (tx,ty) => {
+          if(dist(tx,ty,AX(-6),112) < 40){
+            setT(flag, AX(-6), 112);
+            flag.style.pointerEvents = "none";
+            flagDone = true;
+            passLevel(dd, "|−6|=6，|3|=3，−6 离 0 更远。绝对值问的是距离，不是方向。");
+          }else{
+            setT(flag,160,228);
+            setFeedback("比一比：−6 离 0 有 6 格，3 离 0 只有 3 格。", "warn");
+          }
+        }
+      );
+    }
+  };
+};
+
+  const $ = (s,r=document) => r.querySelector(s);
+  const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const N = STATION.levels.length;
+
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const state = {completed:new Set(), current:null, data:{}, abort:null};
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STATION.storeKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => STATION.levels.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STATION.storeKey, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+
+  function setFeedback(html, cls){
+    const fb = $("#feedback");
+    if(!fb) return;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+    fb.innerHTML = html;
+  }
+
+  function passLevel(d, msg){
+    if(d.done) return;
+    d.done = true;
+    if(state.current){
+      state.completed.add(state.current);
+      saveProgress();
+      const tc = $(".tb-count");
+      if(tc) tc.textContent = state.completed.size + "/" + N;
+    }
+    setFeedback("<b>达标！</b>" + msg, "good");
+    $$(".step-pill").forEach(p => { p.classList.remove("on"); p.classList.add("done"); });
+    const stage = $(".stage");
+    if(stage) stage.classList.add("stage-pass");
+    const btn = $("#mainBtn");
+    if(btn){ btn.disabled = false; btn.textContent = "完成这一关 →"; }
+    requestAnimationFrame(() => {
+      const fb = $("#feedback");
+      if(fb) fb.scrollIntoView({block:"nearest"});
+    });
+  }
+
+  function resetLevel(){
+    state.data = {done:false};
+    renderLevel();
+  }
+
+  /* ---------------- 首页 ---------------- */
+  function renderHome(){
+    if(state.abort) state.abort.abort();
+    state.current = null;
+    const colors = ["#1D7F70","#D94F2B","#35658F","#74548C","#D99A12","#4C7A43","#1D7F70"];
+    app.innerHTML = `
+      <div class="home screen-enter" style="--accent:${STATION.color}">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">M</span> 数学发明家 / ${STATION.brand}</div>
+          <span class="brand-tag">分层操作版 · ${N} 关</span>
+        </div>
+        <h1>${STATION.heading}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / N * 100}%"></div></div>
+          <span class="progress-label">已做出来 ${state.completed.size} / ${N}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b> 动手做</span><span class="ar">→</span>
+          <span><b>2</b> 看读数</span><span class="ar">→</span>
+          <span><b>3</b> 做达标</span>
+        </div>
+        <div class="map">
+          ${STATION.levels.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id)?"done":""} ${i===N-1?"wide":""}" data-id="${lv.id}" style="--sc:${colors[i%colors.length]}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id)?"":"hollow"}">${state.completed.has(lv.id)?CHECK_ICON:""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">动手：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>`).join("")}
+        </div>
+        <div class="home-foot">
+          <span>${N} 关 · 不扣进度</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function openLevel(id){
+    state.current = id;
+    state.data = {done:false};
+    renderLevel();
+  }
+
+  function nextLevelId(id){
+    const i = STATION.levels.findIndex(l => l.id === id);
+    return (i >= 0 && i < STATION.levels.length - 1) ? STATION.levels[i + 1].id : null;
+  }
+
+  function completeLevel(id){
+    state.completed.add(id);
+    saveProgress();
+    const lv = STATION.levels.find(l => l.id === id);
+    renderHome();
+    showCompletion(lv);
+  }
+
+  function showCompletion(lv){
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === N;
+    const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
+    const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
+    const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
+          <div class="comp-badge ${lv.copy.cls||""}">${lv.copy.badge}</div>
+          <h2>${lv.copy.title}</h2>
+          <p class="comp-body">${lv.copy.body}</p>
+          <div class="takeaway"><span>一句话带走</span><p>${lv.copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+          ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => { modalRoot.innerHTML = ""; if(next) openLevel(next); else renderHome(); });
+    const hb = $("#compHome"); if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+  /* ---------------- 关卡框架 ---------------- */
+  function renderLevel(){
+    const lv = STATION.levels.find(l => l.id === state.current);
+    if(!lv) { renderHome(); return; }
+    if(state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const d = state.data;
+    const view = VIEWS[lv.id](d);
+    const hasSteps = view.steps && view.steps.length;
+    app.innerHTML = `
+      <div class="level screen-enter">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>第 ${STATION.no} 站 · 分层操作 · 第 ${lv.no} / ${String(N).padStart(2,"0")} 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/${N}</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.title}</span>
+              <span class="ops-chip">${hasSteps ? view.steps.length + " 个动作" : "动手操作"}</span>
+            </div>
+            <h2>${view.title}</h2>
+            <p id="missionText">${hasSteps ? view.steps[0].instruction : view.sub}</p>
+            ${hasSteps ? `<div class="step-strip" id="stepStrip">${view.steps.map((s,i)=>`
+              <span class="step-pill ${i===0?"on":""}" data-step="${i}"><b>${i+1}</b>${s.name}</span>${i<view.steps.length-1?'<span class="step-arrow">›</span>':""}
+            `).join("")}</div>` : ""}
+          </div>
+          <div class="stage">${view.stage}</div>
+          <div class="feedback" id="feedback">${view.lead}</div>
+        </div>
+        <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
+      </div>`;
+    const setStep = (idx, fb) => {
+      d.step = idx;
+      $$(".step-pill").forEach((p,i) => {
+        p.classList.toggle("done", i < idx);
+        p.classList.toggle("on", i === idx);
+      });
+      const mt = $("#missionText");
+      if(mt && hasSteps && view.steps[idx]) mt.innerHTML = view.steps[idx].instruction;
+      if(fb) setFeedback(fb, "");
+    };
+    $("#backBtn").addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    view.bind(d, setStep);
+    padDraggables();
+    const btn = $("#mainBtn");
+    btn.onclick = () => { if(d.done) completeLevel(lv.id); };
+  }
+
+  window.__ops = { state, STATION, openLevel, renderHome, nextLevelId };
+
+  state.completed = loadProgress();
+  renderHome();
+})();
+</script>
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage) return;
+    const wide = window.innerWidth >= 960;
+    const maxH = Math.min(sc.clientHeight * (wide ? 0.72 : 0.58), 640);
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const availH = Math.max(240, sc.clientHeight - 24);
+    svgs.forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if(!vb || !vb.width || !vb.height) return;
+      const ratio = vb.width / vb.height;
+      let w = Math.min(availW, maxH * ratio);
+      let h = w / ratio;
+      for(let i = 0; i < 2; i++){
+        svg.style.width = w.toFixed(1) + "px";
+        svg.style.height = h.toFixed(1) + "px";
+        svg.style.maxHeight = "none";
+        const over = stage.scrollHeight - availH;
+        if(over <= 2 || h <= 220) break;
+        h = Math.max(220, h - over - 12);
+        w = h * ratio;
+      }
+    });
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

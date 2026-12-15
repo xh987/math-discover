@@ -1,0 +1,98 @@
+[
+  {
+    "station": "32",
+    "level": "test",
+    "round": 2,
+    "goalText": "把 x 拖到 1，再选出正确判断。",
+    "unlockCondition": "if(x >= 0.5 && pick === \"min\") api.solve();",
+    "steps": [
+      {
+        "kind": "range",
+        "selector": "#rx",
+        "value": 1,
+        "index": null,
+        "note": "x 滑块 min=-2 max=2 step=0.05 初值 0.2。触摸拖到 1（自动化可设 value='1' 后派发 input 事件），触发 onCtl → draw()。此时 pick 仍为 null，不会误触发 solve；f′(1)=0。"
+      },
+      {
+        "kind": "seg",
+        "selector": ".seg[data-v=\"min\"]",
+        "value": null,
+        "index": 1,
+        "note": "点第二个 seg『极小值』(index=1)。click 回调设 pick='min' 并 draw()，x>=0.5 且 pick==='min' 同时成立 → api.solve()。先点 seg 再拖滑块也可（拖滑块时 draw() 同样会 solve）。"
+      }
+    ],
+    "note": "本轮 <svg> 没有 id=\"lab\"、也没有 bindDrag（源码 468 行），x 的唯一入口是 #rx 滑块；通用解题器若按其他轮次惯例在 #lab 上做 SVG 拖拽会失败。且必须同时满足 x>=0.5 与 pick='min'：只点『极小值』而 x=0.2 时只会弹出提示『先把点拖到 x = 1 附近，让导数归零，再判断。』"
+  },
+  {
+    "station": "34",
+    "level": "solution",
+    "round": 2,
+    "goalText": "把 C 调到 2、k 调到 0.5。",
+    "unlockCondition": "if(Math.abs(C-2) < 0.06 && Math.abs(k-0.5) < 0.02) api.solve();",
+    "steps": [
+      {
+        "kind": "range",
+        "selector": "#rc",
+        "value": 2,
+        "index": null,
+        "note": "初始值 C 滑块 min=0.5 max=4 step=0.1 初值 1。触摸拖到 2（设 value='2' 并派发 input 事件），onCtl → C=2 → draw()。"
+      },
+      {
+        "kind": "range",
+        "selector": "#rk",
+        "value": 0.5,
+        "index": null,
+        "note": "增长率 k 滑块 min=-0.5 max=0.8 step=0.01 初值 0.2。触摸拖到 0.5（设 value='0.5' 并派发 input 事件），onCtl → k=0.5 → draw()。此时 |C-2|<0.06 且 |k-0.5|<0.02 同时成立 → api.solve()。两个滑块先后顺序不限。"
+      }
+    ],
+    "note": "解锁要求两个参数同时命中，两个滑块的 input 回调都会调 draw() 做检查。本轮没有 seg、也没有 SVG 拖拽（源码 451-482 行只有 onCtl('rc') 与 onCtl('rk')）。通用解题器常见失败原因是只调了第一个滑块 #rc 到 2 就停手，k 仍为 0.2，条件不成立。"
+  },
+  {
+    "station": "34",
+    "level": "predict",
+    "round": 3,
+    "goalText": "选出“先快后慢、趋于上限”的模型，并把 K 调到 100。",
+    "unlockCondition": "if(pick === \"log\" && Math.abs(K-100) < 1) api.solve();",
+    "steps": [
+      {
+        "kind": "seg",
+        "selector": ".seg[data-v=\"log\"]",
+        "value": null,
+        "index": 2,
+        "note": "点第三个 seg『逻辑斯蒂』(index=2)。click 回调设 pick='log'、清掉『当前 未选』并 draw()。选『指数』『线性』只会弹 note，不会 solve。"
+      },
+      {
+        "kind": "range",
+        "selector": "#rk",
+        "value": 100,
+        "index": null,
+        "note": "此轮 #rk 是上限 K（min=60 max=140 step=1 初值 120），不是增长率 k。触摸拖到 100（设 value='100' 并派发 input 事件），onCtl → K=100 → draw()，pick==='log' 且 |K-100|<1 → api.solve()。先拖滑块再点 seg 也可。"
+      }
+    ],
+    "note": "进入读数 『当前 未选』说明 pick=null，必须点 seg 选模型；只把 K 拖到 100 不会解锁。此轮没有 bindDrag、SVG 无 id，唯一交互是 3 个 seg 与 #rk。坑点：#rk 在第34站多轮里表示增长率 k，本轮被复用为上限 K，通用解题器按 id 猜语义容易设错值或漏选 seg。"
+  },
+  {
+    "station": "34",
+    "level": "solution",
+    "round": 3,
+    "goalText": "把 k 调到 −0.3，并选出正确判断。",
+    "unlockCondition": "if(Math.abs(k+0.3) < 0.02 && pick === \"decay\") api.solve();",
+    "steps": [
+      {
+        "kind": "range",
+        "selector": "#rk",
+        "value": -0.3,
+        "index": null,
+        "note": "滑块 k min=-0.5 max=0.8 step=0.01 初值 0.4，真实触摸拖到 -0.3"
+      },
+      {
+        "kind": "seg",
+        "selector": ".seg[data-v=\"decay\"]",
+        "value": null,
+        "index": null,
+        "note": "选衰减判断，pick=decay，与 k=-0.3 同时成立解锁"
+      }
+    ],
+    "note": "需同时满足 k≈-0.3 与 pick=decay；通用解题器只试 seg 组合+k 全行程扫描，难以精确命中 -0.3 且组合 seg。"
+  }
+]

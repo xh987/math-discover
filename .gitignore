@@ -1,0 +1,134 @@
+# macOS / 系统
+.DS_Store
+.Trashes
+.TemporaryItems
+
+# 构建/编辑器/运行时
+.vscode/
+.idea/
+*.swp
+node_modules/
+*.map
+.cache/
+.local/
+
+# chrome-verify：只推根目录 .mjs 脚本 + ops-configs + 关键报告
+# 全部运行产物（截图/JSON/profile/日志/冻结副本）都不推
+chrome-verify/*-profile/
+chrome-verify/.strict*
+chrome-verify/.stricta*
+chrome-verify/.strictb*
+chrome-verify/.strictb3*
+chrome-verify/.legacy-*
+chrome-verify/inspect-profile/
+chrome-verify/ops-profile/
+chrome-verify/push-button/
+chrome-verify/pwa-profile/
+chrome-verify/probe-profile/
+chrome-verify/retry-check/
+chrome-verify/retry-profile/
+chrome-verify/retry-2021-profile/
+chrome-verify/tmp-report-profile/
+chrome-verify/variant-audit/
+chrome-verify/variant-profile/
+chrome-verify/ops-verify/
+chrome-verify/ops-profiles/
+chrome-verify/pwa-verify/
+chrome-verify/verify-30-34/
+chrome-verify/verify-30-34-profile/
+chrome-verify/verify-375/
+chrome-verify/verify-negative-375/
+chrome-verify/verify-negative-profile/
+chrome-verify/verify-stations/
+chrome-verify/verify-stations-profile/
+chrome-verify/verify-thick/
+chrome-verify/verify-thick-profile/
+chrome-verify/strict3/a/screens/
+chrome-verify/strict3/a/stations/
+chrome-verify/strict3/b/screens/
+chrome-verify/strict3/b/stations/
+chrome-verify/strict3/fix-a/
+chrome-verify/strict3/smoke*/
+chrome-verify/acceptance-11-34/frozen/
+chrome-verify/acceptance-11-34/round1/
+chrome-verify/acceptance-11-34/round2/
+
+# 根目录非代码产物
+chrome-verify/*.png
+chrome-verify/*.bak
+chrome-verify/*.log
+chrome-verify/*.json
+
+# strict3 根目录的结果（只保留脚本和最终报告）
+chrome-verify/strict3/*.log
+chrome-verify/strict3/*.png
+chrome-verify/strict3/*.json
+chrome-verify/strict3/a/*.log
+chrome-verify/strict3/a/*.json
+chrome-verify/strict3/a/report*.md
+chrome-verify/strict3/a/fix-report.md
+chrome-verify/strict3/b/*.log
+chrome-verify/strict3/b/*.json
+chrome-verify/strict3/b/report*.md
+chrome-verify/strict3/b/fix-report.md
+
+# acceptance-11-34 根目录的运行产物（只保留 MD 报告）
+chrome-verify/acceptance-11-34/*.log
+chrome-verify/acceptance-11-34/*.json
+chrome-verify/acceptance-11-34/legacy-*
+
+# tablet-adapt
+tablet-adapt/screens/
+tablet-adapt/_verify/
+tablet-adapt/验收记录.txt
+tablet-adapt/rollout-01-07-07.json
+tablet-adapt/rollout-01-07.json
+
+# 旧版判断题站（非"-分层操作版"的 01-25 站）
+数学发明家-第01站-认数与加减.html
+数学发明家-第02站-乘除.html
+数学发明家-第03站-大数与位值.html
+数学发明家-第04站-分数与小数.html
+数学发明家-第05站-运算律与字母.html
+数学发明家-第06站-面积-操作版.html
+数学发明家-第06站-面积.html
+数学发明家-第07站-因数与分数运算.html
+数学发明家-第08站-比与比例.html
+数学发明家-第09站-圆与圆柱.html
+数学发明家-第10站-负数.html
+数学发明家-第11站-有理数运算.html
+数学发明家-第12站-代数式与整式.html
+数学发明家-第13站-一元一次方程.html
+数学发明家-第14站-几何语言与平行线.html
+数学发明家-第15站-三角形.html
+数学发明家-第16站-全等与轴对称.html
+数学发明家-第17站-实数.html
+数学发明家-第18站-整式乘除、因式分解与分式.html
+数学发明家-第19站-二次根式.html
+数学发明家-第20站-勾股定理.html
+数学发明家-第21站-一次函数.html
+数学发明家-第22站-一元二次方程.html
+数学发明家-第23站-二次函数.html
+数学发明家-第24站-相似与锐角三角函数.html
+数学发明家-第25站-概率.html
+
+# 极早期样例 / 旧版验收快照
+数学发明家-分数五关.html
+数学发明家-验收报告.html
+
+# Trae 运行时附件 / 分享包 / 工具残留
+.trae/
+.trae-html-share-packages/
+.geobuild/
+.workbuddy/
+.screenshots/
+
+# 根目录调试截图
+.area7-level7.png
+
+# ========== 发布资源例外（必须放在文件末尾，Git 后写优先） ==========
+!pwa/*.png
+# 操作配方与冻结版本锚点
+!chrome-verify/ops-configs/*.json
+!chrome-verify/acceptance-11-34/frozen-manifest.json
+!chrome-verify/acceptance-11-34/strict-recipes.json

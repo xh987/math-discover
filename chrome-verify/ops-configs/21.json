@@ -1,0 +1,56 @@
+{
+  "levels": {
+    "machine": {
+      "mis": {"type":"drag","fromSel":"#tok1","to":[82,150],"wait":400},
+      "actions": [
+        {"type":"drag","fromSel":"#tok0","to":[82,150],"wait":300},
+        {"type":"wait","ms":900},
+        {"type":"drag","fromSel":"#tok1","to":[82,150],"wait":300},
+        {"type":"wait","ms":900},
+        {"type":"drag","fromSel":"#tok2","to":[82,150],"wait":300}
+      ]
+    },
+    "plot": {
+      "mis": {"type":"drag","fromSel":"#plH1","to":[150,125],"wait":400},
+      "actions": [
+        {"type":"drag","fromSel":"#plH1","to":[102,149],"wait":300},
+        {"type":"drag","fromSel":"#plH2","to":[198,53],"wait":300}
+      ]
+    },
+    "slope": {
+      "actions": [
+        {"type":"drag","fromSel":"#slH","to":[198,173],"wait":300},
+        {"type":"wait","ms":900},
+        {"type":"drag","fromSel":"#slH","to":[198,29],"wait":300}
+      ]
+    },
+    "intercept": {
+      "actions": [
+        {"type":"drag","fromSel":"#icH","to":[150,53],"wait":300},
+        {"type":"wait","ms":900},
+        {"type":"drag","fromSel":"#icH","to":[150,173],"wait":300}
+      ]
+    },
+    "twopoints": {
+      "actions": [
+        {"type":"range","sel":"#tpKRange","value":2,"wait":350},
+        {"type":"wait","ms":900},
+        {"type":"range","sel":"#tpBRange","value":1,"wait":350}
+      ]
+    },
+    "root": {
+      "actions": [
+        {"type":"drag","fromSel":"#rtH","to":[150,221],"wait":300},
+        {"type":"wait","ms":900},
+        {"type":"drag","fromSel":"#rtScanH","to":[198,232],"wait":300}
+      ]
+    },
+    "compare": {
+      "actions": [
+        {"type":"drag","fromSel":"#cpScanH","to":[204,232],"wait":300},
+        {"type":"wait","ms":900},
+        {"type":"drag","fromSel":"#cpScanH","to":[240,232],"wait":300}
+      ]
+    }
+  }
+}

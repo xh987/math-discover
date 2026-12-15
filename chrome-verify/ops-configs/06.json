@@ -1,0 +1,285 @@
+{
+  "levels": {
+    "count": {
+      "mis": {
+        "type": "paint",
+        "sels": [
+          ".cell[data-i='0']"
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "paint",
+          "sels": [
+            ".cell[data-i='0']",
+            ".cell[data-i='1']",
+            ".cell[data-i='2']",
+            ".cell[data-i='3']",
+            ".cell[data-i='4']",
+            ".cell[data-i='5']",
+            ".cell[data-i='6']",
+            ".cell[data-i='7']",
+            ".cell[data-i='8']",
+            ".cell[data-i='9']",
+            ".cell[data-i='10']",
+            ".cell[data-i='11']"
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "paint",
+          "sels": [
+            ".cell[data-i='0']",
+            ".cell[data-i='1']",
+            ".cell[data-i='2']",
+            ".cell[data-i='3']",
+            ".cell[data-i='4']",
+            ".cell[data-i='5']",
+            ".cell[data-i='6']",
+            ".cell[data-i='7']",
+            ".cell[data-i='8']",
+            ".cell[data-i='9']"
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "paint",
+          "sels": [
+            ".cell[data-i='0']",
+            ".cell[data-i='1']",
+            ".cell[data-i='4']",
+            ".cell[data-i='5']",
+            ".cell[data-i='6']",
+            ".cell[data-i='7']",
+            ".cell[data-i='8']",
+            ".cell[data-i='9']",
+            ".cell[data-i='10']",
+            ".cell[data-i='11']"
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "rect": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#rectHandle",
+        "to": [
+          180,
+          190
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#rectHandle",
+          "to": [
+            208,
+            168
+          ],
+          "wait": 1150
+        },
+        {
+          "type": "drag",
+          "fromSel": "#rectHandle",
+          "to": [
+            264,
+            168
+          ],
+          "wait": 1150
+        },
+        {
+          "type": "drag",
+          "fromSel": "#rectHandle",
+          "to": [
+            208,
+            224
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "para": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#triPiece",
+        "to": [
+          200,
+          140
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#scissors",
+          "to": [
+            80,
+            220
+          ],
+          "wait": 700
+        },
+        {
+          "type": "drag",
+          "from": [
+            70,
+            140
+          ],
+          "to": [
+            270,
+            140
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "tri": {
+      "mis": {
+        "type": "range",
+        "sel": "#rotRange",
+        "value": 90,
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#rotRange",
+          "value": 180,
+          "wait": 700
+        },
+        {
+          "type": "drag",
+          "fromSel": "#tri2",
+          "to": [
+            200,
+            100
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "combo": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#fillPiece",
+        "to": [
+          200,
+          100
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#cutKnife",
+          "to": [
+            136,
+            140
+          ],
+          "wait": 700
+        },
+        {
+          "type": "drag",
+          "fromSel": "#fillPiece",
+          "to": [
+            172,
+            44
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "same": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#rectHandle",
+        "to": [
+          46,
+          48
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#rectHandle",
+          "to": [
+            104,
+            90
+          ],
+          "wait": 1100
+        },
+        {
+          "type": "drag",
+          "fromSel": "#paraHandle",
+          "to": [
+            260,
+            76
+          ],
+          "wait": 900
+        }
+      ]
+    },
+    "estimate": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#triL",
+        "to": [
+          200,
+          200
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "paint",
+          "sels": [
+            ".fullcell[data-k='2']",
+            ".fullcell[data-k='3']",
+            ".fullcell[data-k='7']",
+            ".fullcell[data-k='8']",
+            ".fullcell[data-k='9']",
+            ".fullcell[data-k='12']",
+            ".fullcell[data-k='13']",
+            ".fullcell[data-k='14']",
+            ".fullcell[data-k='15']",
+            ".fullcell[data-k='16']",
+            ".fullcell[data-k='19']",
+            ".fullcell[data-k='20']",
+            ".fullcell[data-k='21']",
+            ".fullcell[data-k='26']"
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "paint",
+          "points": [
+            [
+              40,
+              120
+            ],
+            [
+              280,
+              112
+            ]
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "drag",
+          "from": [
+            44,
+            120
+          ],
+          "to": [
+            148,
+            238
+          ],
+          "wait": 450
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F8F3E8">
+<title>数学发明家 · 第29站 累积</title>
+<style>
+  :root{
+    --paper:#F8F3E8; --paper2:#EFE6D4; --card:#FFFDF7; --ink:#25211B; --muted:#7B7164;
+    --red:#D94F2B; --teal:#1D7F70; --yellow:#E7A81E; --blue:#35658F; --purple:#74548C;
+    --green:#4C7A43; --accent:#1D7F70;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.3px) 0 0/22px 22px,
+      radial-gradient(1200px 700px at 50% 10%, #3A342B 0%, #26221C 70%);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;
+  }
+  button{font-family:inherit;color:inherit;}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .phone{
+    width:375px;height:667px;flex:none;position:relative;background:var(--paper);
+    border:3px solid #17130F;border-radius:30px;
+    box-shadow:0 0 0 7px #3B352C, 0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  #app{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #modalRoot{position:absolute;inset:0;pointer-events:none;z-index:60;}
+  #modalRoot:empty{display:none;}
+  .screen-enter{animation:screenIn .28s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .btn{
+    border:2px solid var(--ink);border-radius:12px;background:var(--card);
+    box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;letter-spacing:.02em;
+    min-height:48px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:0 4px 0 rgba(37,33,27,.5);}
+
+  .topbar{
+    height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+    border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3;
+  }
+  .icon-btn{
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:11px;background:var(--card);
+    box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+  .tb-title{flex:1;text-align:center;line-height:1.25;min-width:0;}
+  .tb-title span{display:block;font-size:9.5px;letter-spacing:.12em;color:var(--muted);font-weight:800;}
+  .tb-title b{display:block;font-size:14px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-count{
+    width:42px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+  }
+
+  .home{height:100%;display:flex;flex-direction:column;padding:17px 18px 11px;overflow-y:auto;scrollbar-width:none;}
+  .home::-webkit-scrollbar{display:none;}
+  .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);}
+  .brand-mark{
+    width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--teal);color:#fff;font-size:12px;font-weight:900;transform:rotate(-4deg);
+  }
+  .brand-tag{
+    font-size:9px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+    border:1.5px solid rgba(37,33,27,.35);border-radius:999px;padding:2px 7px;
+  }
+  .home h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:33px;line-height:1.12;letter-spacing:-.02em;margin:11px 0 6px;font-weight:900;
+  }
+  .home h1 em{color:var(--teal);font-style:normal;}
+  .home-sub{font-size:12px;line-height:1.58;color:#4C453A;margin:0;max-width:315px;}
+  .home-progress{margin-top:11px;display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:9px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .35s ease;}
+  .progress-label{font-size:10.5px;font-weight:800;white-space:nowrap;color:#4C453A;}
+  .howto{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px;font-size:9.5px;color:var(--muted);}
+  .howto b{color:var(--ink);font-size:10px;}
+  .howto .ar{opacity:.4;font-size:11px;}
+  .map{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center;margin-top:7px;}
+  .station{
+    position:relative;min-height:92px;text-align:left;border:2px solid var(--ink);
+    border-top:5px solid var(--sc,var(--teal));border-radius:12px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:8px 9px 7px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .station.wide{grid-column:1/-1;min-height:76px;}
+  .station:nth-child(even){transform:translateY(11px);}
+  .station:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink);}
+  .station:nth-child(even):active{transform:translateY(13px);box-shadow:1px 1px 0 var(--ink);}
+  .station.done{background:#EDF6F3;}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .st-no{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--sc,var(--teal));}
+  .st-check{
+    width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .st-check svg{width:11px;height:11px;}
+  .st-check.hollow{background:transparent;border:1.5px dashed rgba(37,33,27,.28);color:transparent;}
+  .st-title{font-size:15px;font-weight:800;line-height:1.2;margin:1px 0 2px;letter-spacing:-.01em;}
+  .st-inv{font-size:9.5px;color:var(--muted);font-weight:700;}
+  .st-inv b{color:var(--sc,var(--teal));}
+  .st-mini{font-size:8.5px;color:#918675;margin-top:2px;line-height:1.3;}
+  .home-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-top:7px;font-size:9px;color:var(--muted);letter-spacing:.03em;
+  }
+  .link{border:none;background:none;padding:3px 0;font-size:9px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  .level{height:100%;display:flex;flex-direction:column;--accent:#1D7F70;}
+  .level-scroll{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px 17px 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .level-scroll::-webkit-scrollbar{display:none;}
+  .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .kicker{font-size:9.5px;letter-spacing:.15em;font-weight:800;color:var(--accent);}
+  .rounds{display:flex;gap:5px;align-items:center;}
+  .rounds i{
+    width:7px;height:7px;border-radius:50%;border:1.5px solid var(--accent);
+    background:transparent;display:block;
+  }
+  .rounds i.on{background:var(--accent);}
+  .rounds i.now{box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);}
+  .mission h2{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:23px;line-height:1.25;margin:4px 0 4px;letter-spacing:-.01em;font-weight:900;
+  }
+  .mission p{font-size:12.5px;line-height:1.63;color:#4A4338;margin:0;}
+  .mission p b{color:var(--ink);background:linear-gradient(transparent 62%, #F7D98D 62%);}
+  .stage{margin-top:11px;}
+  .feedback{
+    margin-top:10px;min-height:48px;border:1.5px solid rgba(37,33,27,.22);
+    border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.58);
+    padding:8px 10px;font-size:11.8px;line-height:1.58;color:#3D372E;
+    transition:background .2s, border-color .2s;
+  }
+  .feedback b{color:var(--ink);}
+  .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
+  .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
+  .actionbar .btn{width:100%;}
+
+  .viz{
+    border:2px solid var(--ink);border-radius:13px;background:var(--card);
+    box-shadow:3px 3px 0 var(--ink);padding:10px 11px;
+  }
+  .eq{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:19px;font-weight:700;text-align:center;line-height:1.65;letter-spacing:.01em;padding:2px 0;
+  }
+  .eq small{display:block;font-family:"PingFang SC","Hiragino Sans GB",sans-serif;font-size:10px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:2px;}
+
+  .slab{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none;}
+  .mini-lab{font-size:8.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);margin:2px 0 3px;}
+  .readouts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .chip{font-size:10px;font-weight:800;border:1.5px solid rgba(37,33,27,.28);border-radius:7px;background:#fff;padding:3px 6px;color:#4C453A;}
+  .chip b{color:var(--accent);font-size:11px;}
+  .chip.hot{background:#E5F1EA;border-color:var(--teal);}
+  .goal{
+    font-size:10.5px;font-weight:800;color:#4C453A;margin-top:7px;
+    background:#FFF3D6;border:1.5px dashed rgba(29,127,112,.55);border-radius:8px;padding:6px 8px;line-height:1.5;
+  }
+  .goal b{color:var(--teal);}
+  .ctl{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;font-weight:800;color:var(--muted);}
+  .ctl input[type=range]{flex:1;accent-color:var(--accent);height:26px;}
+  .ctl .val{min-width:48px;text-align:right;color:var(--accent);font-size:12px;}
+  .segs{display:flex;gap:6px;margin-top:8px;}
+  .seg{flex:1;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:11px;font-weight:800;padding:7px 4px;cursor:pointer;box-shadow:0 2px 0 var(--ink);}
+  .seg:active{transform:translateY(2px);box-shadow:none;}
+  .seg.on{background:var(--accent);color:#fff;}
+  .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .badge2{font-size:9.5px;font-weight:800;border:1.5px dashed rgba(37,33,27,.28);border-radius:999px;padding:3px 8px;color:var(--muted);}
+  .badge2.on{background:#E5F1EA;border-style:solid;border-color:var(--teal);color:#196355;}
+
+  .overlay{
+    position:absolute;inset:0;z-index:70;pointer-events:auto;background:rgba(31,27,22,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;}
+  .completion{
+    position:relative;width:100%;max-width:322px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+    padding:19px 18px 16px;text-align:center;transform:translateY(14px) scale(.96);
+    transition:transform .3s cubic-bezier(.2,1.3,.4,1);max-height:100%;overflow-y:auto;scrollbar-width:none;
+  }
+  .completion::-webkit-scrollbar{display:none;}
+  .overlay.show .completion{transform:none;}
+  .comp-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--muted);}
+  .comp-badge{
+    width:84px;height:84px;margin:10px auto 9px;border:2.5px solid var(--ink);border-radius:50%;
+    background:var(--yellow);display:flex;align-items:center;justify-content:center;
+    box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);font-size:22px;font-weight:700;
+    line-height:1;font-family:"Songti SC","STSong",serif;
+  }
+  .completion h2{font-size:22px;margin:0 0 7px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+  .completion .comp-body{font-size:12px;line-height:1.65;color:#4A4338;margin:0 0 11px;}
+  .takeaway{
+    border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.55);
+    padding:8px 10px;text-align:left;margin-bottom:13px;
+  }
+  .takeaway span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .takeaway p{margin:0;font-size:11.5px;font-weight:800;line-height:1.5;}
+  .completion .btn{width:100%;min-height:44px;font-size:13px;}
+  .completion .btn+.btn{margin-top:8px;min-height:38px;font-size:11.5px;box-shadow:none;border-width:1.5px;background:transparent;}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .confetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(720px) rotate(520deg);opacity:0;}}
+
+  @media (max-width:430px){
+    body{padding:0;display:block;background:var(--paper);}
+    .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ---------- 这说明什么 · 再来一次 ---------- */
+  .why-block{
+    margin-top:9px;border:1.5px solid rgba(37,33,27,.22);border-left:4px solid var(--accent);
+    border-radius:8px;background:#FFF9E8;padding:8px 10px;
+  }
+  .why-block span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:3px;}
+  .why-block p{margin:0;font-size:11.5px;line-height:1.6;color:#3D372E;font-weight:700;}
+  .why-again{
+    margin-top:7px;border:1.5px dashed rgba(37,33,27,.5);border-radius:8px;background:transparent;
+    min-height:30px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;color:var(--ink);
+    box-shadow:0 2px 0 rgba(37,33,27,.25);
+  }
+  .why-again:active{transform:translateY(2px);box-shadow:none;}
+  .modal-why{
+    border:1.5px solid rgba(37,33,27,.3);border-left:4px solid var(--accent,#1D7F70);
+    border-radius:9px;background:#FFF9E8;padding:7px 9px;text-align:left;margin:0 0 10px;
+  }
+  .modal-why span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+  .modal-why p{margin:0;font-size:11px;line-height:1.55;color:#3D3730;font-weight:700;}
+  .completion .btn.why-modal{box-shadow:none;border-width:1.5px;background:transparent;border-style:dashed;min-height:38px;font-size:11.5px;}
+  /* ================= 平板适配：≥431px 铺满视口（375×667 手机版式保持不变） ================= */
+  @media (min-width:431px){
+    body{padding:0;display:block;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;}
+    .phone{width:100%;height:100vh;height:100svh;max-width:none;border:0;border-radius:0;box-shadow:none;min-height:0;}
+    .topbar{height:66px;padding:0 24px;gap:14px;}
+    .icon-btn{width:48px;height:48px;border-radius:13px;}
+    .icon-btn svg{width:22px;height:22px;}
+    .tb-title span{font-size:11.5px;letter-spacing:.12em;}
+    .tb-title b{font-size:18px;}
+    .tb-count{width:62px;height:40px;font-size:14px;}
+
+    .home{padding:28px 34px 22px;max-width:1200px;margin:0 auto;width:100%;}
+    .brand{gap:9px;font-size:12px;}
+    .brand-mark{width:30px;height:30px;font-size:16px;border-radius:8px;}
+    .brand-tag{font-size:11px;padding:3px 10px;}
+    .home h1{font-size:clamp(38px,3.4vw,50px);margin:16px 0 10px;}
+    .home-sub{font-size:15px;line-height:1.62;max-width:640px;}
+    .home-progress{margin-top:16px;gap:14px;}
+    .progress-track{height:12px;border-width:2px;}
+    .progress-label{font-size:13px;}
+    .howto{margin-top:12px;font-size:12.5px;max-width:640px;}
+    .howto b{font-size:13px;}
+    .howto .ar{font-size:14px;}
+    .map{gap:14px;margin-top:14px;align-content:center;}
+    .station{min-height:112px;padding:12px 14px 11px;border-radius:14px;box-shadow:4px 4px 0 var(--ink);}
+    .station.wide{min-height:96px;}
+    .station:nth-child(even),.station:nth-child(even):active{transform:none;}
+    .st-no{font-size:11.5px;}
+    .st-title{font-size:19px;line-height:1.22;margin:2px 0 3px;}
+    .st-inv{font-size:12.5px;}
+    .st-mini{font-size:11.5px;margin-top:3px;}
+    .st-check{width:26px;height:26px;}
+    .st-check svg{width:15px;height:15px;}
+    .home-foot{font-size:12px;padding-top:10px;}
+    .link{font-size:12px;padding:6px 0;min-height:48px;display:inline-flex;align-items:center;}
+
+    .level-scroll{padding:20px 32px 6px;}
+    .mission-top{gap:12px;}
+    .kicker{font-size:12.5px;}
+    .rounds{gap:8px;}
+    .rounds i{width:11px;height:11px;border-width:2px;}
+    .mission h2{font-size:clamp(27px,2.6vw,36px);margin:6px 0 7px;}
+    .mission p{font-size:15.5px;line-height:1.65;}
+    .stage{margin-top:14px;}
+    .feedback{margin-top:16px;min-height:58px;padding:12px 16px;font-size:15px;line-height:1.6;border-radius:10px;border-left-width:5px;}
+    .actionbar{padding:12px 32px calc(20px + env(safe-area-inset-bottom,0px));}
+    .actionbar .btn{max-width:680px;margin:0 auto;display:block;}
+    .btn{font-size:17px;min-height:56px;padding:14px 20px;border-radius:14px;}
+    .viz{padding:16px 20px;border-radius:16px;}
+    .viz-lab{font-size:12px;margin-bottom:8px;}
+    .mini-lab{font-size:11.5px;margin:2px 0 4px;}
+    .eq{font-size:26px;}
+    .eq small{font-size:13px;}
+    .slab{max-height:min(52vh,560px);}
+    .readouts{gap:8px;margin-top:10px;}
+    .chip{font-size:13px;padding:5px 10px;border-radius:9px;}
+    .chip b{font-size:15px;}
+    .goal{font-size:14px;margin-top:10px;padding:9px 12px;line-height:1.55;}
+    .ctl{gap:12px;margin-top:12px;font-size:13px;}
+    .ctl input[type=range]{height:56px;touch-action:none;}
+    .ctl .val{min-width:74px;font-size:16px;}
+    input[type=range]::-webkit-slider-runnable-track{height:10px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:32px;margin-top:-12.5px;border:2px solid var(--ink);border-radius:8px;background:var(--yellow);box-shadow:0 2px 0 var(--ink);}
+    .segs{gap:10px;margin-top:12px;}
+    .seg{min-height:52px;font-size:14px;border-radius:11px;}
+    .badges{gap:8px;margin-top:10px;}
+    .badge2{font-size:12.5px;padding:4px 11px;}
+    .pairboard{gap:14px;margin-top:8px;}
+    .paircol{gap:10px;}
+    .plabel{font-size:12px;}
+    .pcard{min-height:58px;font-size:16px;border-radius:11px;}
+    .why-block{margin-top:14px;padding:11px 14px;}
+    .why-block span{font-size:10px;}
+    .why-block p{font-size:14px;}
+    .why-again{min-height:52px;font-size:13.5px;padding:8px 14px;}
+
+    .completion{max-width:480px;padding:26px 26px 22px;}
+    .comp-kicker{font-size:12px;}
+    .comp-badge{width:106px;height:106px;font-size:28px;}
+    .completion h2{font-size:29px;}
+    .completion .comp-body{font-size:15px;}
+    .takeaway span{font-size:10.5px;}
+    .takeaway p{font-size:14.5px;}
+    .modal-why span{font-size:10px;}
+    .modal-why p{font-size:13.5px;}
+    .completion .btn{min-height:54px;font-size:16px;}
+    .completion .btn+.btn{min-height:48px;font-size:14px;}
+  }
+
+  /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
+  @media (min-width:960px){
+    .home{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+    }
+    .brandline{grid-column:1/-1;grid-row:1;}
+    .home h1{grid-column:1;grid-row:2;}
+    .home-sub{grid-column:1;grid-row:3;}
+    .home-progress{grid-column:1;grid-row:4;}
+    .howto{grid-column:1;grid-row:5;}
+    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
+
+    .level-scroll{
+      display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
+      grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;
+      align-content:start;padding:24px 36px 8px;
+    }
+    .mission{grid-column:1;grid-row:1;align-self:start;}
+    .feedback{grid-column:1;grid-row:2;align-self:start;margin-top:0;}
+    .stage{grid-column:2;grid-row:1 / span 2;margin-top:0;align-self:start;min-width:0;}
+    .stage>.viz{width:100%;}
+    .slab{max-height:min(54vh,560px);}
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app"></div>
+    <div id="modalRoot"></div>
+  </div>
+<script>
+(function(){
+  "use strict";
+
+  const STORE_KEY = "math-inventor-station-30-v1";
+  const STATION = {
+    no:"30", short:"定积分", mark:"∫",
+    q:"把面积<br><em>装进一个式子</em>",
+    sub:"从 a 到 b 的一整片面积，可以写成一个带上下限的积分号。这一站，我们学会读它、算它，也用它量出平均值。",
+    howto:["圈定区间","切成矩形","读出数值"],
+    foot:"微积分线 5 / 9 · 无需联网"
+  };
+
+  const LEVELS = [
+    {id:"notation", no:"01", title:"给面积一个记号", tag:"∫ 的上下限", invention:"定积分记号", color:"#B8820A", badge:"∫", mini:"起点 a 在下面，终点 b 在上面"},
+    {id:"riemann", no:"02", title:"用矩形算积分", tag:"切细再相加", invention:"黎曼和", color:"#35658F", badge:"Σ", mini:"n 越大，矩形和越接近真值"},
+    {id:"rules", no:"03", title:"积分的三条规矩", tag:"拆、提、换", invention:"积分性质", color:"#D94F2B", badge:"=", mini:"线性、可加、换限变号"},
+    {id:"compute", no:"04", title:"算出一个数", tag:"从图形到数值", invention:"定积分计算", color:"#74548C", badge:"⅓", mini:"∫₀ᵇ x² dx = b³/3"},
+    {id:"average", no:"05", title:"平均值", tag:"面积 ÷ 宽度", invention:"积分平均值", color:"#1D7F70", badge:"x̄", mini:"把起伏抹平成一条水平线"}
+  ];
+
+  const COPY = {
+    notation:{title:"你给面积写出了记号", body:"∫ₐᵇ f(x) dx 读作“从 a 到 b 累积 f”。上下限一换，起点和终点就换；上下限反过来，面积还会变号。", take:"积分号上下的两个数，就是起点和终点。"},
+    riemann:{title:"你用矩形逼近了积分", body:"把区间切成 n 条，用每条上的一个高度乘宽度，再加起来。n 越大，矩形越细，和就越靠近曲线下的真实面积。", take:"切细、取样、相加，就是黎曼和。"},
+    rules:{title:"你摸清了积分的三条规矩", body:"常数可以提到积分号外，相邻区间可以拆开相加，上下限一交换就变号。这三条让积分可以拆着算。", take:"提常数、拆区间、换限变号。"},
+    compute:{title:"你算出了积分的具体数值", body:"∫₀³ x dx = 9/2，∫₀² x² dx = 8/3，∫₁³ (2x+1) dx = 10。图形下的面积，最后落成一个准确的数。", take:"积分不只是一片影子，它是一个数。"},
+    average:{title:"你用积分量出了平均值", body:"平均值 = 面积 ÷ 宽度。把曲线下的面积摊平成一个矩形，矩形的高度就是平均值。", take:"总累积除以总宽度，就是平均值。"}
+  };
+
+  const ROUNDS = {
+    notation:[
+      {title:"上下限写在哪里",
+       sub:"积分号 ∫ 的下面写起点 a，上面写终点 b。拖动两条竖线，阴影面积和记号里的数字会一起变。",
+       hint:"把 a 拖到 1、b 拖到 3，让区间正好是 [1, 3]。",
+       ok:"∫₁³ x dx 表示从 1 到 3 的累积。这块梯形面积是 (9 − 1) ÷ 2 = 4。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:186,P:16,xmin:0,xmax:4.2,ymin:0,ymax:4.3});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 186" role="img" aria-label="拖动上下限">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#B8820A" fill-opacity=".2"/>
+             ${curve(fr, x=>x, 0, 4.15, "#25211B", 2.4)}
+             <line id="la" stroke="#D94F2B" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <line id="lb" stroke="#35658F" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <g id="pts"></g>
+             <text x="${fr.X(3.35)}" y="${fr.Y(3.65)}" font-size="9" font-weight="800" fill="#4C453A">y = x</text>
+           </svg>
+           <div class="eq" id="expr"></div>
+           <div class="readouts">
+             <span class="chip">a <b id="av">1.2</b></span>
+             <span class="chip">b <b id="bv">2.7</b></span>
+             <span class="chip">面积 <b id="sv">3.11</b></span>
+           </div>
+           ${ctl("ra","a",0,4,0.1,1.2)}
+           ${ctl("rb","b",0,4,0.1,2.7)}
+           <div class="goal">把区间拖成 <b>a = 1、b = 3</b>。</div>`;
+         let a = 1.2, b = 2.7;
+         function draw(){
+           const lo = Math.min(a,b), hi = Math.max(a,b);
+           $("#shade").setAttribute("d", areaPath(fr, x=>x, lo, hi));
+           [[$("#la"),a,"#D94F2B"],[$("#lb"),b,"#35658F"]].forEach(([el,v,c])=>{
+             el.setAttribute("x1", fr.X(v)); el.setAttribute("y1", fr.Y(0));
+             el.setAttribute("x2", fr.X(v)); el.setAttribute("y2", fr.Y(fr.ymax));
+           });
+           $("#pts").innerHTML = point([fr.X(a),fr.Y(a)],"#D94F2B",5) + point([fr.X(b),fr.Y(b)],"#35658F",5);
+           const A = (b*b - a*a) / 2;
+           $("#expr").innerHTML = `∫<sub>${a.toFixed(1)}</sub><sup>${b.toFixed(1)}</sup> x dx = <b>${A.toFixed(2)}</b>`;
+           $("#av").textContent = a.toFixed(1);
+           $("#bv").textContent = b.toFixed(1);
+           $("#sv").textContent = A.toFixed(2);
+           if(Math.abs(a-1) <= 0.1 && Math.abs(b-3) <= 0.1) api.solve();
+         }
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(1)); draw(); });
+         onCtl("rb", v => { if(d.solved) return; b = v; setVal("rb", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 186, px => {
+           if(d.solved) return;
+           const x = Math.round(clamp(fr.invX(px), 0, 4) * 20) / 20;
+           if(Math.abs(x-a) <= Math.abs(x-b)) a = x; else b = x;
+           $("#ra").value = a; $("#rb").value = b;
+           setVal("ra", a.toFixed(1)); setVal("rb", b.toFixed(1));
+           draw();
+         });
+         draw();
+       }
+      },
+      {title:"面积要凑到 8",
+       sub:"起点固定在 0，只拖终点 b。阴影是一个三角形，面积等于 b² ÷ 2。",
+       hint:"把 b 拖到 4，看面积正好变成 8。",
+       ok:"b = 4 时，面积 4² ÷ 2 = 8。记作 ∫₀⁴ x dx = 8。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:4.3,ymin:0,ymax:4.3});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="调终点凑面积">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#B8820A" fill-opacity=".2"/>
+             ${curve(fr, x=>x, 0, 4.25, "#25211B", 2.4)}
+             <line id="lb" stroke="#35658F" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <g id="pts"></g>
+             <text x="${fr.X(3.4)}" y="${fr.Y(3.65)}" font-size="9" font-weight="800" fill="#4C453A">y = x</text>
+           </svg>
+           <div class="readouts">
+             <span class="chip">b <b id="bv">1.8</b></span>
+             <span class="chip">面积 <b id="sv">1.62</b></span>
+             <span class="chip hot">目标 <b>8.00</b></span>
+           </div>
+           ${ctl("rb","b",0,4.2,0.1,1.8)}
+           <div class="goal">把面积拖到 <b>8</b>，终点应该停在哪？</div>`;
+         let b = 1.8;
+         function draw(){
+           $("#shade").setAttribute("d", areaPath(fr, x=>x, 0, b));
+           $("#lb").setAttribute("x1", fr.X(b)); $("#lb").setAttribute("y1", fr.Y(0));
+           $("#lb").setAttribute("x2", fr.X(b)); $("#lb").setAttribute("y2", fr.Y(fr.ymax));
+           $("#pts").innerHTML = point([fr.X(b),fr.Y(b)],"#35658F",5);
+           const A = b*b/2;
+           $("#bv").textContent = b.toFixed(1);
+           $("#sv").textContent = A.toFixed(2);
+           if(Math.abs(A-8) < 0.3) api.solve();
+         }
+         onCtl("rb", v => { if(d.solved) return; b = v; setVal("rb", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 176, px => {
+           if(d.solved) return;
+           b = Math.round(clamp(fr.invX(px),0,4.2)*20)/20;
+           $("#rb").value = b; setVal("rb", b.toFixed(1)); draw();
+         });
+         draw();
+       }
+      },
+      {title:"上下限反过来会怎样",
+       sub:"把 a 拖到 b 的右边，面积会变成负数。再按“交换上下限”，看看积分号怎样把负号提出来。",
+       hint:"先把 a 拖到 3、b 拖到 1，看到负面积，再按交换。",
+       ok:"∫₃¹ x dx = −4，而 ∫₁³ x dx = 4。交换上下限，积分就变号：∫ₐᵇ = −∫ᵦᵃ。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:4.2,ymin:0,ymax:4.3});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="交换上下限">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#D94F2B" fill-opacity=".2"/>
+             ${curve(fr, x=>x, 0, 4.15, "#25211B", 2.4)}
+             <line id="la" stroke="#D94F2B" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <line id="lb" stroke="#35658F" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <g id="pts"></g>
+           </svg>
+           <div class="eq" id="expr"></div>
+           <div class="readouts">
+             <span class="chip">a <b id="av">1.0</b></span>
+             <span class="chip">b <b id="bv">3.0</b></span>
+             <span class="chip">面积 <b id="sv">4.00</b></span>
+           </div>
+           ${ctl("ra","a",0,4,0.1,1)}
+           ${ctl("rb","b",0,4,0.1,3)}
+           <div class="segs"><button class="seg" id="flip">交换上下限</button></div>
+           <div class="goal">先把 a 拖到 <b>3</b>、b 拖到 <b>1</b>，看到负面积后按交换。</div>`;
+         let a = 1, b = 3, sawNeg = false;
+         function draw(){
+           const lo = Math.min(a,b), hi = Math.max(a,b);
+           $("#shade").setAttribute("d", areaPath(fr, x=>x, lo, hi));
+           [[$("#la"),a,"#D94F2B"],[$("#lb"),b,"#35658F"]].forEach(([el,v])=>{
+             el.setAttribute("x1", fr.X(v)); el.setAttribute("y1", fr.Y(0));
+             el.setAttribute("x2", fr.X(v)); el.setAttribute("y2", fr.Y(fr.ymax));
+           });
+           $("#pts").innerHTML = point([fr.X(a),fr.Y(a)],"#D94F2B",5) + point([fr.X(b),fr.Y(b)],"#35658F",5);
+           const A = (b*b - a*a) / 2;
+           if(A < -0.2) sawNeg = true;
+           $("#expr").innerHTML = `∫<sub>${a.toFixed(1)}</sub><sup>${b.toFixed(1)}</sup> x dx = <b>${A.toFixed(2)}</b>`;
+           $("#av").textContent = a.toFixed(1);
+           $("#bv").textContent = b.toFixed(1);
+           $("#sv").textContent = A.toFixed(2);
+         }
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(1)); draw(); });
+         onCtl("rb", v => { if(d.solved) return; b = v; setVal("rb", v.toFixed(1)); draw(); });
+         $("#flip").addEventListener("click", () => {
+           if(d.solved) return;
+           if(!sawNeg){ api.note("先把 a 拖到 b 的右边，让面积变成负数，再来交换。"); return; }
+           const t = a; a = b; b = t;
+           $("#ra").value = a; $("#rb").value = b;
+           setVal("ra", a.toFixed(1)); setVal("rb", b.toFixed(1));
+           draw();
+           api.solve("负号被提到了积分号前面：∫ₐᵇ = −∫ᵦᵃ。交换上下限，面积变号，大小不变。");
+         });
+         draw();
+       }
+      }
+    ],
+    riemann:[
+      {title:"用矩形铺满曲线下面",
+       sub:"曲线 y = x² 下方从 0 到 1 的面积不好直接算。先切成 n 条小矩形，把它们的面积加起来。",
+       hint:"拖动滑块，让矩形越来越细，看和怎样靠近 0.333。",
+       ok:"n 越大，矩形越细，和越接近 1/3。切细再相加，就是积分的第一步。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:1,ymin:0,ymax:1.06});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="矩形逼近面积">
+             <g>${grid(fr)}</g>
+             <g id="bars"></g>
+             ${curve(fr, x=>x*x, 0, 1, "#35658F")}
+             <line x1="${fr.X(0)}" y1="${fr.Y(1/3)}" x2="${fr.X(1)}" y2="${fr.Y(1/3)}" stroke="#D94F2B" stroke-width="1.2" stroke-dasharray="5 4"/>
+           </svg>
+           <div class="readouts">
+             <span class="chip">条数 n <b id="nv">4</b></span>
+             <span class="chip">矩形和 <b id="sv">0.219</b></span>
+             <span class="chip hot">真值 <b>0.333</b></span>
+           </div>
+           ${ctl("rn","粗细",1,24,1,4)}
+           <div class="goal">把条数拖到 <b>16 条以上</b>，看矩形和怎样靠近 0.333。</div>`;
+         let n = 4;
+         function draw(){
+           $("#bars").innerHTML = rects(fr, x=>x*x, 0, 1, n, "left", "#35658F");
+           $("#nv").textContent = n;
+           $("#sv").textContent = riemann(x=>x*x, 0, 1, n, "left").toFixed(3);
+           if(n >= 16) api.solve();
+         }
+         onCtl("rn", v => { if(d.solved) return; n = v; setVal("rn", String(v)); draw(); });
+         draw();
+       }
+      },
+      {title:"左、右、中点，三种取法",
+       sub:"每条矩形的高度，可以取左端点、右端点或中点。三种都试一次，再把 n 调大。",
+       hint:"三种取法都点一次，并把条数拖到 12 条以上。",
+       ok:"取法不同，和也不同；但 n 越大，左和、右和、中点和都挤向同一个真值 1/3。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:166,P:16,xmin:0,xmax:1,ymin:0,ymax:1.06});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 166" role="img" aria-label="左右中点矩形">
+             <g>${grid(fr)}</g>
+             <g id="bars"></g>
+             ${curve(fr, x=>x*x, 0, 1, "#35658F")}
+           </svg>
+           <div class="segs">
+             <button class="seg on" id="mL">左端点</button>
+             <button class="seg" id="mR">右端点</button>
+             <button class="seg" id="mM">中点</button>
+           </div>
+           <div class="readouts">
+             <span class="chip">n <b id="nv">4</b></span>
+             <span class="chip">当前和 <b id="sv">0.219</b></span>
+             <span class="chip">左/右 <b id="lr">0.219 / 0.469</b></span>
+           </div>
+           ${ctl("rn","粗细",1,20,1,4)}
+           <div class="goal">三种取法都试一次，并把 n 调到 <b>12 条以上</b>。</div>`;
+         let n = 4, mode = "left";
+         const tried = {left:true, right:false, mid:false};
+         function draw(){
+           $("#bars").innerHTML = rects(fr, x=>x*x, 0, 1, n, mode, "#35658F");
+           $("#nv").textContent = n;
+           $("#sv").textContent = riemann(x=>x*x, 0, 1, n, mode).toFixed(3);
+           $("#lr").textContent = riemann(x=>x*x,0,1,n,"left").toFixed(3) + " / " + riemann(x=>x*x,0,1,n,"right").toFixed(3);
+           if(tried.left && tried.right && tried.mid && n >= 12) api.solve();
+         }
+         function setMode(m){
+           mode = m; tried[m] = true;
+           $("#mL").classList.toggle("on", m === "left");
+           $("#mR").classList.toggle("on", m === "right");
+           $("#mM").classList.toggle("on", m === "mid");
+           draw();
+         }
+         $("#mL").addEventListener("click", ()=>{ if(!d.solved) setMode("left"); });
+         $("#mR").addEventListener("click", ()=>{ if(!d.solved) setMode("right"); });
+         $("#mM").addEventListener("click", ()=>{ if(!d.solved) setMode("mid"); });
+         onCtl("rn", v => { if(d.solved) return; n = v; setVal("rn", String(v)); draw(); });
+         draw();
+       }
+      },
+      {title:"把误差压到 0.01 以下",
+       sub:"左端点和总比真值小一点。不断加密，直到“左端点和”与 1/3 的差小于 0.01。",
+       hint:"继续把 n 调大，观察误差一栏慢慢变小。",
+       ok:"当 n 足够大，左端点和与 1/3 的差距小于 0.01。继续加密，误差还会更小——这就是取极限。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:166,P:16,xmin:0,xmax:1,ymin:0,ymax:1.06});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 166" role="img" aria-label="误差越来越小">
+             <g>${grid(fr)}</g>
+             <g id="bars"></g>
+             ${curve(fr, x=>x*x, 0, 1, "#35658F")}
+           </svg>
+           <div class="readouts">
+             <span class="chip">n <b id="nv">4</b></span>
+             <span class="chip">左端点和 <b id="sv">0.219</b></span>
+             <span class="chip">误差 <b id="ev">0.115</b></span>
+           </div>
+           ${ctl("rn","粗细",1,80,1,4)}
+           <div class="goal">把误差压到 <b>0.01 以下</b>。</div>`;
+         let n = 4;
+         function draw(){
+           $("#bars").innerHTML = rects(fr, x=>x*x, 0, 1, n, "left", "#35658F");
+           const s = riemann(x=>x*x, 0, 1, n, "left");
+           const err = Math.abs(s - 1/3);
+           $("#nv").textContent = n;
+           $("#sv").textContent = s.toFixed(3);
+           $("#ev").textContent = err.toFixed(3);
+           if(err < 0.01) api.solve();
+         }
+         onCtl("rn", v => { if(d.solved) return; n = v; setVal("rn", String(v)); draw(); });
+         draw();
+       }
+      }
+    ],
+    rules:[
+      {title:"常数可以提出来",
+       sub:"把 f 放大 k 倍，曲线也抬高 k 倍，面积自然也是 k 倍：∫ k·f = k·∫ f。拖动 k 验证。",
+       hint:"把 k 拖到 3，比较两个积分值。",
+       ok:"∫₀² 3x dx = 3 × ∫₀² x dx = 3 × 2 = 6。常数可以提到积分号外面。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:2.2,ymin:0,ymax:6.6});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="常数倍积分">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#D94F2B" fill-opacity=".18"/>
+             ${curve(fr, x=>x, 0, 2.1, "#25211B", 2.2)}
+             <path id="kcurve" d="" fill="none" stroke="#D94F2B" stroke-width="2.6" stroke-linecap="round"/>
+             <text x="${fr.X(1.5)}" y="${fr.Y(1.2)}" font-size="9" font-weight="800" fill="#4C453A">y = x</text>
+             <text id="klab" x="${fr.X(1.0)}" y="${fr.Y(5.2)}" font-size="9" font-weight="800" fill="#D94F2B">y = 3x</text>
+           </svg>
+           <div class="readouts">
+             <span class="chip">k <b id="kv">1.5</b></span>
+             <span class="chip">∫ f <b>2.00</b></span>
+             <span class="chip">∫ kf <b id="sv">3.00</b></span>
+           </div>
+           ${ctl("rk","倍数 k",1,3,0.5,1.5)}
+           <div class="goal">把 k 调到 <b>3</b>，验证面积正好是 3 倍。</div>`;
+         let k = 1.5;
+         function draw(){
+           $("#shade").setAttribute("d", areaPath(fr, x=>k*x, 0, 2));
+           $("#kcurve").setAttribute("d", (()=>{
+             let s = "";
+             for(let i=0;i<=60;i++){ const x=2*i/60; s += (i?"L":"M") + fr.X(x).toFixed(1) + " " + fr.Y(k*x).toFixed(1); }
+             return s;
+           })());
+           $("#klab").textContent = `y = ${k}x`;
+           $("#klab").setAttribute("y", fr.Y(k*1.55) - 8);
+           $("#kv").textContent = k.toFixed(1);
+           $("#sv").textContent = (k*2).toFixed(2);
+           if(k >= 3) api.solve();
+         }
+         onCtl("rk", v => { if(d.solved) return; k = v; setVal("rk", v.toFixed(1)); draw(); });
+         draw();
+       }
+      },
+      {title:"拆成两段，再加起来",
+       sub:"从 0 到 4 的积分，可以在中间的 c 处拆开：∫₀⁴ = ∫₀ᶜ + ∫ᶜ⁴。拖动 c，看两段怎么此消彼长。",
+       hint:"把 c 拖到 3，两段面积都为正，总和一直是 8。",
+       ok:"不管 c 在哪，∫₀ᶜ x dx + ∫ᶜ⁴ x dx = 8。区间可以随便拆，和不变。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:4.2,ymin:0,ymax:4.3});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="积分区间可加">
+             <g>${grid(fr)}</g>
+             <g id="regions"></g>
+             ${curve(fr, x=>x, 0, 4.15, "#25211B", 2.4)}
+             <line id="cl" stroke="#74548C" stroke-width="2" stroke-dasharray="4 3"/>
+             <text x="${fr.X(3.55)}" y="${fr.Y(3.75)}" font-size="9" font-weight="800" fill="#4C453A">y = x</text>
+           </svg>
+           <div class="readouts">
+             <span class="chip">左边 <b id="lv">0.50</b></span>
+             <span class="chip">右边 <b id="rv">7.50</b></span>
+             <span class="chip hot">总和 <b>8.00</b></span>
+           </div>
+           ${ctl("rc","切点 c",0,4,0.1,0.3)}
+           <div class="goal">把切点拖到 <b>3</b>，观察两段各自多大、总和变不变。</div>`;
+         let c = 0.3;
+         function draw(){
+           const L = c*c/2, R = (16 - c*c)/2;
+           $("#regions").innerHTML =
+             `<path d="${areaPath(fr, x=>x, 0, c)}" fill="#1D7F70" fill-opacity=".24"/>` +
+             `<path d="${areaPath(fr, x=>x, c, 4)}" fill="#D94F2B" fill-opacity=".18"/>`;
+           $("#cl").setAttribute("x1", fr.X(c)); $("#cl").setAttribute("y1", fr.Y(0));
+           $("#cl").setAttribute("x2", fr.X(c)); $("#cl").setAttribute("y2", fr.Y(fr.ymax));
+           $("#lv").textContent = L.toFixed(2);
+           $("#rv").textContent = R.toFixed(2);
+           if(Math.abs(c-3) < 0.1) api.solve();
+         }
+         onCtl("rc", v => { if(d.solved) return; c = v; setVal("rc", v.toFixed(1)); draw(); });
+         draw();
+       }
+      },
+      {title:"交换上下限，提出负号",
+       sub:"∫₁² x dx = 1.5。把上下限交换成 ∫₂¹，同一个区域，积分值变成 −1.5。按一下按钮试试。",
+       hint:"按下“交换上下限”，看积分值和符号怎样变。",
+       ok:"∫₂¹ x dx = −∫₁² x dx = −1.5。换限只改符号，不改大小。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:3.2,ymin:0,ymax:3.3});
+         stage.innerHTML = `
+           <svg viewBox="0 0 300 176" role="img" aria-label="交换积分上下限">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#D94F2B" fill-opacity=".2"/>
+             ${curve(fr, x=>x, 0, 3.1, "#25211B", 2.4)}
+             <line id="la" stroke="#D94F2B" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <line id="lb" stroke="#35658F" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <text x="${fr.X(2.45)}" y="${fr.Y(2.8)}" font-size="9" font-weight="800" fill="#4C453A">y = x</text>
+           </svg>
+           <div class="eq" id="expr">∫<sub>1</sub><sup>2</sup> x dx = <b>1.50</b></div>
+           <div class="segs"><button class="seg" id="flip">交换上下限</button></div>
+           <div class="goal">按一次交换，把 <b>∫₁²</b> 变成 <b>∫₂¹</b>。</div>`;
+         let a = 1, b = 2;
+         function draw(){
+           $("#shade").setAttribute("d", areaPath(fr, x=>x, Math.min(a,b), Math.max(a,b)));
+           [[$("#la"),a,"#D94F2B"],[$("#lb"),b,"#35658F"]].forEach(([el,v])=>{
+             el.setAttribute("x1", fr.X(v)); el.setAttribute("y1", fr.Y(0));
+             el.setAttribute("x2", fr.X(v)); el.setAttribute("y2", fr.Y(fr.ymax));
+           });
+           const A = (b*b - a*a)/2;
+           $("#expr").innerHTML = `∫<sub>${a}</sub><sup>${b}</sup> x dx = <b>${A.toFixed(2)}</b>`;
+         }
+         $("#flip").addEventListener("click", () => {
+           if(d.solved) return;
+           const t = a; a = b; b = t;
+           draw();
+           api.solve("把上下限一换，值从 1.5 变成 −1.5。∫ₐᵇ = −∫ᵦᵃ。");
+         });
+         draw();
+       }
+      }
+    ],
+    compute:[
+      {title:"∫₀ᵇ x dx 的数值",
+       sub:"f(x) = x 时，从 0 到 b 的三角形面积是 b²/2。拖动 b，读一读这个数。",
+       hint:"拖动 b，让面积读数靠近目标值。",
+       ok:"面积凑到目标值时，b 的位置就是答案：∫₀ᵇ x dx = b²/2。",
+       build(stage, d, api){
+         const T = VAR.computeA;
+         const fr = frame({W:300,H:166,P:16,xmin:0,xmax:4.4,ymin:0,ymax:4.4});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 166" role="img" aria-label="算 x 的积分">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#74548C" fill-opacity=".2"/>
+             ${curve(fr, x=>x, 0, 4.3, "#25211B", 2.4)}
+             <line id="lb" stroke="#74548C" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="eq">∫<sub>0</sub><sup id="ub">1.5</sup> x dx = <b id="sv">1.13</b></div>
+           <div class="readouts">
+             <span class="chip">b <b id="bv">1.5</b></span>
+             <span class="chip hot">目标 <b>${T.toFixed(2)}</b></span>
+           </div>
+           ${ctl("rb","b",0,4.3,0.1,1.5)}
+           <div class="goal">把面积调到 <b>${T.toFixed(2)}</b>，b 停在哪？</div>`;
+         let b = 1.5;
+         function draw(){
+           $("#shade").setAttribute("d", areaPath(fr, x=>x, 0, b));
+           $("#lb").setAttribute("x1", fr.X(b)); $("#lb").setAttribute("y1", fr.Y(0));
+           $("#lb").setAttribute("x2", fr.X(b)); $("#lb").setAttribute("y2", fr.Y(fr.ymax));
+           $("#ppt").innerHTML = point([fr.X(b),fr.Y(b)],"#74548C",5);
+           const A = b*b/2;
+           $("#ub").textContent = b.toFixed(1);
+           $("#bv").textContent = b.toFixed(1);
+           $("#sv").textContent = A.toFixed(2);
+           if(Math.abs(A-T) < 0.25) api.solve();
+         }
+         onCtl("rb", v => { if(d.solved) return; b = v; setVal("rb", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 166, px => {
+           if(d.solved) return;
+           b = Math.round(clamp(fr.invX(px),0,4.3)*20)/20;
+           $("#rb").value = b; setVal("rb", b.toFixed(1)); draw();
+         });
+         draw();
+       }
+      },
+      {title:"∫₀ᵇ x² dx = b³/3",
+       sub:"x² 的积分不再是三角形，但结果依旧是一个干净的数：b 的三次方除以 3。",
+       hint:"把 b 拖到 2，面积是 8/3 ≈ 2.67。",
+       ok:"b = 2 时，∫₀² x² dx = 2³/3 = 8/3 ≈ 2.67。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:3.3,ymin:0,ymax:3.4});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="算 x 平方的积分">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#74548C" fill-opacity=".2"/>
+             ${curve(fr, x=>x*x, 0, 3.2, "#25211B", 2.4)}
+             <line id="lb" stroke="#74548C" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="eq">∫<sub>0</sub><sup id="ub">1.5</sup> x² dx = <b id="sv">1.13</b></div>
+           <div class="readouts">
+             <span class="chip">b <b id="bv">1.5</b></span>
+             <span class="chip hot">目标 <b>8/3 ≈ 2.67</b></span>
+           </div>
+           ${ctl("rb","b",0,3.2,0.1,1.5)}
+           <div class="goal">把 b 调到 <b>2</b>，让积分等于 8/3。</div>`;
+         let b = 1.5;
+         function draw(){
+           $("#shade").setAttribute("d", areaPath(fr, x=>x*x, 0, b));
+           $("#lb").setAttribute("x1", fr.X(b)); $("#lb").setAttribute("y1", fr.Y(0));
+           $("#lb").setAttribute("x2", fr.X(b)); $("#lb").setAttribute("y2", fr.Y(fr.ymax));
+           $("#ppt").innerHTML = point([fr.X(b),fr.Y(b*b)],"#74548C",5);
+           const A = b*b*b/3;
+           $("#ub").textContent = b.toFixed(1);
+           $("#bv").textContent = b.toFixed(1);
+           $("#sv").textContent = A.toFixed(2);
+           if(Math.abs(b-2) < 0.06) api.solve();
+         }
+         onCtl("rb", v => { if(d.solved) return; b = v; setVal("rb", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 176, px => {
+           if(d.solved) return;
+           b = Math.round(clamp(fr.invX(px),0,3.2)*20)/20;
+           $("#rb").value = b; setVal("rb", b.toFixed(1)); draw();
+         });
+         draw();
+       }
+      },
+      {title:"带上下限的 2x + 1",
+       sub:"∫ₐᵇ (2x + 1) dx 等于多少？先拖对上下限，再用图形读面积。目标是从 1 到 3。",
+       hint:"把 a 拖到 1、b 拖到 3，面积是 10。",
+       ok:"∫₁³ (2x+1) dx = (9+3) − (1+1) = 10。上下限都要参与计算。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:4.2,ymin:0,ymax:9});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="带上下限的积分">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#74548C" fill-opacity=".2"/>
+             ${curve(fr, x=>2*x+1, 0, 4.1, "#25211B", 2.4)}
+             <line id="la" stroke="#74548C" stroke-width="1.8" stroke-dasharray="4 3"/>
+             <line id="lb" stroke="#35658F" stroke-width="1.8" stroke-dasharray="4 3"/>
+           </svg>
+           <div class="eq" id="expr"></div>
+           <div class="readouts">
+             <span class="chip">a <b id="av">0.5</b></span>
+             <span class="chip">b <b id="bv">2.5</b></span>
+             <span class="chip hot">目标 <b>10.00</b></span>
+           </div>
+           ${ctl("ra","a",0,2,0.1,0.5)}
+           ${ctl("rb","b",2,4,0.1,2.5)}
+           <div class="goal">把区间拖成 <b>a = 1、b = 3</b>。</div>`;
+         let a = 0.5, b = 2.5;
+         function draw(){
+           $("#shade").setAttribute("d", areaPath(fr, x=>2*x+1, a, b));
+           [[$("#la"),a,"#74548C"],[$("#lb"),b,"#35658F"]].forEach(([el,v])=>{
+             el.setAttribute("x1", fr.X(v)); el.setAttribute("y1", fr.Y(0));
+             el.setAttribute("x2", fr.X(v)); el.setAttribute("y2", fr.Y(fr.ymax));
+           });
+           const A = (b*b+b) - (a*a+a);
+           $("#expr").innerHTML = `∫<sub>${a.toFixed(1)}</sub><sup>${b.toFixed(1)}</sup> (2x+1) dx = <b>${A.toFixed(2)}</b>`;
+           $("#av").textContent = a.toFixed(1);
+           $("#bv").textContent = b.toFixed(1);
+           if(Math.abs(a-1) < 0.08 && Math.abs(b-3) < 0.08) api.solve();
+         }
+         onCtl("ra", v => { if(d.solved) return; a = v; setVal("ra", v.toFixed(1)); draw(); });
+         onCtl("rb", v => { if(d.solved) return; b = v; setVal("rb", v.toFixed(1)); draw(); });
+         draw();
+       }
+      }
+    ],
+    average:[
+      {title:"把面积摊平",
+       sub:"从 0 到 b，曲线 y = x 下的面积除以宽度 b，就是平均值。拖动 b 看看平均线停在哪。",
+       hint:"把 b 拖到 4，看看平均线的高度。",
+       ok:"∫₀⁴ x dx = 8，宽度 4，平均值 = 8 ÷ 4 = 2。平均线正好在中间高度。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:166,P:16,xmin:0,xmax:4.2,ymin:0,ymax:4.3});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 166" role="img" aria-label="平均值就是摊平的高度">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#1D7F70" fill-opacity=".18"/>
+             ${curve(fr, x=>x, 0, 4.15, "#25211B", 2.4)}
+             <line id="avgline" stroke="#D94F2B" stroke-width="2.2" stroke-dasharray="6 4"/>
+             <line id="lb" stroke="#35658F" stroke-width="1.6" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">b <b id="bv">2.0</b></span>
+             <span class="chip">面积 <b id="sv">2.00</b></span>
+             <span class="chip hot">平均值 <b id="mv">1.00</b></span>
+           </div>
+           ${ctl("rb","b",0.5,4,0.1,2)}
+           <div class="goal">把 b 拖到 <b>4</b>，读出平均高度。</div>`;
+         let b = 2;
+         function draw(){
+           $("#shade").setAttribute("d", areaPath(fr, x=>x, 0, b));
+           const A = b*b/2, avg = A/b;
+           $("#avgline").setAttribute("x1", fr.X(0)); $("#avgline").setAttribute("y1", fr.Y(avg));
+           $("#avgline").setAttribute("x2", fr.X(b)); $("#avgline").setAttribute("y2", fr.Y(avg));
+           $("#lb").setAttribute("x1", fr.X(b)); $("#lb").setAttribute("y1", fr.Y(0));
+           $("#lb").setAttribute("x2", fr.X(b)); $("#lb").setAttribute("y2", fr.Y(fr.ymax));
+           $("#ppt").innerHTML = point([fr.X(b),fr.Y(b)],"#35658F",5);
+           $("#bv").textContent = b.toFixed(1);
+           $("#sv").textContent = A.toFixed(2);
+           $("#mv").textContent = avg.toFixed(2);
+           if(b >= 3.9) api.solve();
+         }
+         onCtl("rb", v => { if(d.solved) return; b = v; setVal("rb", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 166, px => {
+           if(d.solved) return;
+           b = Math.round(clamp(fr.invX(px),0.5,4)*20)/20;
+           $("#rb").value = b; setVal("rb", b.toFixed(1)); draw();
+         });
+         draw();
+       }
+      },
+      {title:"让矩形和曲线面积相等",
+       sub:"把一条水平线拖上拖下。当水平线下的矩形面积，等于曲线下的面积时，这条线的高度就是平均值。",
+       hint:"把水平线拖到 y = 3，曲线下面积是 9，矩形也是 3 × 3 = 9。",
+       ok:"曲线下面积 9，宽度 3，平均值 = 3。水平线停在 3 时，两块面积正好相等。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:3.2,ymin:0,ymax:9.4});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="拖动平均线">
+             <g>${grid(fr)}</g>
+             <path d="${areaPath(fr, x=>x*x, 0, 3)}" fill="#1D7F70" fill-opacity=".16"/>
+             <rect id="rect" x="${fr.X(0)}" y="${fr.Y(3)}" width="${fr.X(3)-fr.X(0)}" height="${fr.Y(0)-fr.Y(3)}" fill="#D94F2B" fill-opacity=".14" stroke="#D94F2B" stroke-width="1.2" stroke-dasharray="5 4"/>
+             ${curve(fr, x=>x*x, 0, 3, "#25211B", 2.4)}
+             <line id="avgline" stroke="#D94F2B" stroke-width="2.4"/>
+             <text id="mlab" font-size="9" font-weight="800" fill="#D94F2B">y = 3</text>
+           </svg>
+           <div class="readouts">
+             <span class="chip">曲线面积 <b>9.00</b></span>
+             <span class="chip">矩形面积 <b id="rv">9.00</b></span>
+             <span class="chip hot">平均高度 <b id="mv">3.00</b></span>
+           </div>
+           ${ctl("rm","平均线",0,9,0.1,5)}
+           <div class="goal">把水平线拖到两块面积相等的位置。</div>`;
+         let m = 5;
+         function draw(){
+           $("#rect").setAttribute("y", fr.Y(m));
+           $("#rect").setAttribute("height", Math.max(0, fr.Y(0)-fr.Y(m)));
+           $("#avgline").setAttribute("x1", fr.X(0)); $("#avgline").setAttribute("y1", fr.Y(m));
+           $("#avgline").setAttribute("x2", fr.X(3)); $("#avgline").setAttribute("y2", fr.Y(m));
+           $("#mlab").setAttribute("x", fr.X(1.9)); $("#mlab").setAttribute("y", fr.Y(m)-7);
+           $("#mlab").textContent = "y = " + m.toFixed(1);
+           $("#rv").textContent = (3*m).toFixed(2);
+           $("#mv").textContent = m.toFixed(2);
+           if(Math.abs(m-3) < 0.12) api.solve();
+         }
+         onCtl("rm", v => { if(d.solved) return; m = v; setVal("rm", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 176, (px,py) => {
+           if(d.solved) return;
+           const y = fr.ymin + (fr.H - fr.P - py) / (fr.H - 2*fr.P) * (fr.ymax - fr.ymin);
+           m = Math.round(clamp(y,0,9)*10)/10;
+           $("#rm").value = m; setVal("rm", m.toFixed(1)); draw();
+         });
+         draw();
+       }
+      },
+      {title:"平均速度",
+       sub:"速度 v = t²（米/秒）越来越快。从 0 到 b 的平均速度 = 总路程 ÷ 时间。拖到 b = 3。",
+       hint:"把 b 拖到 3，总路程 9 米，时间 3 秒，平均 3 米/秒。",
+       ok:"总路程 ∫₀³ t² dt = 9 米，时间 3 秒，平均速度 9 ÷ 3 = 3 米/秒。",
+       build(stage, d, api){
+         const fr = frame({W:300,H:176,P:16,xmin:0,xmax:3.3,ymin:0,ymax:9.4});
+         stage.innerHTML = `
+           <svg id="lab" class="slab" viewBox="0 0 300 176" role="img" aria-label="平均速度">
+             <g>${grid(fr)}</g>
+             <path id="shade" fill="#1D7F70" fill-opacity=".18"/>
+             ${curve(fr, x=>x*x, 0, 3.2, "#25211B", 2.4)}
+             <line id="avgline" stroke="#D94F2B" stroke-width="2.2" stroke-dasharray="6 4"/>
+             <line id="lb" stroke="#35658F" stroke-width="1.6" stroke-dasharray="4 3"/>
+             <g id="ppt"></g>
+           </svg>
+           <div class="readouts">
+             <span class="chip">b <b id="bv">1.5</b> s</span>
+             <span class="chip">路程 <b id="sv">1.13</b> m</span>
+             <span class="chip hot">平均 <b id="mv">0.75</b> m/s</span>
+           </div>
+           ${ctl("rb","时间 b",1,3.2,0.05,1.5)}
+           <div class="goal">把 b 拖到 <b>3 秒</b>，读出平均速度。</div>`;
+         let b = 1.5;
+         function draw(){
+           $("#shade").setAttribute("d", areaPath(fr, x=>x*x, 0, b));
+           const A = b*b*b/3, avg = A/b;
+           $("#avgline").setAttribute("x1", fr.X(0)); $("#avgline").setAttribute("y1", fr.Y(avg));
+           $("#avgline").setAttribute("x2", fr.X(b)); $("#avgline").setAttribute("y2", fr.Y(avg));
+           $("#lb").setAttribute("x1", fr.X(b)); $("#lb").setAttribute("y1", fr.Y(0));
+           $("#lb").setAttribute("x2", fr.X(b)); $("#lb").setAttribute("y2", fr.Y(fr.ymax));
+           $("#ppt").innerHTML = point([fr.X(b),fr.Y(b*b)],"#35658F",5);
+           $("#bv").textContent = b.toFixed(1);
+           $("#sv").textContent = A.toFixed(2);
+           $("#mv").textContent = avg.toFixed(2);
+           if(Math.abs(b-3) < 0.06) api.solve();
+         }
+         onCtl("rb", v => { if(d.solved) return; b = v; setVal("rb", v.toFixed(1)); draw(); });
+         bindDrag($("#lab"), 300, 176, px => {
+           if(d.solved) return;
+           b = Math.round(clamp(fr.invX(px),1,3.2)*20)/20;
+           $("#rb").value = b; setVal("rb", b.toFixed(1)); draw();
+         });
+         draw();
+       }
+      }
+    ]
+  };
+
+  const state = {completed:new Set(), current:null, round:0, data:{}};
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const app = $("#app");
+  const modalRoot = $("#modalRoot");
+  const fmt = (v, n=2) => Number(v).toFixed(n);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(arr.filter(id => LEVELS.some(l => l.id === id)));
+    }catch(e){ return new Set(); }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(state.completed))); }catch(e){}
+  }
+  state.completed = loadProgress();
+
+  const BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L10 17L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const levelById = id => LEVELS.find(l => l.id === id);
+
+  function frame(o){
+    const W = o.W || 300, H = o.H || 200, P = o.P == null ? 16 : o.P;
+    const xmin=o.xmin, xmax=o.xmax, ymin=o.ymin, ymax=o.ymax;
+    const X = x => P + (x - xmin) / (xmax - xmin) * (W - 2*P);
+    const Y = y => H - P - (y - ymin) / (ymax - ymin) * (H - 2*P);
+    const invX = px => xmin + (px - P) / (W - 2*P) * (xmax - xmin);
+    return {W,H,P,xmin,xmax,ymin,ymax,X,Y,invX};
+  }
+  function grid(fr){
+    let g = "";
+    const sx = fr.stepX || 1, sy = fr.stepY || 1;
+    for(let x = Math.ceil(fr.xmin/sx)*sx; x <= fr.xmax + 1e-9; x += sx){
+      g += `<line x1="${fr.X(x).toFixed(1)}" y1="${fr.Y(fr.ymin).toFixed(1)}" x2="${fr.X(x).toFixed(1)}" y2="${fr.Y(fr.ymax).toFixed(1)}" stroke="rgba(37,33,27,.085)" stroke-width="1"/>`;
+    }
+    for(let y = Math.ceil(fr.ymin/sy)*sy; y <= fr.ymax + 1e-9; y += sy){
+      g += `<line x1="${fr.X(fr.xmin).toFixed(1)}" y1="${fr.Y(y).toFixed(1)}" x2="${fr.X(fr.xmax).toFixed(1)}" y2="${fr.Y(y).toFixed(1)}" stroke="rgba(37,33,27,.085)" stroke-width="1"/>`;
+    }
+    if(fr.ymin <= 0 && fr.ymax >= 0){
+      const y0 = fr.Y(0);
+      g += `<line x1="${fr.X(fr.xmin)}" y1="${y0}" x2="${fr.X(fr.xmax)}" y2="${y0}" stroke="#25211B" stroke-width="1.6"/>`;
+    }
+    if(fr.xmin <= 0 && fr.xmax >= 0){
+      const x0 = fr.X(0);
+      g += `<line x1="${x0}" y1="${fr.Y(fr.ymin)}" x2="${x0}" y2="${fr.Y(fr.ymax)}" stroke="#25211B" stroke-width="1.6"/>`;
+    }
+    return g;
+  }
+  function curve(fr, f, x0, x1, color, w){
+    let d = "";
+    const n = 140;
+    for(let i = 0; i <= n; i++){
+      const x = x0 + (x1 - x0) * i / n;
+      d += (i ? "L" : "M") + fr.X(x).toFixed(1) + " " + fr.Y(f(x)).toFixed(1);
+    }
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w||2.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function areaPath(fr, f, a, b){
+    let d = `M${fr.X(a).toFixed(1)} ${fr.Y(0).toFixed(1)}`;
+    const n = 90;
+    for(let i = 0; i <= n; i++){
+      const x = a + (b - a) * i / n;
+      d += ` L${fr.X(x).toFixed(1)} ${fr.Y(f(x)).toFixed(1)}`;
+    }
+    d += ` L${fr.X(b).toFixed(1)} ${fr.Y(0).toFixed(1)} Z`;
+    return d;
+  }
+  function rects(fr, f, a, b, n, mode, color){
+    let s = "";
+    const dx = (b - a) / n;
+    for(let k = 0; k < n; k++){
+      const x0 = a + k * dx, x1 = x0 + dx;
+      const xs = mode === "right" ? x1 : (mode === "mid" ? (x0 + x1) / 2 : x0);
+      const y = f(xs);
+      const top = fr.Y(Math.max(0, y)), base = fr.Y(0);
+      s += `<rect x="${fr.X(x0).toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(0.6, fr.X(x1)-fr.X(x0)).toFixed(1)}" height="${Math.abs(base-top).toFixed(1)}" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width=".6"/>`;
+    }
+    return s;
+  }
+  function riemann(f, a, b, n, mode){
+    let s = 0;
+    const dx = (b - a) / n;
+    for(let k = 0; k < n; k++){
+      const x0 = a + k * dx, x1 = x0 + dx;
+      const xs = mode === "right" ? x1 : (mode === "mid" ? (x0 + x1) / 2 : x0);
+      s += f(xs) * dx;
+    }
+    return s;
+  }
+  function bindDrag(svg, W, H, onMove){
+    let on = false;
+    const go = e => {
+      const r = svg.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width * W;
+      const py = (e.clientY - r.top) / r.height * H;
+      onMove(px, py);
+    };
+    svg.addEventListener("pointerdown", e => {
+      on = true;
+      try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+      go(e); e.preventDefault();
+    });
+    svg.addEventListener("pointermove", e => { if(on) go(e); });
+    svg.addEventListener("pointerup", () => { on = false; });
+    svg.addEventListener("pointercancel", () => { on = false; });
+  }
+  function point(p, color, r){
+    r = r || 6;
+    return `<circle cx="${p[0]}" cy="${p[1]}" r="${r+5}" fill="${color}" opacity=".15"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${color}" stroke="#25211B" stroke-width="2"/>`;
+  }
+  function ctl(id, label, min, max, step, val, unit){
+    return `<div class="ctl"><span>${label}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><span class="val" id="${id}v">${val}${unit||""}</span></div>`;
+  }
+  function onCtl(id, fn){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener("input", e => fn(Number(e.target.value)));
+  }
+  function setVal(id, text){
+    const el = document.getElementById(id + "v");
+    if(el) el.textContent = text;
+  }
+
+  function renderHome(){
+    state.current = null;
+    app.innerHTML = `
+      <div class="home screen-enter">
+        <div class="brandline">
+          <div class="brand"><span class="brand-mark">${STATION.mark}</span> 数学发明家 / 微积分线</div>
+          <span class="brand-tag">第 ${STATION.no} 站 · 5 关</span>
+        </div>
+        <h1>${STATION.q}</h1>
+        <p class="home-sub">${STATION.sub}</p>
+        <div class="home-progress">
+          <div class="progress-track"><div class="progress-fill" style="width:${state.completed.size / LEVELS.length * 100}%"></div></div>
+          <span class="progress-label">已发明 ${state.completed.size} / ${LEVELS.length}</span>
+        </div>
+        <div class="howto">
+          <span><b>1</b>${STATION.howto[0]}</span><span class="ar">→</span>
+          <span><b>2</b>${STATION.howto[1]}</span><span class="ar">→</span>
+          <span><b>3</b>${STATION.howto[2]}</span>
+        </div>
+        <div class="map">
+          ${LEVELS.map((lv,i) => `
+            <button class="station ${state.completed.has(lv.id) ? "done" : ""} ${i === 4 ? "wide" : ""}" data-id="${lv.id}" style="--sc:${lv.color}" aria-label="打开第 ${lv.no} 关 ${lv.title}">
+              <div class="st-top">
+                <span class="st-no">第 ${lv.no} 关</span>
+                <span class="st-check ${state.completed.has(lv.id) ? "" : "hollow"}">${state.completed.has(lv.id) ? CHECK_ICON : ""}</span>
+              </div>
+              <div>
+                <div class="st-title">${lv.title}</div>
+                <div class="st-inv">发明：<b>${lv.invention}</b></div>
+                <div class="st-mini">${lv.mini}</div>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+        <div class="home-foot">
+          <span>${STATION.foot}</span>
+          <button class="link" id="resetBtn">重置记录</button>
+        </div>
+      </div>`;
+
+    $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    $("#resetBtn").addEventListener("click", () => {
+      if(state.completed.size && window.confirm("清空这一站的发明记录，重新开始？")){
+        state.completed.clear(); saveProgress(); renderHome();
+      }
+    });
+  }
+
+  function shell(lv, opts){
+    const total = ROUNDS[lv.id].length;
+    const rounds = Array.from({length:total}, (_,i) => `<i class="${i < state.round ? "on" : (i === state.round ? "on now" : "")}"></i>`).join("");
+    return `
+      <div class="level screen-enter" style="--accent:${lv.color}">
+        <div class="topbar">
+          <button class="icon-btn" id="backBtn" aria-label="返回地图">${BACK_ICON}</button>
+          <div class="tb-title"><span>${STATION.short} · 第 ${lv.no} / 05 关</span><b>${lv.title}</b></div>
+          <div class="tb-count">${state.completed.size}/5</div>
+        </div>
+        <div class="level-scroll">
+          <div class="mission">
+            <div class="mission-top">
+              <span class="kicker">${lv.tag}</span>
+              <div class="rounds" aria-hidden="true">${rounds}</div>
+            </div>
+            <h2>${opts.title}</h2>
+            <p>${opts.sub}</p>
+          </div>
+          <div class="stage"><div class="viz" id="stageInner">${opts.stage || ""}</div></div>
+          <div class="feedback ${opts.cls || ""}" id="feedback" aria-live="polite">${opts.feedback}</div>
+        </div>
+        <div class="actionbar">${opts.action}</div>
+      </div>`;
+  }
+  function bindBack(){
+    const b = $("#backBtn");
+    if(b) b.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+  function openLevel(id){
+    const lv = levelById(id);
+    if(!lv) return;
+    state.current = id; state.round = 0; state.data = {};
+    renderLevel();
+  }
+  function nextLevelId(id){
+    const i = LEVELS.findIndex(l => l.id === id);
+    return (i >= 0 && i < LEVELS.length - 1) ? LEVELS[i+1].id : null;
+  }
+  function completeLevel(id){
+    const lv = levelById(id);
+    state.completed.add(id); saveProgress(); renderHome(); showCompletion(lv);
+  }
+  function setFeedback(html, cls){
+    const f = $("#feedback");
+    if(!f) return;
+    f.innerHTML = html;
+    f.className = "feedback" + (cls ? " " + cls : "");
+  }
+
+  function renderLevel(){
+    const lv = levelById(state.current);
+    if(!lv){ renderHome(); return; }
+    const list = ROUNDS[lv.id];
+    const r = list[state.round];
+    const d = state.data;
+    if(d.roundKey !== state.round){
+      d.roundKey = state.round; d.solved = false;
+    }
+    const solved = d.solved;
+    app.innerHTML = shell(lv, {
+      title:r.title,
+      sub:r.sub,
+      stage:"",
+      feedback:solved ? `<b>明白了。</b>${r.ok}` : r.hint,
+      cls:solved ? "good" : "",
+      action:`<button class="btn primary" id="mainBtn" ${solved ? "" : "disabled"}>${solved ? (state.round === list.length-1 ? "完成这一关 →" : "继续 →") : "动手试试"}</button>`
+    });
+    bindBack();
+    const main = $("#mainBtn");
+    main.onclick = () => {
+      if(!d.solved) return;
+      if(state.round >= list.length - 1) completeLevel(lv.id);
+      else { state.round++; renderLevel(); }
+    };
+    const api = {
+      solve(msg){
+        if(d.solved) return;
+        d.solved = true;
+        setFeedback(`<b>明白了。</b>${msg || r.ok}`, "good");
+        main.disabled = false;
+        main.textContent = state.round === list.length - 1 ? "完成这一关 →" : "继续 →";
+        const sc = $(".level-scroll");
+        if(sc) sc.scrollTo({top:sc.scrollHeight, behavior:"smooth"});
+      },
+      note(msg, cls){ if(!d.solved) setFeedback(msg, cls || "warn"); }
+    };
+    r.build($("#stageInner"), d, api);
+  }
+
+  function showCompletion(lv){
+    const copy = COPY[lv.id];
+    const next = nextLevelId(lv.id);
+    const allDone = state.completed.size === LEVELS.length;
+    const colors = ["#1D7F70","#35658F","#D94F2B","#74548C","#4C7A43"];
+    const confetti = Array.from({length:16}, (_,i) => {
+      const left = Math.random() * 92 + 3;
+      const delay = Math.random() * .5;
+      const dur = 1.2 + Math.random() * .8;
+      const bg = colors[i % colors.length];
+      return `<i style="left:${left}%;--dur:${dur}s;animation-delay:${delay}s;background:${bg};transform:rotate(${Math.random()*180}deg)"></i>`;
+    }).join("");
+    modalRoot.innerHTML = `
+      <div class="overlay" id="overlay">
+        <div class="confetti">${confetti}</div>
+        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+          <div class="comp-kicker">${allDone ? "5 / 5 · 整站完成" : "这一关完成 · " + lv.no + " / 05"}</div>
+          <div class="comp-badge" id="compBadge"></div>
+          <h2>${copy.title}</h2>
+          <p class="comp-body">${copy.body}</p>
+          <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
+          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到" + STATION.short + "站"}</button>
+          ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+        </div>
+      </div>`;
+    const cbadge = $("#compBadge");
+    if(cbadge) cbadge.textContent = lv.badge;
+    requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
+    $("#compNext").addEventListener("click", () => {
+      modalRoot.innerHTML = "";
+      if(next) openLevel(next); else renderHome();
+    });
+    const hb = $("#compHome");
+    if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+  }
+
+
+  /* ---------- 这说明什么 · 再来一次 ---------- */
+  const VAR = {"computeA":4.5};
+  const WHY = {"notation": "积分号上下的两个数，就是起点和终点；交换它们，面积就变号。", "riemann": "切得越细，矩形和越贴近曲线下的真实面积。", "rules": "常数能提出来、区间能拆开、换限要变号，积分才有这么好算。", "compute": "曲线下的面积，最后能算成一个干净的数。", "average": "总累积除以总宽度，就是平均值。"};
+  const REROLL = { compute: () => { const o = [3, 4.5, 6].filter(v => v !== VAR.computeA); VAR.computeA = o[Math.floor(Math.random() * o.length)]; } };
+
+  let lastCompletedId = null;
+  const __origCompleteLevel = completeLevel;
+  completeLevel = function(id){ lastCompletedId = id; return __origCompleteLevel(id); };
+
+  function whyBlockHTML(id){
+    const why = WHY[id];
+    if(!why) return "";
+    const canAgain = !!REROLL[id];
+    return `<div class="why-block"><span>这说明什么</span><p>${why}</p><button type="button" class="why-again" data-again="${id}">${canAgain ? "换个数字再来一次" : "再玩一次"}</button></div>`;
+  }
+  function tryInsertWhy(){
+    const fb = document.querySelector("#feedback.good");
+    const host = document.querySelector(".level");
+    if(!fb || !host || host.querySelector(".why-block")) return;
+    const id = state.current;
+    if(!id) return;
+    const html = whyBlockHTML(id);
+    if(html) fb.insertAdjacentHTML("afterend", html);
+  }
+  function tryInsertModalWhy(){
+    const comp = modalRoot.querySelector(".completion");
+    if(!comp || comp.querySelector(".modal-why")) return;
+    const id = lastCompletedId;
+    const why = id && WHY[id];
+    if(!why) return;
+    const lv = levelById(id);
+    comp.style.setProperty("--accent", (lv && lv.color) || "#1D7F70");
+    const take = comp.querySelector(".takeaway");
+    const html = `<div class="modal-why"><span>这说明什么</span><p>${why}</p></div>`;
+    if(take) take.insertAdjacentHTML("beforebegin", html);
+    const btns = comp.querySelectorAll(".btn");
+    if(id && btns.length){
+      const canAgain = !!REROLL[id];
+      btns[btns.length - 1].insertAdjacentHTML("afterend", `<button class="btn why-modal" id="compAgain" data-again="${id}">${canAgain ? "换个数字再来一次" : "再玩一次"}</button>`);
+    }
+  }
+  const whyObserver = new MutationObserver(() => { tryInsertWhy(); tryInsertModalWhy(); });
+  whyObserver.observe(app, { childList:true, subtree:true });
+  whyObserver.observe(modalRoot, { childList:true, subtree:true });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("[data-again]");
+    if(!btn) return;
+    const id = btn.dataset.again;
+    if(REROLL[id]) REROLL[id]();
+    modalRoot.innerHTML = "";
+    openLevel(id);
+  });
+
+  window.__mathStation = {
+    openLevel, renderHome, state,
+    levels: LEVELS.map(l => l.id),
+    rounds: Object.fromEntries(LEVELS.map(l => [l.id, ROUNDS[l.id].length])),
+    reset(){ state.completed.clear(); saveProgress(); renderHome(); }
+  };
+  renderHome();
+
+})();
+
+</script>
+
+<script>
+/* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
+(function(){
+  function fit(){
+    const tablet = window.innerWidth >= 431;
+    const svgs = Array.from(document.querySelectorAll(".stage svg")).filter(s => { const vb = s.viewBox && s.viewBox.baseVal; return vb && vb.width && vb.height; });
+    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; s.style.maxHeight = ""; }); return; }
+    const sc = document.querySelector(".level-scroll");
+    const stage = document.querySelector(".stage");
+    if(!sc || !stage || !svgs.length) return;
+    const wide = window.innerWidth >= 960;
+    const availW = Math.max(200, stage.clientWidth - 40);
+    const singleCap = wide ? 460 : 560;
+    const items = svgs.map(svg => {
+      const vb = svg.viewBox.baseVal;
+      const ratio = vb.width / vb.height;
+      const h = Math.min(availW / ratio, singleCap);
+      return { svg, ratio, h, w: h * ratio };
+    });
+    const apply = () => items.forEach(it => {
+      it.svg.style.width = it.w.toFixed(1) + "px";
+      it.svg.style.height = it.h.toFixed(1) + "px";
+      it.svg.style.maxHeight = "none";
+    });
+    for(let round = 0; round < 5; round++){
+      apply();
+      const sr = sc.getBoundingClientRect(), tr = stage.getBoundingClientRect();
+      const over = Math.max(stage.scrollHeight - (sc.clientHeight - 24), tr.bottom - (sr.bottom - 6), sc.scrollHeight - sc.clientHeight);
+      if(over <= 2) break;
+      const sum = items.reduce((a, it) => a + it.h, 0);
+      if(sum <= items.length * 170) break;
+      items.forEach(it => {
+        it.h = Math.max(170, it.h - over * (it.h / sum) - 8);
+        it.w = it.h * it.ratio;
+      });
+    }
+    apply();
+  }
+  let timer = 0;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fit, 40); }
+  new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  fit();
+})();
+</script>
+
+<script>
+/* 平板可视高度同步：浏览器工具栏 / 安全区压缩可视高度时，让 .phone 贴合真实可视高度，避免底部按钮被裁 */
+(function(){
+  const doc = document.documentElement;
+  let probe = null;
+  function smallViewportHeight(){
+    if(!probe){
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden","true");
+      probe.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+      doc.appendChild(probe);
+    }
+    return probe.getBoundingClientRect().height;
+  }
+  let lastH = null;
+  function sync(){
+    const phone = document.querySelector(".phone");
+    if(!phone) return;
+    if(window.innerWidth < 431){
+      if(lastH !== ""){ lastH = ""; phone.style.height = ""; window.dispatchEvent(new Event("resize")); }
+      return;
+    }
+    const vv = window.visualViewport;
+    let h = smallViewportHeight();
+    if(vv && vv.height > 0) h = h ? Math.min(h, vv.height) : vv.height;
+    if(h > 200){
+      const px = Math.round(h) + "px";
+      if(px !== lastH){ lastH = px; phone.style.height = px; window.dispatchEvent(new Event("resize")); }
+    }
+  }
+  function schedule(){
+    clearTimeout(schedule.t);
+    schedule.t = setTimeout(sync, 60);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", schedule);
+    window.visualViewport.addEventListener("scroll", schedule);
+  }
+  document.addEventListener("DOMContentLoaded", schedule);
+  window.addEventListener("load", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

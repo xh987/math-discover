@@ -1,0 +1,63 @@
+{
+  "levels": {
+    "bothSub": {
+      "mis": {"type":"drag","fromSel":"#minusA","to":[160,160],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#minusA","to":[85,85],"wait":900},
+        {"type":"drag","fromSel":"#minusB","to":[235,85],"wait":900}
+      ],
+      "notes": "等式性质：两边同时减 3"
+    },
+    "bothDiv": {
+      "mis": {"type":"drag","fromSel":"#divA","to":[160,160],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#divA","to":[85,85],"wait":900},
+        {"type":"drag","fromSel":"#divB","to":[235,85],"wait":900}
+      ],
+      "notes": "等式性质：两边同时除以 2"
+    },
+    "move": {
+      "mis": {"type":"drag","fromSel":"#addCard","to":[160,150],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#addCard","to":[235,85],"wait":900},
+        {"type":"drag","fromSel":"#divCard","to":[160,217],"wait":900}
+      ],
+      "notes": "移项变号，再两边同除"
+    },
+    "combine": {
+      "mis": {"type":"drag","fromSel":"#bCard","to":[160,120],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#bCard","to":[58,65],"wait":900},
+        {"type":"drag","fromSel":"#addCard","to":[235,85],"wait":900},
+        {"type":"drag","fromSel":"#divCard","to":[160,217],"wait":900}
+      ],
+      "notes": "先合并，再移项，最后两边同除"
+    },
+    "paren": {
+      "mis": {"type":"drag","fromSel":"#stampP","to":[235,85],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#stampP","to":[83,69],"wait":900},
+        {"type":"drag","fromSel":"#expC","to":[235,85],"wait":900},
+        {"type":"drag","fromSel":"#divCard","to":[160,217],"wait":900}
+      ],
+      "notes": "去括号、移项、两边同除"
+    },
+    "frac": {
+      "mis": {"type":"drag","fromSel":"#mulCard","to":[85,85],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#mulCard","to":[160,217],"wait":900},
+        {"type":"drag","fromSel":"#addC","to":[235,85],"wait":900}
+      ],
+      "notes": "两边同乘去分母，再移项"
+    },
+    "story": {
+      "mis": {"type":"drag","fromSel":"#oldCard","to":[160,120],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#oldCard","to":[56,69],"wait":900},
+        {"type":"drag","fromSel":"#gapM","to":[235,85],"wait":900},
+        {"type":"drag","fromSel":"#divCard","to":[160,217],"wait":900}
+      ],
+      "notes": "列方程：合并年龄、移项、两边同除"
+    }
+  }
+}

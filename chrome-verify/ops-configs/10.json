@@ -1,0 +1,255 @@
+{
+  "levels": {
+    "owe": {
+      "mis": {
+        "type": "drag",
+        "fromSel": ".coin10[data-i='0']",
+        "to": [
+          300,
+          230
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": ".coin10[data-i='0']",
+          "to": [
+            172,
+            80
+          ],
+          "wait": 950
+        },
+        {
+          "type": "drag",
+          "fromSel": "#debtCard",
+          "to": [
+            225,
+            190
+          ],
+          "wait": 750
+        }
+      ],
+      "notes": "3 枚硬币拖进付款盘 → 拖 −2 账牌进账本"
+    },
+    "sign": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#sg0_0",
+        "to": [
+          256,
+          78
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#sg0_0",
+          "to": [
+            256,
+            30
+          ],
+          "wait": 1200
+        },
+        {
+          "type": "drag",
+          "fromSel": "#sg1_0",
+          "to": [
+            256,
+            30
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "气温 3 枚符号牌 + 电梯 3 枚符号牌"
+    },
+    "boundary": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#elevator",
+        "to": [
+          165,
+          170
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#elevator",
+          "to": [
+            165,
+            35
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#elevator",
+          "to": [
+            165,
+            170
+          ],
+          "wait": 1100
+        },
+        {
+          "type": "drag",
+          "fromSel": "#zeroTag",
+          "to": [
+            255,
+            116
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "电梯 +3 → −2 → 回 0，再贴 0 分界牌"
+    },
+    "axis": {
+      "mis": {
+        "type": "drag",
+        "fromSel": ".tile10[data-v='-3']",
+        "to": [
+          160,
+          150
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": ".tile10[data-v='-3']",
+          "to": [
+            82,
+            150
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#axisMarker",
+          "to": [
+            263,
+            130
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "五块数字牌摆上数轴，再拖箭头到 4"
+    },
+    "compare": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#ballA",
+        "to": [
+          208,
+          160
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#ballA",
+          "to": [
+            88,
+            160
+          ],
+          "wait": 1400
+        },
+        {
+          "type": "drag",
+          "fromSel": "#ballA",
+          "to": [
+            88,
+            160
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "摆 −3/−1 → 戴皇冠；再摆 −3/2 → 戴皇冠"
+    },
+    "mirror": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#shadowBall",
+        "to": [
+          208,
+          150
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#shadowBall",
+          "to": [
+            112,
+            150
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#cardP2",
+          "to": [
+            100,
+            198
+          ],
+          "wait": 400
+        },
+        {
+          "type": "drag",
+          "fromSel": "#cardM2",
+          "to": [
+            220,
+            198
+          ],
+          "wait": 750
+        }
+      ],
+      "notes": "影子球拖到 −2 → 两张数牌分放天平两盘"
+    },
+    "abs": {
+      "mis": {
+        "type": "drag",
+        "fromSel": "#tapeHandle",
+        "to": [
+          240,
+          120
+        ],
+        "wait": 400
+      },
+      "actions": [
+        {
+          "type": "drag",
+          "fromSel": "#tapeHandle",
+          "to": [
+            80,
+            120
+          ],
+          "wait": 900
+        },
+        {
+          "type": "drag",
+          "fromSel": "#tapeHandle",
+          "to": [
+            240,
+            120
+          ],
+          "wait": 1000
+        },
+        {
+          "type": "drag",
+          "fromSel": "#farFlag",
+          "to": [
+            40,
+            112
+          ],
+          "wait": 900
+        }
+      ],
+      "notes": "尺头量 −4 → 4，再把更远旗插到 −6"
+    }
+  }
+}

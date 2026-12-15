@@ -1,0 +1,54 @@
+{
+  "levels": {
+    "meaning": {
+      "mis": {"type":"drag","fromSel":"#mChip0","toSel":"#rootSlot"},
+      "actions": [
+        {"type":"drag","fromSel":"#mChip1","toSel":"#rootSlot"},
+        {"type":"drag","fromSel":"#mChip2","toSel":"#rootSlot"}
+      ],
+      "notes": "负数被弹回，9 和 0 可以"
+    },
+    "sq": {
+      "actions": [
+        {"type":"drag","fromSel":"#sideChip","toSel":"#sideTarget"},
+        {"type":"drag","fromSel":"#areaSquare","toSel":"#sqBox"}
+      ],
+      "notes": "(√9)²=9"
+    },
+    "abs": {
+      "actions": [
+        {"type":"drag","fromSel":"#absNum","toSel":"#absSq"},
+        {"type":"drag","fromSel":"#absRes","toSel":"#absRt"}
+      ],
+      "notes": "−3 平方再开方得 3"
+    },
+    "mul": {
+      "actions": [
+        {"type":"drag","fromSel":"#mulH","toSel":"#mulTgtH"},
+        {"type":"drag","fromSel":"#mulV","toSel":"#mulTgtV"}
+      ],
+      "notes": "√2·√3=√6"
+    },
+    "div": {
+      "actions": [
+        {"type":"drag","fromSel":"#divCopy0","toSel":"#divTgt0"},
+        {"type":"drag","fromSel":"#divCopy1","toSel":"#divTgt1"}
+      ],
+      "notes": "√12÷√3=2"
+    },
+    "simp": {
+      "actions": [
+        {"type":"drag","fromSel":"#simpFactor","toSel":"#simpBin"},
+        {"type":"drag","fromSel":"#simpChip1","toSel":"#simpChip2"}
+      ],
+      "notes": "√12=2√3，再合并 5√3"
+    },
+    "ration": {
+      "actions": [
+        {"type":"drag","fromSel":"#ratChip","toSel":"#ratFrac"},
+        {"type":"drag","fromSel":"#ratProd","toSel":"#ratBox"}
+      ],
+      "notes": "上下同乘 √2，再合并分母"
+    }
+  }
+}

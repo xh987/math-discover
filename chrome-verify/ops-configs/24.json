@@ -1,0 +1,48 @@
+{
+  "levels": {
+    "scale": {
+      "mis": {"type":"drag","fromSel":"#scWidthHandle","to":[178,74],"wait":500},
+      "actions": [
+        {"type":"drag","fromSel":"#scWidthHandle","to":[238,74],"wait":950},
+        {"type":"drag","fromSel":"#scHeightHandle","to":[148,164],"wait":500}
+      ]
+    },
+    "aa": {
+      "actions": [
+        {"type":"drag","fromSel":"#aaHandleD","to":[200,127],"wait":950},
+        {"type":"drag","fromSel":"#aaHandleE","to":[267,121],"wait":500}
+      ]
+    },
+    "area": {
+      "actions": [
+        {"type":"drag","fromSel":"#arHandle","to":[244,176],"wait":950},
+        {"type":"drag","fromSel":"#arStamp","to":[210,176],"wait":500}
+      ]
+    },
+    "sin": {
+      "actions": [
+        {"type":"drag","fromSel":"#sinHandle","to":[198,107],"wait":950},
+        {"type":"drag","fromSel":"#sinHandle","to":[274,49],"wait":500}
+      ]
+    },
+    "angle": {
+      "actions": [
+        {"type":"drag","fromSel":"#angHandle","to":[120,146],"wait":950},
+        {"type":"drag","fromSel":"#angHandle","to":[120,180],"wait":950},
+        {"type":"drag","fromSel":"#angHandle","to":[120,87],"wait":500}
+      ]
+    },
+    "tree": {
+      "actions": [
+        {"type":"drag","fromSel":"#treeObserver","to":[175,232],"wait":950},
+        {"type":"drag","fromSel":"#treeObserver","to":[100,232],"wait":500}
+      ]
+    },
+    "shadow": {
+      "actions": [
+        {"type":"drag","fromSel":"#poleShadowHandle","to":[70,234],"wait":950},
+        {"type":"drag","fromSel":"#treeTopHandle","to":[160,162],"wait":500}
+      ]
+    }
+  }
+}
