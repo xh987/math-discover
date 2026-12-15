@@ -427,6 +427,86 @@
   .tenth-bar .tseg::before{content:"";position:absolute;left:-8.2px;right:-8.2px;top:0;bottom:0;}
 }
 </style>
+<style id="naming-moment">
+/* 命名时刻：玩完 → 留痕 → 孩子命名 → 才给术语和符号 → 再接一句话带走 */
+.nm-trace{
+  border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.6);
+  padding:7px 9px;text-align:left;margin:0 0 9px;
+}
+.nm-trace span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+.nm-trace p{margin:0;font-size:11.5px;line-height:1.5;font-weight:800;color:var(--ink);}
+.nm-q{font-size:12.5px;line-height:1.5;font-weight:800;text-align:left;margin:0 0 8px;}
+.nm-opts{display:grid;gap:6px;margin-bottom:8px;}
+.nm-opt{
+  min-height:44px;text-align:left;border:2px solid var(--ink);border-radius:10px;background:var(--card);
+  box-shadow:0 2px 0 var(--ink);padding:6px 9px;font-size:11.5px;font-weight:800;line-height:1.35;cursor:pointer;
+}
+.nm-opt:active{transform:translateY(2px);box-shadow:none;}
+.nm-write{display:flex;gap:6px;margin-bottom:6px;}
+.nm-write input{
+  flex:1;min-width:0;height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;
+  padding:0 9px;font-size:11.5px;font-family:inherit;color:var(--ink);
+}
+.nm-write button{
+  flex:none;min-height:44px;padding:0 11px;border:2px solid var(--ink);border-radius:10px;
+  background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 var(--ink);
+}
+.nm-write button:active{transform:translateY(2px);box-shadow:none;}
+.nm-skip{
+  display:block;width:100%;min-height:44px;border:1.5px solid rgba(37,33,27,.4);border-radius:10px;
+  background:transparent;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;padding:4px 8px;
+}
+.nm-skip:active{background:rgba(37,33,27,.06);}
+.nm-note{font-size:10px;line-height:1.5;color:var(--muted);margin:6px 0 0;text-align:left;}
+.nm-term{
+  border:2px solid var(--ink);border-radius:11px;background:#FFF3D6;padding:8px 10px;text-align:left;margin-bottom:9px;
+}
+.nm-term span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:3px;}
+.nm-term p{margin:0;font-size:11.5px;line-height:1.55;font-weight:800;}
+.nm-term b{color:var(--accent);}
+.nm-term .sym{display:block;margin-top:3px;font-size:12px;color:var(--ink);letter-spacing:.02em;}
+.home-foot .foot-links{display:flex;align-items:center;gap:10px;}
+/* 手机端：命名阶段先不露出大徽章，把高度让给命名选项；375×667 / 360×640 都不需要内部滚动 */
+@media (max-width:430px){
+  .completion.naming-flow .comp-badge{display:none;}
+  .completion.naming-flow .btn+.btn{min-height:44px;}
+  .home-foot .link{min-height:44px;display:inline-flex;align-items:center;}
+}
+@media (min-width:431px){
+  .nm-trace p{font-size:14px;}
+  .nm-q{font-size:16px;}
+  .nm-opt{min-height:54px;font-size:14.5px;padding:9px 12px;}
+  .nm-write input{height:54px;font-size:14px;}
+  .nm-write button{min-height:54px;font-size:14px;padding:0 16px;}
+  .nm-skip{min-height:48px;font-size:13px;}
+  .nm-term p{font-size:14.5px;}
+  .nm-term .sym{font-size:15px;}
+}
+/* 站末「我的说法」列表 */
+.notes-card{
+  width:100%;max-width:322px;max-height:100%;overflow-y:auto;background:var(--paper);
+  border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+  padding:18px 16px 15px;text-align:center;scrollbar-width:none;
+}
+.notes-card::-webkit-scrollbar{display:none;}
+.notes-card h2{font-size:21px;margin:2px 0 9px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+.notes-list{text-align:left;margin-bottom:11px;}
+.note-row{border-top:1.5px dashed rgba(37,33,27,.3);padding:7px 0 6px;}
+.note-row:first-child{border-top:none;}
+.note-where{display:block;font-size:8.5px;letter-spacing:.1em;font-weight:800;color:var(--muted);}
+.note-name{margin:2px 0 2px;font-size:12.5px;font-weight:900;line-height:1.4;}
+.note-trace{display:block;font-size:9.5px;line-height:1.45;color:#6A6154;}
+.notes-empty{font-size:11.5px;line-height:1.6;color:var(--muted);margin:0 0 11px;}
+.notes-card .btn{width:100%;min-height:44px;font-size:13px;}
+@media (min-width:431px){
+  .notes-card{max-width:480px;padding:24px 24px 20px;}
+  .notes-card h2{font-size:28px;}
+  .note-name{font-size:15px;}
+  .note-where{font-size:10.5px;}
+  .note-trace{font-size:12px;}
+  .notes-card .btn{min-height:54px;font-size:16px;}
+}
+</style>
 </head>
 <body>
   <div class="phone">
@@ -523,6 +603,68 @@
   };
   const N = STATION.levels.length;
 
+  /* ===== 命名时刻：留痕 → 孩子命名 → 才给术语和符号 ===== */
+  const NOTES_KEY = "math_model_notes_v1";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function loadNotes(){
+    try{
+      const arr = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveNote(rec){
+    const arr = loadNotes();
+    arr.push(rec);
+    try{ localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); }catch(e){}
+  }
+  function stationNotes(){
+    return loadNotes().filter(n => n && n.station === STATION.no);
+  }
+  const NAMING = {
+    tenths:{
+      trace:"1 份 → 0.1，5 份 → 0.5，10 份 → 1.0",
+      opts:["把一整条切成十小份","数一数涂了几份","十分之几写成零点几"],
+      term:"一位小数（十分之几）",
+      sym:"0.1 = 1/10，0.5 = 5/10，1.0 = 10/10"
+    },
+    hundredths:{
+      trace:"涂 10 格 → 0.10，25 格 → 0.25，100 格 → 1.00",
+      opts:["把一张纸分成一百格","数一数涂了几格","百分之几写成两位小数"],
+      term:"两位小数（百分之几）",
+      sym:"0.10 = 10/100，0.25 = 25/100，1.00 = 100/100"
+    },
+    read:{
+      trace:"3 放进十分位 → 0.3；6 放进百分位 → 0.06；合起来 0.36",
+      opts:["每个数字站到自己的位置","拆开再拼回去","位置不同，价钱不同"],
+      term:"位值",
+      sym:"0.36 = 0.3 + 0.06"
+    },
+    toDecimal:{
+      trace:"0.75 → 75 个百分之一 → 3/4",
+      opts:["分数线就是除号","分子除以分母","把分数拖成小数"],
+      term:"分数化小数",
+      sym:"3/4 = 3 ÷ 4 = 0.75"
+    },
+    toFraction:{
+      trace:"0.6 → 6/10 → 3/5",
+      opts:["小数点后一位，分母写 10","先写成分数，再约分","把小数收回成分数"],
+      term:"小数化分数",
+      sym:"0.6 = 6/10 = 3/5"
+    },
+    compare:{
+      trace:"3/4 → 75/100 = 0.75；0.75 > 0.7",
+      opts:["先把两种写法变成一样","把 3/4 切成百分再比","都换成小数排队"],
+      term:"通分（统一形式）",
+      sym:"3/4 = 75/100 = 0.75 > 0.7"
+    },
+    mixed:{
+      trace:"1/2 → 0.5；0.5 + 0.25 = 0.75 = 3/4",
+      opts:["把 1/2 换成 0.5 再加","两种写法放在一起算","先统一，再相加"],
+      term:"分数小数混合运算",
+      sym:"1/2 + 0.25 = 0.5 + 0.25 = 0.75"
+    }
+  };
+
   const state = {completed:new Set(), current:null, data:{}, abort:null};
 
   function loadProgress(){
@@ -606,10 +748,14 @@
         </div>
         <div class="home-foot">
           <span>7 关 · 深入版 · 不扣进度</span>
-          <button class="link" id="resetBtn">重置记录</button>
+          <span class="foot-links">
+            <button class="link" id="notesBtn">我的说法（${stationNotes().length}）</button>
+            <button class="link" id="resetBtn">重置记录</button>
+          </span>
         </div>
       </div>`;
     $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    const nb = $("#notesBtn"); if(nb) nb.addEventListener("click", openNotes);
     $("#resetBtn").addEventListener("click", () => {
       if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
         state.completed.clear(); saveProgress(); renderHome();
@@ -642,22 +788,97 @@
     const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
     const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
     const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    const cfg = NAMING[lv.id] || {trace:"刚才这一关的动作", opts:[], term:"", sym:""};
     modalRoot.innerHTML = `
       <div class="overlay" id="overlay">
         <div class="confetti">${confetti}</div>
-        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+        <div class="completion naming-flow" role="dialog" aria-modal="true" aria-label="关卡完成">
           <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
-          <div class="comp-badge ${lv.copy.cls}">${lv.copy.badge}</div>
-          <h2>${lv.copy.title}</h2>
-          <p class="comp-body">${lv.copy.body}</p>
-          <div class="takeaway"><span>一句话带走</span><p>${lv.copy.take}</p></div>
-          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
-          ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+          <div id="nmTop"></div>
+          <div id="compLocked" hidden>
+            <div class="comp-badge ${lv.copy.cls}">${lv.copy.badge}</div>
+            <h2>${lv.copy.title}</h2>
+            <p class="comp-body">${lv.copy.body}</p>
+            <div class="takeaway"><span>一句话带走</span><p>${lv.copy.take}</p></div>
+            <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+            ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+          </div>
         </div>
       </div>`;
     requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
     $("#compNext").addEventListener("click", () => { modalRoot.innerHTML = ""; if(next) openLevel(next); else renderHome(); });
     const hb = $("#compHome"); if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    renderNaming(lv, cfg);
+  }
+
+  /* 命名阶段：先给留痕和三个孩子话选项，不判对错、不给分 */
+  function renderNaming(lv, cfg){
+    const top = $("#nmTop");
+    if(!top) return;
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <p class="nm-q">如果让你给刚才这个动作起个名字，你会叫它什么？</p>
+      <div class="nm-opts">${cfg.opts.map((o,i) => `<button type="button" class="nm-opt" data-i="${i}">${o}</button>`).join("")}</div>
+      <div class="nm-write">
+        <input id="nmText" type="text" maxlength="30" placeholder="自己写一句（最多 30 字）" aria-label="自己写一句">
+        <button type="button" id="nmWriteGo">就这个</button>
+      </div>
+      <button type="button" class="nm-skip" id="nmSkip">不想选，直接看说明 →</button>`;
+    const finish = (choice, text, skipped) => {
+      saveNote({station:STATION.no, level:lv.id, prompt:cfg.trace, choice:choice, text:text, skipped:skipped, ts:Date.now()});
+      revealTerm(cfg, {choice, text, skipped});
+    };
+    $$(".nm-opt", top).forEach(b => b.addEventListener("click", () => finish(b.textContent.trim(), "", false)));
+    $("#nmSkip").addEventListener("click", () => finish("", "", true));
+    const go = () => {
+      const input = $("#nmText");
+      const text = (input.value || "").trim().slice(0, 30);
+      if(!text){ input.focus(); input.placeholder = "写一句，再点「就这个」"; return; }
+      finish("", text, false);
+    };
+    $("#nmWriteGo").addEventListener("click", go);
+    $("#nmText").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  }
+
+  /* 命名之后才露术语与符号，再接现有「一句话带走」 */
+  function revealTerm(cfg, rec){
+    const top = $("#nmTop");
+    if(!top) return;
+    const name = rec.skipped ? "" : (rec.choice || rec.text);
+    const who = name ? `你叫它「${esc(name)}」，` : "你没给它起名字，";
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <div class="nm-term">
+        <span>数学上叫什么</span>
+        <p>${who}数学上记作 <b>${cfg.term}</b>。</p>
+        <span class="sym">${cfg.sym}</span>
+      </div>`;
+    const locked = $("#compLocked");
+    if(locked) locked.hidden = false;
+  }
+
+  /* 站末：这一站起过的名字 */
+  function openNotes(){
+    const notes = stationNotes();
+    const rows = notes.length ? notes.slice().reverse().map(n => {
+      const lv = STATION.levels.find(l => l.id === n.level);
+      const name = n.skipped ? "（这一关没起名字）" : (n.choice || n.text || "（没起名字）");
+      return `<div class="note-row">
+        <span class="note-where">${lv ? "第 " + lv.no + " 关 · " + lv.title : esc(n.level)}</span>
+        <p class="note-name">${n.skipped ? esc(name) : "「" + esc(name) + "」"}</p>
+        <span class="note-trace">动作：${esc(n.prompt || "")}</span>
+      </div>`;
+    }).join("") : `<p class="notes-empty">还没有起过名字。做完一关，给它起个名字吧。</p>`;
+    modalRoot.innerHTML = `
+      <div class="overlay show" id="notesOverlay">
+        <div class="notes-card" role="dialog" aria-label="我的说法">
+          <div class="comp-kicker">这一站 · 你起过的名字</div>
+          <h2>我的说法（${notes.length}）</h2>
+          <div class="notes-list">${rows}</div>
+          <button class="btn primary" id="notesClose">关上</button>
+        </div>
+      </div>`;
+    $("#notesClose").addEventListener("click", () => { modalRoot.innerHTML = ""; });
   }
 
   const VIEWS = {};

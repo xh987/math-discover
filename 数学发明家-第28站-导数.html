@@ -421,6 +421,87 @@
   .tenth-bar .tseg::before{content:"";position:absolute;left:-8.2px;right:-8.2px;top:0;bottom:0;}
 }
 </style>
+<style id="naming-moment">
+/* 命名时刻：玩完 → 留痕 → 孩子命名 → 才给术语和符号 → 再接「这说明什么」 */
+.nm-trace{
+  border:1.5px dashed rgba(37,33,27,.45);border-radius:9px;background:rgba(255,255,255,.6);
+  padding:7px 9px;text-align:left;margin:0 0 9px;
+}
+.nm-trace span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:2px;}
+.nm-trace p{margin:0;font-size:11.5px;line-height:1.5;font-weight:800;color:var(--ink);}
+.nm-q{font-size:12.5px;line-height:1.5;font-weight:800;text-align:left;margin:0 0 8px;}
+.nm-opts{display:grid;gap:6px;margin-bottom:8px;}
+.nm-opt{
+  min-height:44px;text-align:left;border:2px solid var(--ink);border-radius:10px;background:var(--card);
+  box-shadow:0 2px 0 var(--ink);padding:6px 9px;font-size:11.5px;font-weight:800;line-height:1.35;cursor:pointer;
+}
+.nm-opt:active{transform:translateY(2px);box-shadow:none;}
+.nm-write{display:flex;gap:6px;margin-bottom:6px;}
+.nm-write input{
+  flex:1;min-width:0;height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;
+  padding:0 9px;font-size:11.5px;font-family:inherit;color:var(--ink);
+}
+.nm-write button{
+  flex:none;min-height:44px;padding:0 11px;border:2px solid var(--ink);border-radius:10px;
+  background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 var(--ink);
+}
+.nm-write button:active{transform:translateY(2px);box-shadow:none;}
+.nm-skip{
+  display:block;width:100%;min-height:44px;border:1.5px solid rgba(37,33,27,.4);border-radius:10px;
+  background:transparent;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;padding:4px 8px;
+}
+.nm-skip:active{background:rgba(37,33,27,.06);}
+.nm-note{font-size:10px;line-height:1.5;color:var(--muted);margin:6px 0 0;text-align:left;}
+.nm-term{
+  border:2px solid var(--ink);border-radius:11px;background:#FFF3D6;padding:8px 10px;text-align:left;margin-bottom:9px;
+}
+.nm-term span{display:block;font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin-bottom:3px;}
+.nm-term p{margin:0;font-size:11.5px;line-height:1.55;font-weight:800;}
+.nm-term b{color:var(--accent);}
+.nm-term .sym{display:block;margin-top:3px;font-size:12px;color:var(--ink);letter-spacing:.02em;}
+.nm-again{margin-top:7px;}
+.home-foot .foot-links{display:flex;align-items:center;gap:10px;}
+@media (max-width:430px){
+  /* 手机端：命名阶段先不露出大徽章，把高度让给命名选项；375×667 / 360×640 都不需要内部滚动 */
+  .completion.naming-flow .comp-badge{display:none;}
+  .completion.naming-flow .btn+.btn{min-height:44px;}
+  .home-foot .link{min-height:44px;display:inline-flex;align-items:center;}
+}
+@media (min-width:431px){
+  .nm-trace p{font-size:14px;}
+  .nm-q{font-size:16px;}
+  .nm-opt{min-height:54px;font-size:14.5px;padding:9px 12px;}
+  .nm-write input{height:54px;font-size:14px;}
+  .nm-write button{min-height:54px;font-size:14px;padding:0 16px;}
+  .nm-skip{min-height:48px;font-size:13px;}
+  .nm-term p{font-size:14.5px;}
+  .nm-term .sym{font-size:15px;}
+}
+/* 站末「我的说法」列表 */
+.notes-card{
+  width:100%;max-width:322px;max-height:100%;overflow-y:auto;background:var(--paper);
+  border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+  padding:18px 16px 15px;text-align:center;scrollbar-width:none;
+}
+.notes-card::-webkit-scrollbar{display:none;}
+.notes-card h2{font-size:21px;margin:2px 0 9px;line-height:1.25;font-family:"Songti SC","STSong",serif;}
+.notes-list{text-align:left;margin-bottom:11px;}
+.note-row{border-top:1.5px dashed rgba(37,33,27,.3);padding:7px 0 6px;}
+.note-row:first-child{border-top:none;}
+.note-where{display:block;font-size:8.5px;letter-spacing:.1em;font-weight:800;color:var(--muted);}
+.note-name{margin:2px 0 2px;font-size:12.5px;font-weight:900;line-height:1.4;}
+.note-trace{display:block;font-size:9.5px;line-height:1.45;color:#6A6154;}
+.notes-empty{font-size:11.5px;line-height:1.6;color:var(--muted);margin:0 0 11px;}
+.notes-card .btn{width:100%;min-height:44px;font-size:13px;}
+@media (min-width:431px){
+  .notes-card{max-width:480px;padding:24px 24px 20px;}
+  .notes-card h2{font-size:28px;}
+  .note-name{font-size:15px;}
+  .note-where{font-size:10.5px;}
+  .note-trace{font-size:12px;}
+  .notes-card .btn{min-height:54px;font-size:16px;}
+}
+</style>
 </head>
 <body>
   <div class="phone">
@@ -445,6 +526,60 @@
     {id:"sign",    no:"04", title:"导数的正负", tag:"上升、下降、拐弯", invention:"单调性", color:"#1D7F70", badge:"+ − 0", mini:"f′ 的符号决定走向"},
     {id:"steep",   no:"05", title:"越陡导数越大", tag:"a 与坡度", invention:"陡度与导数", color:"#4C7A43", badge:"a=3", mini:"曲线越陡，切线越斜"}
   ];
+
+  /* ===== 命名时刻：留痕 → 孩子命名 → 才给术语和符号 ===== */
+  const NOTES_KEY = "math_model_notes_v1";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function loadNotes(){
+    try{
+      const arr = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveNote(rec){
+    const arr = loadNotes();
+    arr.push(rec);
+    try{ localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); }catch(e){}
+  }
+  function stationNotes(){
+    return loadNotes().filter(n => n && n.station === STATION.no);
+  }
+  const NAMING = {
+    collect:{
+      trace:"切点从 x = -2 拖到 x = 2，每点切线斜率 2x，连成 y = 2x",
+      tail:"把斜率描成新点，连成一条线",
+      opts:["把每一点的斜率收起来","把斜率当成新的 y 描点","每点量一次坡度"],
+      term:"导函数",
+      sym:"f′(x) = 2x"
+    },
+    func:{
+      trace:"拖 x 从 -2 到 2，读出 f′(x) = 2x 的每一个值",
+      tail:"每个 x 都还一个斜率",
+      opts:["给一个 x，还一个斜率","把 x 换成斜率","读斜率的函数"],
+      term:"导数函数",
+      sym:"f′(x) = 2x，f′(2) = 4"
+    },
+    pair:{
+      trace:"把 (x²)′ = 2x、(x³)′ = 3x²、(2x)′ = 2 配成对",
+      opts:["指数跳到前面，次数减一","给原函数找它的导数","给它们配成对"],
+      term:"求导公式",
+      sym:"(x³)′ = 3x²"
+    },
+    sign:{
+      trace:"切点扫过上升段、下降段，找到切线水平的点：f′ > 0 / f′ < 0 / f′ = 0",
+      tail:"再判断上升、下降和水平",
+      opts:["看斜率正负判断上下坡","上升、下降、水平点","符号先告诉我方向"],
+      term:"单调性",
+      sym:"f′ > 0 上升，f′ < 0 下降，f′ = 0 是峰或谷"
+    },
+    steep:{
+      trace:"把 a 从 1 调到 3，x = 1 处的切线斜率从 2 变成 6",
+      tail:"a 越大，斜率越大",
+      opts:["a 越大，曲线越陡","同一点再量一次斜率","斜率跟着 a 一起变大"],
+      term:"陡度与导数",
+      sym:"y = a·x² 的导数是 2a·x"
+    }
+  };
 
   const COPY = {
     collect:{title:"你发明了导函数", body:"把 y = x² 上每一点的切线斜率当成新的 y，描出来竟是一条直线 y = 2x。斜率本身也组成了一个函数。", take:"每点斜率收集起来，就是导函数。"},
@@ -975,11 +1110,15 @@
         </div>
         <div class="home-foot">
           <span>微积分线 3 / 6 · 无需联网</span>
-          <button class="link" id="resetBtn">重置记录</button>
+          <span class="foot-links">
+            <button class="link" id="notesBtn">我的说法（${stationNotes().length}）</button>
+            <button class="link" id="resetBtn">重置记录</button>
+          </span>
         </div>
       </div>`;
 
     $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    const nb = $("#notesBtn"); if(nb) nb.addEventListener("click", openNotes);
     $("#resetBtn").addEventListener("click", () => {
       if(state.completed.size && window.confirm("清空这一站的发明记录，重新开始？")){
         state.completed.clear(); saveProgress(); renderHome();
@@ -1066,6 +1205,9 @@
       solve(msg){
         if(d.solved) return;
         d.solved = true;
+        const xv = $("#xv"), mv = $("#mv"), av = $("#av");
+        if(xv && mv) d.trace = `切点 x = ${xv.textContent}，切线斜率 ${mv.textContent}`;
+        else if(av && mv) d.trace = `a = ${av.textContent}，x = 1 处切线斜率 ${mv.textContent}`;
         setFeedback(`<b>明白了。</b>${msg || r.ok}`, "good");
         main.disabled = false;
         main.textContent = state.round === list.length - 1 ? "完成这一关 →" : "继续 →";
@@ -1089,17 +1231,25 @@
       const bg = colors[i % colors.length];
       return `<i style="left:${left}%;--dur:${dur}s;animation-delay:${delay}s;background:${bg};transform:rotate(${Math.random()*180}deg)"></i>`;
     }).join("");
+    const cfg = NAMING[lv.id] || {trace:"刚才这一关的动作", opts:[], term:"", sym:""};
+    const dyn = state.data && state.data.trace;
+    const traceText = dyn ? (cfg.tail ? `${dyn}，${cfg.tail}` : dyn) : cfg.trace;
+    const nmCfg = Object.assign({}, cfg, {trace:traceText});
+    namingPending = true;
     modalRoot.innerHTML = `
       <div class="overlay" id="overlay">
         <div class="confetti">${confetti}</div>
-        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+        <div class="completion naming-flow" role="dialog" aria-modal="true" aria-label="关卡完成" style="--accent:${lv.color || "#74548C"}">
           <div class="comp-kicker">${allDone ? "5 / 5 · 整站完成" : "这一关完成 · " + lv.no + " / 05"}</div>
-          <div class="comp-badge">${lv.badge}</div>
-          <h2>${copy.title}</h2>
-          <p class="comp-body">${copy.body}</p>
-          <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
-          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到导数站"}</button>
-          ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+          <div id="nmTop"></div>
+          <div id="compLocked" hidden>
+            <div class="comp-badge">${lv.badge}</div>
+            <h2>${copy.title}</h2>
+            <p class="comp-body">${copy.body}</p>
+            <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
+            <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到导数站"}</button>
+            ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+          </div>
         </div>
       </div>`;
     requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
@@ -1109,6 +1259,81 @@
     });
     const hb = $("#compHome");
     if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    renderNaming(lv, nmCfg);
+  }
+
+  /* 命名阶段：先给留痕和三个孩子话选项，不判对错、不给分 */
+  function renderNaming(lv, cfg){
+    const top = $("#nmTop");
+    if(!top) return;
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <p class="nm-q">如果让你给刚才这个动作起个名字，你会叫它什么？</p>
+      <div class="nm-opts">${cfg.opts.map((o,i) => `<button type="button" class="nm-opt" data-i="${i}">${o}</button>`).join("")}</div>
+      <div class="nm-write">
+        <input id="nmText" type="text" maxlength="30" placeholder="自己写一句（最多 30 字）" aria-label="自己写一句">
+        <button type="button" id="nmWriteGo">就这个</button>
+      </div>
+      <button type="button" class="nm-skip" id="nmSkip">不想选，直接看说明 →</button>
+      <p class="nm-note">起好名字，再看「这说明什么」。</p>
+      <button type="button" class="btn why-modal nm-again" id="compAgain" data-again="${lv.id}">换个数字再来一次</button>`;
+    const finish = (choice, text, skipped) => {
+      saveNote({station:STATION.no, level:lv.id, prompt:cfg.trace, choice:choice, text:text, skipped:skipped, ts:Date.now()});
+      revealTerm(cfg, {choice, text, skipped});
+    };
+    $$(".nm-opt", top).forEach(b => b.addEventListener("click", () => finish(b.textContent.trim(), "", false)));
+    $("#nmSkip").addEventListener("click", () => finish("", "", true));
+    const go = () => {
+      const input = $("#nmText");
+      const text = (input.value || "").trim().slice(0, 30);
+      if(!text){ input.focus(); input.placeholder = "写一句，再点「就这个」"; return; }
+      finish("", text, false);
+    };
+    $("#nmWriteGo").addEventListener("click", go);
+    $("#nmText").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  }
+
+  /* 命名之后才露术语与符号，再接现有「这说明什么」 */
+  function revealTerm(cfg, rec){
+    const top = $("#nmTop");
+    if(!top) return;
+    const name = rec.skipped ? "" : (rec.choice || rec.text);
+    const who = name ? `你叫它「${esc(name)}」，` : "你没给它起名字，";
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <div class="nm-term">
+        <span>数学上叫什么</span>
+        <p>${who}数学上记作 <b>${cfg.term}</b>。</p>
+        <span class="sym">${cfg.sym}</span>
+      </div>`;
+    const locked = $("#compLocked");
+    if(locked) locked.hidden = false;
+    namingPending = false;
+    tryInsertModalWhy();
+  }
+
+  /* 站末：这一站起过的名字 */
+  function openNotes(){
+    const notes = stationNotes();
+    const rows = notes.length ? notes.slice().reverse().map(n => {
+      const lv = levelById(n.level);
+      const name = n.skipped ? "（这一关没起名字）" : (n.choice || n.text || "（没起名字）");
+      return `<div class="note-row">
+        <span class="note-where">${lv ? "第 " + lv.no + " 关 · " + lv.title : esc(n.level)}</span>
+        <p class="note-name">${n.skipped ? esc(name) : "「" + esc(name) + "」"}</p>
+        <span class="note-trace">动作：${esc(n.prompt || "")}</span>
+      </div>`;
+    }).join("") : `<p class="notes-empty">还没有起过名字。做完一关，给它起个名字吧。</p>`;
+    modalRoot.innerHTML = `
+      <div class="overlay show" id="notesOverlay">
+        <div class="notes-card" role="dialog" aria-label="我的说法">
+          <div class="comp-kicker">这一站 · 你起过的名字</div>
+          <h2>我的说法（${notes.length}）</h2>
+          <div class="notes-list">${rows}</div>
+          <button class="btn primary" id="notesClose">关上</button>
+        </div>
+      </div>`;
+    $("#notesClose").addEventListener("click", () => { modalRoot.innerHTML = ""; });
   }
 
 
@@ -1129,6 +1354,7 @@
   };
 
   let lastCompletedId = null;
+  let namingPending = false;
   const __origCompleteLevel = completeLevel;
   completeLevel = function(id){ lastCompletedId = id; return __origCompleteLevel(id); };
 
@@ -1137,16 +1363,23 @@
     if(!why) return "";
     return `<div class="why-block"><div class="why-head"><span>这说明什么</span><button type="button" class="why-toggle" aria-expanded="true" aria-label="收起说明">收起</button></div><p>${why}</p><button type="button" class="why-again" data-again="${id}">换个数字再来一次</button></div>`;
   }
+  /* 最后一轮：说明先收着，等命名之后再在完成面板里展开 */
+  function whyLockedHTML(id){
+    return `<div class="why-block why-locked"><div class="why-head"><span>这说明什么</span></div><p>先给刚才这个动作起个名字，命名后再展开。</p><button type="button" class="why-again" data-again="${id}">换个数字再来一次</button></div>`;
+  }
   function tryInsertWhy(){
     const fb = document.querySelector("#feedback.good");
     const host = document.querySelector(".level");
     if(!fb || !host || host.querySelector(".why-block")) return;
     const id = state.current;
     if(!id) return;
-    const html = whyBlockHTML(id);
+    const rounds = ROUNDS[id] || [];
+    const isLast = state.round >= rounds.length - 1;
+    const html = isLast ? whyLockedHTML(id) : whyBlockHTML(id);
     if(html) fb.insertAdjacentHTML("afterend", html);
   }
   function tryInsertModalWhy(){
+    if(namingPending) return;
     const comp = modalRoot.querySelector(".completion");
     if(!comp || comp.querySelector(".modal-why")) return;
     const id = lastCompletedId;
