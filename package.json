@@ -10,8 +10,9 @@
     "verify:smoke": "node chrome-verify/verify-smoke.mjs",
     "verify:1-10": "node chrome-verify/verify-range.mjs 1 10",
     "verify:11-25": "node chrome-verify/verify-range.mjs 11 25",
+    "verify:26-29": "node chrome-verify/verify-26-29.mjs",
     "verify:30-34": "node chrome-verify/verify-30-34.mjs",
     "verify:strict": "node chrome-verify/strict3/strict-b3.mjs",
-    "verify:all": "npm run verify:smoke && npm run verify:1-10 && npm run verify:11-25 && npm run verify:30-34 && npm run verify:strict"
+    "verify:all": "npm run verify:smoke && npm run verify:1-10 && npm run verify:11-25 && npm run verify:26-29 && npm run verify:30-34 && npm run verify:strict"
   }
 }
