@@ -1231,5 +1231,29 @@
   schedule();
 })();
 </script>
+<script id="proto-sheet">
+/* 原型 B（?proto=sheet 时生效，默认行为完全不变）：答对后「这说明什么」变成贴底半屏面板 */
+(function(){
+  if (new URLSearchParams(location.search).get("proto") !== "sheet") return;
+  var st = document.createElement("style");
+  st.id = "proto-sheet-style";
+  st.textContent = [
+    "body.proto-sheet .why-block{position:fixed;left:8px;right:8px;bottom:0;max-height:44vh;overflow:auto;",
+    "background:var(--card);border:2px solid var(--ink);border-radius:14px 14px 0 0;",
+    "box-shadow:0 -8px 24px rgba(0,0,0,.22);padding:10px 12px 12px;z-index:40;margin:0;}",
+    "body.proto-sheet .why-block::before{content:'▲ 上滑查看';display:block;text-align:center;color:var(--muted);font-size:9px;letter-spacing:.08em;margin-bottom:3px;}"
+  ].join("");
+  document.head.appendChild(st);
+  function place(){
+    var ab = document.querySelector(".actionbar"), w = document.querySelector(".why-block");
+    if (ab && w) w.style.bottom = Math.round(ab.getBoundingClientRect().height) + "px";
+  }
+  var mo = new MutationObserver(function(){
+    if (document.querySelector(".why-block")) { document.body.classList.add("proto-sheet"); place(); }
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  addEventListener("resize", place);
+})();
+</script>
 </body>
 </html>
