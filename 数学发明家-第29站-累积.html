@@ -1393,5 +1393,128 @@
   addEventListener("resize", function(){ setTimeout(ensure, 80); });
 })();
 </script>
+<script id="proto-sandbox">
+/* 原型：自由玩沙盒（?proto=sandbox 时生效；不带参数时完全不影响默认行为）
+   通关弹层出现「再玩一会儿」。进入后无目标、无对错，所有参数都能拖；
+   底栏轮换一句「如果……会怎样」的提示，随时可以退出回到完成弹层。
+   沙盒里不记成绩、不扣星、不影响进度。 */
+(function(){
+  if(new URLSearchParams(location.search).get("proto") !== "sandbox") return;
+  var TARGET = "left";
+  var HINTS = [
+  "如果把条数拖到 40，左端点和右端点会靠多近？",
+  "如果只加条数、不切换端点，差会变小吗？",
+  "如果条数只有 1 条，估计的差会有多大？",
+  "如果换成右端点，和会变大还是变小？"
+];
+  var css = document.createElement("style");
+  css.id = "proto-sandbox-style";
+  css.textContent = [
+    "body.proto-sandbox .goal,body.proto-sandbox .feedback-dock{display:none!important;}",
+    "body.proto-sandbox .actionbar>.btn{display:none!important;}",
+    ".sandbox-bar{display:flex;align-items:center;gap:8px;}",
+    ".sandbox-bar .sandbox-hint{flex:1;min-width:0;margin:0;font-size:11px;line-height:1.45;font-weight:700;color:#4A4338;",
+    "background:#FFF3D6;border:1.5px dashed rgba(116,84,140,.55);border-radius:9px;padding:7px 9px;}",
+    ".sandbox-bar .sandbox-hint b{color:var(--purple);}",
+    ".sandbox-bar button{flex:none;min-height:44px;border:2px solid var(--ink);border-radius:10px;",
+    "background:var(--card);box-shadow:0 2px 0 var(--ink);font-size:11px;font-weight:800;padding:5px 9px;cursor:pointer;}",
+    ".sandbox-bar button:active{transform:translateY(2px);box-shadow:none;}",
+    "#modalRoot.proto-sandbox-hide{display:none!important;}"
+  ].join("");
+  document.head.appendChild(css);
+
+  var active = false, timer = 0, idx = 0, lastId = null;
+  function st(){
+    var s = window.__mathStation;
+    if(s && s.state.current) lastId = s.state.current;
+    return s;
+  }
+
+  function addEntry(){
+    var s = st();
+    if(active || !s || lastId !== TARGET) return;
+    var comp = document.querySelector(".completion");
+    if(!comp || comp.querySelector("#compSandbox")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn";
+    b.id = "compSandbox";
+    b.textContent = "再玩一会儿";
+    var last = comp.querySelector(".btn:last-of-type");
+    if(last && last.parentNode === comp) last.insertAdjacentElement("afterend", b);
+    else comp.appendChild(b);
+  }
+
+  function enter(){
+    var s = st();
+    if(!s) return;
+    var id = lastId;
+    if(!id) return;
+    active = true; idx = 0;
+    var mr = document.querySelector("#modalRoot");
+    if(mr) mr.classList.add("proto-sandbox-hide");
+    s.openLevel(id);
+    document.body.classList.add("proto-sandbox");
+    setTimeout(buildBar, 80);
+    clearInterval(timer);
+    timer = setInterval(function(){ nextHint(false); }, 6000);
+  }
+
+  function buildBar(){
+    var ab = document.querySelector(".actionbar");
+    if(!ab) return;
+    if(!ab.querySelector(".sandbox-bar")){
+      var bar = document.createElement("div");
+      bar.className = "sandbox-bar";
+      bar.innerHTML = '<p class="sandbox-hint"></p><button type="button" class="sandbox-next">换一句</button><button type="button" class="sandbox-exit">退出沙盒</button>';
+      ab.appendChild(bar);
+    }
+    nextHint(true);
+  }
+
+  function nextHint(){
+    var el = document.querySelector(".sandbox-hint");
+    if(!el) return;
+    el.innerHTML = '<b>如果……会怎样？</b> ' + HINTS[idx % HINTS.length];
+    idx++;
+  }
+
+  function exit(toHome){
+    active = false;
+    clearInterval(timer); timer = 0;
+    document.body.classList.remove("proto-sandbox");
+    var bar = document.querySelector(".sandbox-bar");
+    if(bar) bar.remove();
+    var mr = document.querySelector("#modalRoot");
+    if(mr){
+      mr.classList.remove("proto-sandbox-hide");
+      if(toHome) mr.innerHTML = "";
+    }
+  }
+
+  document.addEventListener("click", function(e){
+    if(!e.target.closest) return;
+    if(e.target.closest("#compSandbox")) enter();
+    else if(e.target.closest(".sandbox-exit")) exit(false);
+    else if(e.target.closest(".sandbox-next")) nextHint();
+  });
+
+  var mo = new MutationObserver(function(){
+    if(active && !document.querySelector(".level")){ exit(true); return; }
+    addEntry();
+  });
+  mo.observe(document.body, { childList:true, subtree:true });
+
+  /* 沙盒里不判对错：关卡一旦自己判定答对，立刻把解答状态放开，让参数可以继续拖 */
+  var mo2 = new MutationObserver(function(){
+    if(!active) return;
+    if(document.querySelector("#feedback.good")){
+      var s = st();
+      if(s && s.state.data && s.state.data.solved) s.state.data.solved = false;
+    }
+  });
+  mo2.observe(document.body, { childList:true, subtree:true });
+})();
+</script>
 </body>
 </html>
