@@ -168,6 +168,9 @@
   .feedback b{color:var(--ink);}
   .feedback.good{background:#E5F1EA;border-color:#BFDCCF;border-left-color:var(--teal);}
   .feedback.warn{background:#FBE8DE;border-left-color:var(--red);}
+  /* 反馈条外壳：默认不生成盒子，平板/桌面的栅格与间距完全不变；
+     手机端（≤430px）贴底固定，反馈条不再被底栏压住 */
+  .feedback-dock{display:contents;}
   .actionbar{flex:none;padding:9px 17px 13px;background:var(--paper);}
   .actionbar .btn{width:100%;}
 
@@ -295,6 +298,14 @@
   @media (max-width:430px){
     body{padding:0;display:block;background:var(--paper);}
     .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none;}
+    .level-scroll{display:flex;flex-direction:column;}
+    .feedback-dock{
+      display:block;position:sticky;bottom:0;padding-top:8px;
+      background:var(--paper);z-index:2;
+    }
+    .feedback-dock .feedback{margin-top:0;}
+    /* 等比收缩后的画布水平居中，避免右侧留白 */
+    .stage svg{display:block;margin-left:auto;margin-right:auto;}
   }
 
   /* ===== 几何站扩展 ===== */
@@ -811,7 +822,7 @@
             `).join("")}</div>` : ""}
           </div>
           <div class="stage">${view.stage}</div>
-          <div class="feedback" id="feedback">${view.lead}</div>
+          <div class="feedback-dock"><div class="feedback" id="feedback">${view.lead}</div></div>
         </div>
         <div class="actionbar"><button class="btn primary" id="mainBtn" disabled>先完成目标</button></div>
       </div>`;
@@ -3049,10 +3060,38 @@
 <script>
 /* 平板适配：按 viewBox 比例缩放画布，保持 SVG 无留白、交互坐标换算不变 */
 (function(){
+  const MIN_SVG_H = 64;   // 手机端画布最小高度：再小就失去可读性
+  function fitMobile(){
+    const sc = document.querySelector(".level-scroll");
+    if(!sc) return;
+    const svgs = Array.from(document.querySelectorAll(".stage svg")).filter(s => { const vb = s.viewBox && s.viewBox.baseVal; return vb && vb.width && vb.height; });
+    svgs.forEach(s => { s.style.width = ""; s.style.height = ""; s.style.maxHeight = ""; });
+    if(!svgs.length) return;
+    const items = svgs.map(s => { const b = s.getBoundingClientRect(); return { s, ratio: b.height ? b.width / b.height : 0, h: b.height }; }).filter(it => it.ratio > 0 && it.h > 0);
+    if(!items.length) return;
+    const apply = () => items.forEach(it => {
+      it.s.style.width = (it.h * it.ratio).toFixed(1) + "px";
+      it.s.style.height = it.h.toFixed(1) + "px";
+      it.s.style.maxHeight = "none";
+    });
+    for(let pass = 0; pass < 6; pass++){
+      apply();
+      const over = sc.scrollHeight - sc.clientHeight;
+      if(over < 1) break;
+      const grow = items.filter(it => it.h > MIN_SVG_H + 0.5);
+      if(!grow.length) break;
+      const sum = grow.reduce((a, it) => a + it.h, 0);
+      const cut = Math.min(over + 2, sum - grow.length * MIN_SVG_H);
+      if(cut <= 0) break;
+      grow.forEach(it => { it.h = Math.max(MIN_SVG_H, it.h - cut * (it.h / sum)); });
+    }
+    apply();
+    /* 反馈条变长（答对后的说明）时贴到底部，避免它盖住舞台上最后一行 */
+    const stay = sc.scrollHeight - sc.clientHeight;
+    if(stay > 1) sc.scrollTop = stay;
+  }
   function fit(){
-    const tablet = window.innerWidth >= 431;
-    const svgs = document.querySelectorAll(".stage .board-svg, .stage .slab");
-    if(!tablet){ svgs.forEach(s => { s.style.width = ""; s.style.height = ""; }); return; }
+    if(window.innerWidth <= 430){ fitMobile(); return; }
     const sc = document.querySelector(".level-scroll");
     const stage = document.querySelector(".stage");
     if(!sc || !stage) return;
