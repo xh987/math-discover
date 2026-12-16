@@ -1122,6 +1122,7 @@
   }) : null;
 
   const state = {completed:new Set(), current:null, round:0, data:{}};
+  const VAR = { bacteriaN: 600 };
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const app = $("#app");
