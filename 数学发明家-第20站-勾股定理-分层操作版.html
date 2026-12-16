@@ -367,13 +367,14 @@
 
   /* ================= 宽视口（≥960px，横屏平板/桌面）：操作区与步骤反馈并排两栏 ================= */
   @media (min-width:960px){
-    .home{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;}
+    .home{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:40px;}
     .brandline{grid-column:1/-1;grid-row:1;}
     .home h1{grid-column:1;grid-row:2;}
     .home-sub{grid-column:1;grid-row:3;}
     .home-progress{grid-column:1;grid-row:4;}
     .howto{grid-column:1;grid-row:5;}
-    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .station-map-entry{grid-column:1;grid-row:6;align-self:end;margin:0 0 10px;max-width:none;}
+    .home-foot{grid-column:1;grid-row:7;align-self:end;}
     .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
 
     .level-scroll{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:36px;row-gap:18px;align-content:start;padding:24px 36px 8px;}
@@ -398,12 +399,14 @@
   .tenth-bar .tseg::before{content:"";position:absolute;left:-8.2px;right:-8.2px;top:0;bottom:0;}
 }
 </style>
+<link rel="stylesheet" href="./station-map.css">
 </head>
 <body>
   <div class="phone">
     <div id="app"></div>
     <div id="modalRoot"></div>
   </div>
+<script src="./station-map.js"></script>
 <script>
 (function(){
   "use strict";
@@ -497,6 +500,27 @@
     ]
   };
   const N = STATION.levels.length;
+  const NOTES_KEY = "math_model_notes_v1";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function loadNotes(){ try{ const a = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function saveNote(r){ const a = loadNotes(); a.push(r); try{ localStorage.setItem(NOTES_KEY, JSON.stringify(a)); }catch(e){} }
+  function stationNotes(){ return loadNotes().filter(n => n && n.station === STATION.no); }
+  const NAMING = {
+    "count":{trace:"3² + 4² = 9 + 16 = 25 = 5²：两个小正方形凑成大正方形",opts:["两个小正方形加起来","平方和相等","数方格看面积"],term:"勾股定理",sym:"a² + b² = c²"},
+    "stretch":{trace:"拖动直角边，3² + 4² 和斜边的平方一起变",opts:["边长变平方跟着变","平方关系跟着走","看三个平方"],term:"平方关系",sym:"a² + b² = c²"},
+    "assemble":{trace:"四个一样的直角三角形，围出中间的正方形 c²",opts:["四块围出斜边正方形","拼出来的面积是 c²","弦图拼摆"],term:"弦图",sym:"4×½ab + (b−a)² = c²"},
+    "solve":{trace:"直角边 6、8：斜边 √(36+64) = 10",opts:["缺斜边就开平方","平方和再开方","两条直角边求斜边"],term:"求第三边",sym:"c = √(6²+8²) = 10"},
+    "inverse":{trace:"5、12、13 满足 25 + 144 = 169，所以是直角",opts:["平方和相等就是直角","反过来判定","三边对了角就对了"],term:"勾股定理逆定理",sym:"5² + 12² = 13² → 90°"},
+    "triples":{trace:"3、4、5 一起乘 2 得 6、8、10，还是直角三角形",opts:["三条边一起放大","倍数还是勾股数","比例不变"],term:"勾股数",sym:"3,4,5 → 6,8,10"},
+    "apply":{trace:"梯子 10 米靠墙，墙高 8 米，地面距离 √(100−64) = 6",opts:["先找直角再找斜边","画出直角三角形","梯子是斜边"],term:"勾股建模",sym:"6² + 8² = 10²"}
+  };
+  const STATION_MAP = window.StationMap ? StationMap.init({
+    station: STATION.no,
+    progressKey: STORE_KEY,
+    modalRoot: "modalRoot",
+    levels: STATION.levels.map(lv => ({id:lv.id, no:lv.no, title:lv.title, term:(NAMING[lv.id]||{}).term||"", sym:(NAMING[lv.id]||{}).sym||"", trace:(NAMING[lv.id]||{}).trace||""}))
+  }) : null;
+
   const state = {completed:new Set(), current:null, data:{}, abort:null, variant:0};
 
   function loadProgress(){
@@ -572,10 +596,12 @@
         </div>
         <div class="home-foot">
           <span>7 关 · 深入版 · 不扣进度</span>
-          <button class="link" id="resetBtn">重置记录</button>
+          <span class="foot-links"><button class="link" id="notesBtn">我的说法（${stationNotes().length}）</button><button class="link" id="resetBtn">重置记录</button></span>
         </div>
       </div>`;
     $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    const nb = $("#notesBtn"); if(nb) nb.addEventListener("click", openNotes);
+    if(STATION_MAP) STATION_MAP.mountEntry($(".home"));
     $("#resetBtn").addEventListener("click", () => {
       if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
         state.completed.clear(); saveProgress(); renderHome();
@@ -601,23 +627,28 @@
     showCompletion(lv);
   }
   function showCompletion(lv){
+    const cp = lv.copy;
     const next = nextLevelId(lv.id);
     const allDone = state.completed.size === N;
     const colors = ["#D94F2B","#D99A12","#1D7F70","#74548C","#4C7A43","#35658F","#D94F2B"];
     const confetti = Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*92+3}%;animation-delay:${Math.random()*.5}s;background:${colors[i%7]};transform:rotate(${Math.random()*180}deg)"></i>`).join("");
     const idx = STATION.levels.findIndex(l => l.id === lv.id);
+    const nm = NAMING[lv.id] || {trace:"刚才这一关的动作", opts:[], term:"", sym:""};
     modalRoot.innerHTML = `
       <div class="overlay" id="overlay">
         <div class="confetti">${confetti}</div>
-        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+        <div class="completion naming-flow" role="dialog" aria-modal="true" aria-label="关卡完成">
           <div class="comp-kicker">${allDone ? N + " / " + N + " · 整站完成" : "这一关做出来了 · " + (idx+1) + " / " + N}</div>
-          <div class="comp-badge ${lv.copy.cls}">${lv.copy.badge}</div>
-          <h2>${lv.copy.title}</h2>
-          <p class="comp-body">${lv.copy.body}</p>
-          <div class="takeaway"><span>这说明什么</span><p>${lv.copy.take}</p></div>
-          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
-          <button class="btn" id="compRetry">换个数字再来一次</button>
-          ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+          <div id="nmTop"></div>
+          <div id="compLocked" hidden>
+            <div class="comp-badge ${cp.cls || ""}">${cp.badge}</div>
+            <h2>${cp.title}</h2>
+            <p class="comp-body">${cp.body}</p>
+            <div class="takeaway"><span>这说明什么</span><p>${cp.take}</p></div>
+            <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到这一站"}</button>
+            <button class="btn" id="compRetry">换个数字再来一次</button>
+            ${next ? '<button class="btn" id="compHome">回到地图</button>' : ""}
+          </div>
         </div>
       </div>`;
     requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
@@ -630,6 +661,52 @@
       renderLevel();
     });
     const hb = $("#compHome"); if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    renderNaming(lv, nm);
+  }
+
+  function renderNaming(lv, cfg){
+    const top = $("#nmTop"); if(!top) return;
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <p class="nm-q">如果让你给刚才这个动作起个名字，你会叫它什么？</p>
+      <div class="nm-opts">${cfg.opts.map((o,i)=>`<button type="button" class="nm-opt" data-i="${i}">${o}</button>`).join("")}</div>
+      <div class="nm-write"><input id="nmText" type="text" maxlength="30" placeholder="自己写一句（最多 30 字）" aria-label="自己写一句"><button type="button" id="nmWriteGo">就这个</button></div>
+      <button type="button" class="nm-skip" id="nmSkip">不想选，直接看说明 →</button>
+      <p class="nm-note">起好名字，再看这一关的说明。</p>`;
+    const finish = (choice, text, skipped) => {
+      saveNote({station:STATION.no, level:lv.id, prompt:cfg.trace, choice:choice, text:text, skipped:skipped, ts:Date.now()});
+      revealTerm(cfg, {choice, text, skipped});
+    };
+    $$(".nm-opt", top).forEach(b => b.addEventListener("click", () => finish(b.textContent.trim(), "", false)));
+    $("#nmSkip").addEventListener("click", () => finish("", "", true));
+    const go = () => {
+      const input = $("#nmText"); const text = (input.value || "").trim().slice(0, 30);
+      if(!text){ input.focus(); input.placeholder = "写一句，再点「就这个」"; return; }
+      finish("", text, false);
+    };
+    $("#nmWriteGo").addEventListener("click", go);
+    $("#nmText").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  }
+
+  function revealTerm(cfg, rec){
+    const top = $("#nmTop"); if(!top) return;
+    const name = rec.skipped ? "" : (rec.choice || rec.text);
+    const who = name ? `你叫它「${esc(name)}」，` : "你没给它起名字，";
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <div class="nm-term"><span>数学上叫什么</span><p>${who}数学上记作 <b>${cfg.term}</b>。</p><span class="sym">${cfg.sym}</span></div>`;
+    const locked = $("#compLocked"); if(locked) locked.hidden = false;
+  }
+
+  function openNotes(){
+    const notes = stationNotes();
+    const rows = notes.length ? notes.slice().reverse().map(n => {
+      const lv = STATION.levels.find(l => l.id === n.level);
+      const name = n.skipped ? "（这一关没起名字）" : (n.choice || n.text || "（没起名字）");
+      return `<div class="note-row"><span class="note-where">${lv ? "第 " + lv.no + " 关 · " + lv.title : esc(n.level)}</span><p class="note-name">${n.skipped ? esc(name) : "「" + esc(name) + "」"}</p><span class="note-trace">动作：${esc(n.prompt || "")}</span></div>`;
+    }).join("") : `<p class="notes-empty">还没有起过名字。做完一关，给它起个名字吧。</p>`;
+    modalRoot.innerHTML = `<div class="overlay show" id="notesOverlay"><div class="notes-card" role="dialog" aria-label="我的说法"><div class="comp-kicker">这一站 · 你起过的名字</div><h2>我的说法（${notes.length}）</h2><div class="notes-list">${rows}</div><button class="btn primary" id="notesClose">关上</button></div></div>`;
+    $("#notesClose").addEventListener("click", () => { modalRoot.innerHTML = ""; });
   }
 
   const VIEWS = {};
