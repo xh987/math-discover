@@ -841,7 +841,10 @@
         <button type="button" id="nmWriteGo">就这个</button>
       </div>
       <button type="button" class="nm-skip" id="nmSkip">不想选，直接看说明 →</button>`;
+    let finishing = false;
     const finish = (choice, text, skipped) => {
+      if(finishing) return;
+      finishing = true;
       saveNote({station:STATION.no, level:lv.id, prompt:cfg.trace, choice:choice, text:text, skipped:skipped, ts:Date.now()});
       revealTerm(cfg, {choice, text, skipped});
     };

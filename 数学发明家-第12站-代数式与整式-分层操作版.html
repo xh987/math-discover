@@ -1442,7 +1442,10 @@ const ALT_COPY = {
       <div class="nm-write"><input id="nmText" type="text" maxlength="30" placeholder="自己写一句（最多 30 字）" aria-label="自己写一句"><button type="button" id="nmWriteGo">就这个</button></div>
       <button type="button" class="nm-skip" id="nmSkip">不想选，直接看说明 →</button>
       <p class="nm-note">起好名字，再看这一关的说明。</p>`;
+    let finishing = false;
     const finish = (choice, text, skipped) => {
+      if(finishing) return;
+      finishing = true;
       saveNote({station:STATION.no, level:lv.id, prompt:cfg.trace, choice:choice, text:text, skipped:skipped, ts:Date.now()});
       revealTerm(cfg, {choice, text, skipped});
     };
