@@ -377,14 +377,15 @@
   @media (min-width:960px){
     .home{
       display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
-      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+      grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:40px;
     }
     .brandline{grid-column:1/-1;grid-row:1;}
     .home h1{grid-column:1;grid-row:2;}
     .home-sub{grid-column:1;grid-row:3;}
     .home-progress{grid-column:1;grid-row:4;}
     .howto{grid-column:1;grid-row:5;}
-    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .station-map-entry{grid-column:1;grid-row:6;align-self:end;margin:0 0 10px;max-width:none;}
+    .home-foot{grid-column:1;grid-row:7;align-self:end;}
     .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
 
     .level-scroll{
@@ -413,12 +414,14 @@
   .tenth-bar .tseg::before{content:"";position:absolute;left:-8.2px;right:-8.2px;top:0;bottom:0;}
 }
 </style>
+<link rel="stylesheet" href="./station-map.css">
 </head>
 <body>
   <div class="phone">
     <div id="app"></div>
     <div id="modalRoot"></div>
   </div>
+<script src="./station-map.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1119,6 +1122,67 @@
     ]
   };
 
+  /* ===== 命名时刻：留痕 → 孩子命名 → 才给术语和符号 ===== */
+  const NOTES_KEY = "math_model_notes_v1";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function loadNotes(){
+    try{
+      const arr = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveNote(rec){
+    const arr = loadNotes();
+    arr.push(rec);
+    try{ localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); }catch(e){}
+  }
+  function stationNotes(){
+    return loadNotes().filter(n => n && n.station === STATION.no);
+  }
+  const NAMING = {
+    "summit":{
+      trace:"坡变平的地方才可能是山顶或谷底：f′ = 0",
+      opts:["坡变平的地方","导数等于零","山顶和谷底"],
+      term:"极值点",
+      sym:"f′(x) = 0"
+    },
+    "test":{
+      trace:"导数变号 + 二阶导符号，才能判定极大还是极小",
+      opts:["看导数正变负还是负变正","再看弯曲方向","两样一起才能定"],
+      term:"二阶导判别",
+      sym:"f′ = 0，f″ > 0 极小"
+    },
+    "fence":{
+      trace:"周长固定，正方形面积最大；靠墙时长是宽的两倍",
+      opts:["周长定了，面积有上限","正方形最划算","靠墙时长是宽的两倍"],
+      term:"约束最优化",
+      sym:"2(x + y) = P，S = xy"
+    },
+    "box":{
+      trace:"剪角折盒：体积先升后降，最高点就是最佳剪法",
+      opts:["剪多少体积最大","体积先升后降","最高点就是答案"],
+      term:"体积最大",
+      sym:"V(x) = x(L − 2x)²"
+    },
+    "profit":{
+      trace:"收入减成本，差额最大时最赚；再多卖一件反而少赚",
+      opts:["收入减成本","差额最大时最赚","再多卖反而少赚"],
+      term:"利润最大",
+      sym:"P(x) = R(x) − C(x)，P′ = 0"
+    }
+  };
+  const STATION_MAP = window.StationMap ? StationMap.init({
+    station: STATION.no,
+    progressKey: STORE_KEY,
+    modalRoot: "modalRoot",
+    levels: LEVELS.map(lv => ({
+      id: lv.id, no: lv.no, title: lv.title,
+      term: (NAMING[lv.id] || {}).term || "",
+      sym: (NAMING[lv.id] || {}).sym || "",
+      trace: (NAMING[lv.id] || {}).trace || ""
+    }))
+  }) : null;
+
   const state = {completed:new Set(), current:null, round:0, data:{}};
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
@@ -1281,11 +1345,16 @@
         </div>
         <div class="home-foot">
           <span>${STATION.foot}</span>
-          <button class="link" id="resetBtn">重置记录</button>
+          <span class="foot-links">
+            <button class="link" id="notesBtn">我的说法（${stationNotes().length}）</button>
+            <button class="link" id="resetBtn">重置记录</button>
+          </span>
         </div>
       </div>`;
 
     $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    const nb = $("#notesBtn"); if(nb) nb.addEventListener("click", openNotes);
+    if(STATION_MAP) STATION_MAP.mountEntry($(".home"));
     $("#resetBtn").addEventListener("click", () => {
       if(state.completed.size && window.confirm("清空这一站的发明记录，重新开始？")){
         state.completed.clear(); saveProgress(); renderHome();
@@ -1395,21 +1464,25 @@
       const bg = colors[i % colors.length];
       return `<i style="left:${left}%;--dur:${dur}s;animation-delay:${delay}s;background:${bg};transform:rotate(${Math.random()*180}deg)"></i>`;
     }).join("");
+    const cfg = NAMING[lv.id] || {trace:"刚才这一关的动作", opts:[], term:"", sym:""};
+    const nmCfg = Object.assign({}, cfg);
+    namingPending = true;
     modalRoot.innerHTML = `
       <div class="overlay" id="overlay">
         <div class="confetti">${confetti}</div>
-        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+        <div class="completion naming-flow" role="dialog" aria-modal="true" aria-label="关卡完成" style="--accent:${lv.color || "#1D7F70"}">
           <div class="comp-kicker">${allDone ? "5 / 5 · 整站完成" : "这一关完成 · " + lv.no + " / 05"}</div>
-          <div class="comp-badge" id="compBadge"></div>
-          <h2>${copy.title}</h2>
-          <p class="comp-body">${copy.body}</p>
-          <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
-          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到" + STATION.short + "站"}</button>
-          ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+          <div id="nmTop"></div>
+          <div id="compLocked" hidden>
+            <div class="comp-badge">${lv.badge}</div>
+            <h2>${copy.title}</h2>
+            <p class="comp-body">${copy.body}</p>
+            <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
+            <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到${STATION.short}站"}</button>
+            ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+          </div>
         </div>
       </div>`;
-    const cbadge = $("#compBadge");
-    if(cbadge) cbadge.textContent = lv.badge;
     requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
     $("#compNext").addEventListener("click", () => {
       modalRoot.innerHTML = "";
@@ -1417,23 +1490,99 @@
     });
     const hb = $("#compHome");
     if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    renderNaming(lv, nmCfg);
   }
 
+  /* 命名阶段：先给留痕和三个孩子话选项，不判对错、不给分 */
+  function renderNaming(lv, cfg){
+    const top = $("#nmTop");
+    if(!top) return;
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <p class="nm-q">如果让你给刚才这个动作起个名字，你会叫它什么？</p>
+      <div class="nm-opts">${cfg.opts.map((o,i) => `<button type="button" class="nm-opt" data-i="${i}">${o}</button>`).join("")}</div>
+      <div class="nm-write">
+        <input id="nmText" type="text" maxlength="30" placeholder="自己写一句（最多 30 字）" aria-label="自己写一句">
+        <button type="button" id="nmWriteGo">就这个</button>
+      </div>
+      <button type="button" class="nm-skip" id="nmSkip">不想选，直接看说明 →</button>
+      <p class="nm-note">起好名字，再看「这说明什么」。</p>
+      <button type="button" class="btn why-modal nm-again" id="compAgain" data-again="${lv.id}">换个数字再来一次</button>`;
+    const finish = (choice, text, skipped) => {
+      saveNote({station:STATION.no, level:lv.id, prompt:cfg.trace, choice:choice, text:text, skipped:skipped, ts:Date.now()});
+      revealTerm(cfg, {choice, text, skipped});
+    };
+    $$(".nm-opt", top).forEach(b => b.addEventListener("click", () => finish(b.textContent.trim(), "", false)));
+    $("#nmSkip").addEventListener("click", () => finish("", "", true));
+    const go = () => {
+      const input = $("#nmText");
+      const text = (input.value || "").trim().slice(0, 30);
+      if(!text){ input.focus(); input.placeholder = "写一句，再点「就这个」"; return; }
+      finish("", text, false);
+    };
+    $("#nmWriteGo").addEventListener("click", go);
+    $("#nmText").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  }
 
-  /* ---------- 这说明什么 · 再来一次 ---------- */
-  const VAR = {"fenceP":20};
-  const WHY = {"summit": "坡变平的地方，才可能是山顶或谷底。", "test": "导数变号加二阶导的符号，才能判定极大还是极小。", "fence": "周长固定时，正方形面积最大；靠墙时长是宽的两倍。", "box": "体积函数先升后降，最高点就是最佳剪法。", "profit": "利润最大时，再多卖一件反而少赚。"};
+  /* 命名之后才露术语与符号，再接现有「这说明什么」 */
+  function revealTerm(cfg, rec){
+    const top = $("#nmTop");
+    if(!top) return;
+    const name = rec.skipped ? "" : (rec.choice || rec.text);
+    const who = name ? `你叫它「${esc(name)}」，` : "你没给它起名字，";
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <div class="nm-term">
+        <span>数学上叫什么</span>
+        <p>${who}数学上记作 <b>${cfg.term}</b>。</p>
+        <span class="sym">${cfg.sym}</span>
+      </div>`;
+    const locked = $("#compLocked");
+    if(locked) locked.hidden = false;
+    namingPending = false;
+    tryInsertModalWhy();
+  }
+
+  /* 站末：这一站起过的名字 */
+  function openNotes(){
+    const notes = stationNotes();
+    const rows = notes.length ? notes.slice().reverse().map(n => {
+      const lv = levelById(n.level);
+      const name = n.skipped ? "（这一关没起名字）" : (n.choice || n.text || "（没起名字）");
+      return `<div class="note-row">
+        <span class="note-where">${lv ? "第 " + lv.no + " 关 · " + lv.title : esc(n.level)}</span>
+        <p class="note-name">${n.skipped ? esc(name) : "「" + esc(name) + "」"}</p>
+        <span class="note-trace">动作：${esc(n.prompt || "")}</span>
+      </div>`;
+    }).join("") : `<p class="notes-empty">还没有起过名字。做完一关，给它起个名字吧。</p>`;
+    modalRoot.innerHTML = `
+      <div class="overlay show" id="notesOverlay">
+        <div class="notes-card" role="dialog" aria-label="我的说法">
+          <div class="comp-kicker">这一站 · 你起过的名字</div>
+          <h2>我的说法（${notes.length}）</h2>
+          <div class="notes-list">${rows}</div>
+          <button class="btn primary" id="notesClose">关上</button>
+        </div>
+      </div>`;
+    $("#notesClose").addEventListener("click", () => { modalRoot.innerHTML = ""; });
+  }
+
+    const WHY = {"summit": "坡变平的地方，才可能是山顶或谷底。", "test": "导数变号加二阶导的符号，才能判定极大还是极小。", "fence": "周长固定时，正方形面积最大；靠墙时长是宽的两倍。", "box": "体积函数先升后降，最高点就是最佳剪法。", "profit": "利润最大时，再多卖一件反而少赚。"};
   const REROLL = { fence: () => { const o = [16, 20, 24].filter(v => v !== VAR.fenceP); VAR.fenceP = o[Math.floor(Math.random() * o.length)]; } };
 
   let lastCompletedId = null;
+  let namingPending = false;
   const __origCompleteLevel = completeLevel;
   completeLevel = function(id){ lastCompletedId = id; return __origCompleteLevel(id); };
 
   function whyBlockHTML(id){
     const why = WHY[id];
     if(!why) return "";
-    const canAgain = !!REROLL[id];
-    return `<div class="why-block"><div class="why-head"><span>这说明什么</span><button type="button" class="why-toggle" aria-expanded="true" aria-label="收起说明">收起</button></div><p>${why}</p><button type="button" class="why-again" data-again="${id}">${canAgain ? "换个数字再来一次" : "再玩一次"}</button></div>`;
+    return `<div class="why-block"><div class="why-head"><span>这说明什么</span><button type="button" class="why-toggle" aria-expanded="true" aria-label="收起说明">收起</button></div><p>${why}</p><button type="button" class="why-again" data-again="${id}">换个数字再来一次</button></div>`;
+  }
+  /* 最后一轮：说明先收着，等命名之后再在完成面板里展开 */
+  function whyLockedHTML(id){
+    return `<div class="why-block why-locked"><div class="why-head"><span>这说明什么</span></div><p>先给刚才这个动作起个名字，命名后再展开。</p><button type="button" class="why-again" data-again="${id}">换个数字再来一次</button></div>`;
   }
   function tryInsertWhy(){
     const fb = document.querySelector("#feedback.good");
@@ -1441,10 +1590,14 @@
     if(!fb || !host || host.querySelector(".why-block")) return;
     const id = state.current;
     if(!id) return;
-    const html = whyBlockHTML(id);
+    const rounds = ROUNDS[id] || [];
+    const isLast = state.round >= rounds.length - 1;
+    const html = isLast ? whyLockedHTML(id) : whyBlockHTML(id);
     if(html) fb.insertAdjacentHTML("afterend", html);
   }
-  function tryInsertModalWhy(){
+
+    function tryInsertModalWhy(){
+    if(namingPending) return;
     const comp = modalRoot.querySelector(".completion");
     if(!comp || comp.querySelector(".modal-why")) return;
     const id = lastCompletedId;

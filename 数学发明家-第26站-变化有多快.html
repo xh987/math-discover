@@ -378,14 +378,15 @@
   @media (min-width:960px){
     .home{
       display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
-      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+      grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:40px;
     }
     .brandline{grid-column:1/-1;grid-row:1;}
     .home h1{grid-column:1;grid-row:2;}
     .home-sub{grid-column:1;grid-row:3;}
     .home-progress{grid-column:1;grid-row:4;}
     .howto{grid-column:1;grid-row:5;}
-    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .station-map-entry{grid-column:1;grid-row:6;align-self:end;margin:0 0 10px;max-width:none;}
+    .home-foot{grid-column:1;grid-row:7;align-self:end;}
     .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
 
     .level-scroll{
@@ -414,12 +415,14 @@
   .tenth-bar .tseg::before{content:"";position:absolute;left:-8.2px;right:-8.2px;top:0;bottom:0;}
 }
 </style>
+<link rel="stylesheet" href="./station-map.css">
 </head>
 <body>
   <div class="phone">
     <div id="app"></div>
     <div id="modalRoot"></div>
   </div>
+<script src="./station-map.js"></script>
 <script>
 (function(){
   "use strict";
@@ -446,6 +449,67 @@
     speed:{title:"你算出了瞬时速度", body:"位置 h = 5t²，在 t = 2 秒附近取越来越短的时间段，平均速度从 25 一路收紧到 20。瞬时速度就是 20 米/秒。", take:"瞬时速度 = 时间段缩到极短时的平均速度。"},
     sign:{title:"你读懂了变化率的符号", body:"变化率为正，曲线在上升；为负，曲线在下降；等于 0，就到了山顶或谷底。符号比大小更早告诉你方向。", take:"正上升，负下降，零是转折。"}
   };
+
+  /* ===== 命名时刻：留痕 → 孩子命名 → 才给术语和符号 ===== */
+  const NOTES_KEY = "math_model_notes_v1";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function loadNotes(){
+    try{
+      const arr = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveNote(rec){
+    const arr = loadNotes();
+    arr.push(rec);
+    try{ localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); }catch(e){}
+  }
+  function stationNotes(){
+    return loadNotes().filter(n => n && n.station === STATION.no);
+  }
+  const NAMING = {
+    "steep":{
+      trace:"竖着变化 ÷ 横着变化：Δy/Δx = 2，比另一段的 1.5 更陡",
+      opts:["竖着变多少，除以横着走多少","把陡不陡变成一个数","同一段路，算出来都一样"],
+      term:"平均变化率",
+      sym:"Δy/Δx"
+    },
+    "two":{
+      trace:"曲线上取两点连成割线，斜率 = 3；换个区间，平均值也变了",
+      opts:["曲线上两点连一条线","用两点的差算斜率","区间不同，答案也不同"],
+      term:"割线斜率",
+      sym:"(f(b) − f(a)) / (b − a)"
+    },
+    "near":{
+      trace:"第二点向第一点靠近：Δx = 1 → 0.1 → 0.01，割线斜率稳定到 2",
+      opts:["让第二点一点点靠近","割线越来越像切线","最后停在一个数上"],
+      term:"瞬时变化率",
+      sym:"lim Δx→0 Δy/Δx"
+    },
+    "speed":{
+      trace:"Δt 从 1 缩到 0.1，平均速度越来越靠近 20",
+      opts:["把时间段越缩越短","看某一瞬间跑多快","平均速度最后变成一个数"],
+      term:"极限求速度",
+      sym:"v = lim Δt→0 Δs/Δt"
+    },
+    "sign":{
+      trace:"斜率为正 → 上坡；为负 → 下坡；为 0 → 山顶或谷底",
+      opts:["符号告诉我往哪走","正的上坡，负的下坡","零就是山顶或谷底"],
+      term:"变化率的符号",
+      sym:"f′ > 0 ↗，f′ < 0 ↘，f′ = 0 →"
+    }
+  };
+  const STATION_MAP = window.StationMap ? StationMap.init({
+    station: STATION.no,
+    progressKey: STORE_KEY,
+    modalRoot: "modalRoot",
+    levels: LEVELS.map(lv => ({
+      id: lv.id, no: lv.no, title: lv.title,
+      term: (NAMING[lv.id] || {}).term || "",
+      sym: (NAMING[lv.id] || {}).sym || "",
+      trace: (NAMING[lv.id] || {}).trace || ""
+    }))
+  }) : null;
 
   const state = {completed:new Set(), current:null, round:0, data:{}};
   const $ = (s, r=document) => r.querySelector(s);
@@ -995,11 +1059,16 @@
         </div>
         <div class="home-foot">
           <span>微积分线 1 / 6 · 无需联网</span>
-          <button class="link" id="resetBtn">重置记录</button>
+          <span class="foot-links">
+            <button class="link" id="notesBtn">我的说法（${stationNotes().length}）</button>
+            <button class="link" id="resetBtn">重置记录</button>
+          </span>
         </div>
       </div>`;
 
     $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
+    const nb = $("#notesBtn"); if(nb) nb.addEventListener("click", openNotes);
+    if(STATION_MAP) STATION_MAP.mountEntry($(".home"));
     $("#resetBtn").addEventListener("click", () => {
       if(state.completed.size && window.confirm("清空这一站的发明记录，重新开始？")){
         state.completed.clear(); saveProgress(); renderHome();
@@ -1112,17 +1181,23 @@
       const bg = colors[i % colors.length];
       return `<i style="left:${left}%;--dur:${dur}s;animation-delay:${delay}s;background:${bg};transform:rotate(${Math.random()*180}deg)"></i>`;
     }).join("");
+    const cfg = NAMING[lv.id] || {trace:"刚才这一关的动作", opts:[], term:"", sym:""};
+    const nmCfg = Object.assign({}, cfg);
+    namingPending = true;
     modalRoot.innerHTML = `
       <div class="overlay" id="overlay">
         <div class="confetti">${confetti}</div>
-        <div class="completion" role="dialog" aria-modal="true" aria-label="关卡完成">
+        <div class="completion naming-flow" role="dialog" aria-modal="true" aria-label="关卡完成" style="--accent:${lv.color || "#1D7F70"}">
           <div class="comp-kicker">${allDone ? "5 / 5 · 整站完成" : "这一关完成 · " + lv.no + " / 05"}</div>
-          <div class="comp-badge">${lv.badge}</div>
-          <h2>${copy.title}</h2>
-          <p class="comp-body">${copy.body}</p>
-          <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
-          <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到变化有多快"}</button>
-          ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+          <div id="nmTop"></div>
+          <div id="compLocked" hidden>
+            <div class="comp-badge">${lv.badge}</div>
+            <h2>${copy.title}</h2>
+            <p class="comp-body">${copy.body}</p>
+            <div class="takeaway"><span>一句话带走</span><p>${copy.take}</p></div>
+            <button class="btn primary" id="compNext">${next ? "下一关 →" : "回到${STATION.short}站"}</button>
+            ${next ? `<button class="btn" id="compHome">回到地图</button>` : ""}
+          </div>
         </div>
       </div>`;
     requestAnimationFrame(() => { const o = $("#overlay"); if(o) o.classList.add("show"); });
@@ -1132,11 +1207,84 @@
     });
     const hb = $("#compHome");
     if(hb) hb.addEventListener("click", () => { modalRoot.innerHTML = ""; renderHome(); });
+    renderNaming(lv, nmCfg);
   }
 
+  /* 命名阶段：先给留痕和三个孩子话选项，不判对错、不给分 */
+  function renderNaming(lv, cfg){
+    const top = $("#nmTop");
+    if(!top) return;
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <p class="nm-q">如果让你给刚才这个动作起个名字，你会叫它什么？</p>
+      <div class="nm-opts">${cfg.opts.map((o,i) => `<button type="button" class="nm-opt" data-i="${i}">${o}</button>`).join("")}</div>
+      <div class="nm-write">
+        <input id="nmText" type="text" maxlength="30" placeholder="自己写一句（最多 30 字）" aria-label="自己写一句">
+        <button type="button" id="nmWriteGo">就这个</button>
+      </div>
+      <button type="button" class="nm-skip" id="nmSkip">不想选，直接看说明 →</button>
+      <p class="nm-note">起好名字，再看「这说明什么」。</p>
+      <button type="button" class="btn why-modal nm-again" id="compAgain" data-again="${lv.id}">换个数字再来一次</button>`;
+    const finish = (choice, text, skipped) => {
+      saveNote({station:STATION.no, level:lv.id, prompt:cfg.trace, choice:choice, text:text, skipped:skipped, ts:Date.now()});
+      revealTerm(cfg, {choice, text, skipped});
+    };
+    $$(".nm-opt", top).forEach(b => b.addEventListener("click", () => finish(b.textContent.trim(), "", false)));
+    $("#nmSkip").addEventListener("click", () => finish("", "", true));
+    const go = () => {
+      const input = $("#nmText");
+      const text = (input.value || "").trim().slice(0, 30);
+      if(!text){ input.focus(); input.placeholder = "写一句，再点「就这个」"; return; }
+      finish("", text, false);
+    };
+    $("#nmWriteGo").addEventListener("click", go);
+    $("#nmText").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  }
 
-  /* ---------- 这说明什么 · 换个数字再来一次 ---------- */
-  const WHY = {
+  /* 命名之后才露术语与符号，再接现有「这说明什么」 */
+  function revealTerm(cfg, rec){
+    const top = $("#nmTop");
+    if(!top) return;
+    const name = rec.skipped ? "" : (rec.choice || rec.text);
+    const who = name ? `你叫它「${esc(name)}」，` : "你没给它起名字，";
+    top.innerHTML = `
+      <div class="nm-trace"><span>刚才你做了什么</span><p>${cfg.trace}</p></div>
+      <div class="nm-term">
+        <span>数学上叫什么</span>
+        <p>${who}数学上记作 <b>${cfg.term}</b>。</p>
+        <span class="sym">${cfg.sym}</span>
+      </div>`;
+    const locked = $("#compLocked");
+    if(locked) locked.hidden = false;
+    namingPending = false;
+    tryInsertModalWhy();
+  }
+
+  /* 站末：这一站起过的名字 */
+  function openNotes(){
+    const notes = stationNotes();
+    const rows = notes.length ? notes.slice().reverse().map(n => {
+      const lv = levelById(n.level);
+      const name = n.skipped ? "（这一关没起名字）" : (n.choice || n.text || "（没起名字）");
+      return `<div class="note-row">
+        <span class="note-where">${lv ? "第 " + lv.no + " 关 · " + lv.title : esc(n.level)}</span>
+        <p class="note-name">${n.skipped ? esc(name) : "「" + esc(name) + "」"}</p>
+        <span class="note-trace">动作：${esc(n.prompt || "")}</span>
+      </div>`;
+    }).join("") : `<p class="notes-empty">还没有起过名字。做完一关，给它起个名字吧。</p>`;
+    modalRoot.innerHTML = `
+      <div class="overlay show" id="notesOverlay">
+        <div class="notes-card" role="dialog" aria-label="我的说法">
+          <div class="comp-kicker">这一站 · 你起过的名字</div>
+          <h2>我的说法（${notes.length}）</h2>
+          <div class="notes-list">${rows}</div>
+          <button class="btn primary" id="notesClose">关上</button>
+        </div>
+      </div>`;
+    $("#notesClose").addEventListener("click", () => { modalRoot.innerHTML = ""; });
+  }
+
+    const WHY = {
     steep:"竖着变化了多少，除以横着走了多少，就是变化率；它把“陡不陡”变成一个可以比较的数。",
     two:"曲线上两点连成割线，割线的斜率就是这段区间的平均变化率；区间不同，平均值也不同。",
     near:"让第二点不断靠近第一点，割线斜率会稳定到一个数，那就是这一点的瞬时变化率。",
@@ -1152,6 +1300,7 @@
   };
 
   let lastCompletedId = null;
+  let namingPending = false;
   const __origCompleteLevel = completeLevel;
   completeLevel = function(id){ lastCompletedId = id; return __origCompleteLevel(id); };
 
@@ -1160,16 +1309,24 @@
     if(!why) return "";
     return `<div class="why-block"><div class="why-head"><span>这说明什么</span><button type="button" class="why-toggle" aria-expanded="true" aria-label="收起说明">收起</button></div><p>${why}</p><button type="button" class="why-again" data-again="${id}">换个数字再来一次</button></div>`;
   }
+  /* 最后一轮：说明先收着，等命名之后再在完成面板里展开 */
+  function whyLockedHTML(id){
+    return `<div class="why-block why-locked"><div class="why-head"><span>这说明什么</span></div><p>先给刚才这个动作起个名字，命名后再展开。</p><button type="button" class="why-again" data-again="${id}">换个数字再来一次</button></div>`;
+  }
   function tryInsertWhy(){
     const fb = document.querySelector("#feedback.good");
     const host = document.querySelector(".level");
     if(!fb || !host || host.querySelector(".why-block")) return;
     const id = state.current;
     if(!id) return;
-    const html = whyBlockHTML(id);
+    const rounds = ROUNDS[id] || [];
+    const isLast = state.round >= rounds.length - 1;
+    const html = isLast ? whyLockedHTML(id) : whyBlockHTML(id);
     if(html) fb.insertAdjacentHTML("afterend", html);
   }
-  function tryInsertModalWhy(){
+
+    function tryInsertModalWhy(){
+    if(namingPending) return;
     const comp = modalRoot.querySelector(".completion");
     if(!comp || comp.querySelector(".modal-why")) return;
     const id = lastCompletedId;
