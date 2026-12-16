@@ -458,6 +458,10 @@ async function backToHome() {
 }
 
 async function closeModal() {
+  if (await evaluate("!!document.querySelector('.nm-opt')")) {
+    await mouseClick("#nmSkip", "naming skip");
+    await sleep(250);
+  }
   const has = await evaluate("!!document.querySelector('#compHome')");
   if (has) await mouseClick("#compHome", "modal home");
   else {

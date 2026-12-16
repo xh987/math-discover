@@ -5778,6 +5778,114 @@
           "value": 4
         }
       ]
+    },
+    "30/notation/1": {
+      "goal": "把区间拖成 a = 1、b = 3。",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#ra",
+          "value": 1
+        },
+        {
+          "type": "range",
+          "sel": "#rb",
+          "value": 3
+        }
+      ]
+    },
+    "30/notation/2": {
+      "goal": "把面积拖到 8，终点停在哪？",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#rb",
+          "value": 4
+        }
+      ]
+    },
+    "30/notation/3": {
+      "goal": "先把 a 拖到 3、b 拖到 1，再按交换。",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#ra",
+          "value": 3
+        },
+        {
+          "type": "range",
+          "sel": "#rb",
+          "value": 1
+        },
+        {
+          "type": "tap",
+          "sel": "#flip"
+        }
+      ]
+    },
+    "31/accum/1": {
+      "goal": "把 x 拖到 1.5。",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#rx",
+          "value": 1.5
+        }
+      ]
+    },
+    "31/accum/2": {
+      "goal": "把 x 拖到 2 附近，选出 A′(x)。",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#rx",
+          "value": 2
+        },
+        {
+          "type": "tap",
+          "sel": ".seg[data-v=\"2x\"]"
+        }
+      ]
+    },
+    "31/accum/3": {
+      "goal": "把 h 压到 0.02 以下。",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#rh",
+          "value": 0.01
+        }
+      ]
+    },
+    "33/multiply/1": {
+      "goal": "把因子调到 2.0。",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#ra",
+          "value": 2
+        }
+      ]
+    },
+    "33/multiply/2": {
+      "goal": "把因子调到 3。",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#ra",
+          "value": 3
+        }
+      ]
+    },
+    "33/multiply/3": {
+      "goal": "把五年后的值调到 64。",
+      "actions": [
+        {
+          "type": "range",
+          "sel": "#ra",
+          "value": 2
+        }
+      ]
     }
   },
   "updatedAt": "2026-12-15T08:37:45.815Z"
