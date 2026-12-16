@@ -652,6 +652,27 @@ async function verifyStation(file, no) {
       await shots(`${no}-L${li + 1}-modal.png`);
       await collectScreen(`L${li + 1}-modal`, null);
       result.completionFail.push({ level: li + 1, ok: modalOk, kicker: c.kicker, next: c.next, why: afterLevel.modalWhy, dom: modalDom });
+      // 命名时刻：弹层先让学生起名，说明区在命名后才展开
+      const nm = await evaluate(cdp, `(() => {
+        const locked = document.querySelector('#compLocked');
+        const opts = [...document.querySelectorAll('.nm-opt')].filter(b => b.offsetParent !== null).length;
+        return { opts, locked: locked ? !locked.hidden : null };
+      })()`);
+      if (nm.opts > 0) {
+        await clickSelector(cdp, ".nm-opt", 300);
+        await sleep(320);
+      }
+      const named = await evaluate(cdp, `(() => {
+        const locked = document.querySelector('#compLocked');
+        const term = document.querySelector('.nm-term b');
+        return { locked: locked ? !locked.hidden : null, term: term ? term.textContent.trim() : "" };
+      })()`);
+      if (nm.opts > 0 && (!named.locked || !named.term)) {
+        addIssue(result.issues, no, li + 1, 3, "命名后未展开术语", `选项 ${nm.opts} 个；说明区 ${named.locked}；术语「${named.term}」`, await issueShot(`${no}-naming-L${li + 1}.png`));
+      }
+      result.naming = result.naming || [];
+      result.naming.push({ level: li + 1, opts: nm.opts, locked: named.locked, term: named.term });
+      await shots(`${no}-L${li + 1}-named.png`);
       await clickSelector(cdp, "#compNext", 350);
     }
 
