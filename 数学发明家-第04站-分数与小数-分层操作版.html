@@ -506,6 +506,65 @@
   .note-trace{font-size:12px;}
   .notes-card .btn{min-height:54px;font-size:16px;}
 }
+/* 站末：这一站的地图（7 关纵向路径 + 节点小详情） */
+.station-map-entry{display:block;width:100%;max-width:420px;margin:11px auto 0;min-height:48px;font-size:13.5px;}
+.map-card{
+  width:100%;max-width:322px;max-height:100%;overflow-y:auto;background:var(--paper);
+  border:2.5px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);
+  padding:18px 15px 15px;text-align:center;scrollbar-width:none;
+}
+.map-card::-webkit-scrollbar{display:none;}
+.map-card h2{font-size:20px;margin:0 0 11px;line-height:1.3;font-family:"Songti SC","STSong",serif;}
+.map-path{position:relative;text-align:left;padding-left:16px;}
+.map-path::before{content:"";position:absolute;left:4px;top:12px;bottom:12px;width:2px;background:rgba(37,33,27,.28);}
+.map-node{
+  position:relative;display:block;width:100%;text-align:left;border:2px solid var(--ink);
+  border-radius:11px;background:var(--card);box-shadow:2px 2px 0 var(--ink);
+  padding:7px 9px;margin:0 0 8px;min-height:64px;cursor:pointer;
+}
+.map-node:last-child{margin-bottom:0;}
+.map-node::before{
+  content:"";position:absolute;left:-16px;top:13px;width:8px;height:8px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--ink);
+}
+.map-node:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink);}
+.mn-name{display:block;font-size:11.5px;font-weight:900;line-height:1.4;overflow-wrap:anywhere;}
+.mn-name.missing{color:var(--muted);font-weight:700;}
+.mn-term{display:block;font-size:10px;line-height:1.45;color:#4C453A;margin-top:1px;overflow-wrap:anywhere;}
+.mn-sym{display:block;font-size:9.5px;line-height:1.45;color:var(--muted);margin-top:1px;overflow-wrap:anywhere;}
+.map-close{margin-top:11px;width:100%;min-height:44px;font-size:13px;}
+.map-detail-mask{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(31,27,22,.55);z-index:2;
+}
+.map-detail-card{
+  width:100%;max-width:322px;max-height:100%;overflow-y:auto;background:var(--paper);
+  border:2.5px solid var(--ink);border-radius:16px;box-shadow:7px 7px 0 var(--ink);
+  padding:17px 15px 14px;text-align:left;scrollbar-width:none;
+}
+.map-detail-card::-webkit-scrollbar{display:none;}
+.map-detail-card h3{font-size:16px;margin:3px 0 9px;line-height:1.35;}
+.md-block{border-top:1.5px dashed rgba(37,33,27,.3);padding:7px 0 6px;}
+.md-block:first-of-type{border-top:none;}
+.md-label{display:block;font-size:8.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);}
+.md-block p{margin:2px 0 0;font-size:11.5px;line-height:1.55;font-weight:700;overflow-wrap:anywhere;}
+.md-block p.sym{font-weight:800;}
+.map-detail-card .btn{width:100%;min-height:44px;margin-top:10px;font-size:13px;}
+@media (min-width:431px){
+  .station-map-entry{min-height:54px;font-size:16px;}
+  .map-card{max-width:520px;padding:26px 24px 20px;}
+  .map-card h2{font-size:28px;}
+  .map-path{padding-left:22px;}
+  .map-node{padding:11px 13px;min-height:82px;margin-bottom:11px;}
+  .mn-name{font-size:15px;}
+  .mn-term{font-size:12.5px;}
+  .mn-sym{font-size:11.5px;}
+  .map-close{min-height:54px;font-size:16px;}
+  .map-detail-card{max-width:480px;padding:24px 22px 20px;}
+  .map-detail-card h3{font-size:22px;}
+  .md-block p{font-size:14px;}
+  .map-detail-card .btn{min-height:54px;font-size:16px;}
+}
 </style>
 </head>
 <body>
@@ -746,6 +805,7 @@
               </div>
             </button>`).join("")}
         </div>
+        ${state.completed.size === N ? '<button class="btn station-map-entry" id="stationMapBtn">看这一站的地图</button>' : ""}
         <div class="home-foot">
           <span>7 关 · 深入版 · 不扣进度</span>
           <span class="foot-links">
@@ -756,6 +816,7 @@
       </div>`;
     $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
     const nb = $("#notesBtn"); if(nb) nb.addEventListener("click", openNotes);
+    const mb = $("#stationMapBtn"); if(mb) mb.addEventListener("click", openStationMap);
     $("#resetBtn").addEventListener("click", () => {
       if(state.completed.size && window.confirm("清空这一站的记录，重新开始？")){
         state.completed.clear(); saveProgress(); renderHome();
@@ -879,6 +940,72 @@
         </div>
       </div>`;
     $("#notesClose").addEventListener("click", () => { modalRoot.innerHTML = ""; });
+  }
+
+  /* 站末：这一站的地图。每关取最新一条说法，老记录缺字段也能显示 */
+  function latestNotesByLevel(){
+    const map = {};
+    stationNotes().forEach(n => {
+      if(!n || !n.level) return;
+      const prev = map[n.level];
+      if(!prev || (Number(n.ts) || 0) >= (Number(prev.ts) || 0)) map[n.level] = n;
+    });
+    return map;
+  }
+  function noteName(n){
+    if(!n) return "这一关还没留下说法";
+    if(n.skipped) return "你说：不想起名";
+    const t = String(n.choice || n.text || "").trim();
+    return t ? "「" + t + "」" : "（没写名字）";
+  }
+  function openStationMap(){
+    const latest = latestNotesByLevel();
+    const count = STATION.levels.filter(lv => latest[lv.id]).length;
+    const nodes = STATION.levels.map(lv => {
+      const n = latest[lv.id];
+      const cfg = NAMING[lv.id] || {term:"", sym:""};
+      return `<button type="button" class="map-node" data-id="${lv.id}">
+        <span class="mn-name ${n ? "" : "missing"}">${esc(noteName(n))}</span>
+        <span class="mn-term">数学上：${esc(cfg.term)}</span>
+        <span class="mn-sym">${esc(cfg.sym)}</span>
+      </button>`;
+    }).join("");
+    const body = count
+      ? `<div class="map-path">${nodes}</div>`
+      : `<p class="notes-empty">这一站你还没起名，回去玩一关再来</p>`;
+    modalRoot.innerHTML = `
+      <div class="overlay show" id="mapOverlay">
+        <div class="map-card" role="dialog" aria-modal="true" aria-label="这一站的地图">
+          <h2>你给这一站起的 7 个名字</h2>
+          ${body}
+          <button class="btn primary map-close" id="mapClose">关上</button>
+        </div>
+        <div id="mapDetailRoot"></div>
+      </div>`;
+    $("#mapClose").addEventListener("click", () => { modalRoot.innerHTML = ""; });
+    $$(".map-node", modalRoot).forEach(b => b.addEventListener("click", () => openMapNode(b.dataset.id, latest)));
+  }
+  function openMapNode(id, latest){
+    const lv = STATION.levels.find(l => l.id === id);
+    if(!lv) return;
+    const n = latest[id];
+    const cfg = NAMING[id] || {trace:"", term:"", sym:""};
+    const name = noteName(n);
+    const trace = (n && n.prompt) || cfg.trace || "这一关的动作痕迹还没留下";
+    const root = $("#mapDetailRoot");
+    if(!root) return;
+    root.innerHTML = `
+      <div class="map-detail-mask" id="mapDetailMask">
+        <div class="map-detail-card" role="dialog" aria-modal="true" aria-label="第 ${lv.no} 关的说法">
+          <div class="comp-kicker">第 ${lv.no} 关</div>
+          <h3>${esc(lv.title)}</h3>
+          <div class="md-block"><span class="md-label">刚才你做了什么</span><p>${esc(trace)}</p></div>
+          <div class="md-block"><span class="md-label">你叫它</span><p>${esc(name)}</p></div>
+          <div class="md-block"><span class="md-label">数学上叫什么</span><p>${esc(cfg.term)}</p><p class="sym">${esc(cfg.sym)}</p></div>
+          <button class="btn primary" id="mapDetailClose">回到地图</button>
+        </div>
+      </div>`;
+    $("#mapDetailClose").addEventListener("click", () => { root.innerHTML = ""; });
   }
 
   const VIEWS = {};
