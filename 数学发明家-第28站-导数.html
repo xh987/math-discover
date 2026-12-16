@@ -385,14 +385,15 @@
   @media (min-width:960px){
     .home{
       display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
-      grid-template-rows:auto auto auto auto auto 1fr;column-gap:40px;
+      grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:40px;
     }
     .brandline{grid-column:1/-1;grid-row:1;}
     .home h1{grid-column:1;grid-row:2;}
     .home-sub{grid-column:1;grid-row:3;}
     .home-progress{grid-column:1;grid-row:4;}
     .howto{grid-column:1;grid-row:5;}
-    .home-foot{grid-column:1;grid-row:6;align-self:end;}
+    .station-map-entry{grid-column:1;grid-row:6;align-self:end;margin:0 0 10px;max-width:none;}
+    .home-foot{grid-column:1;grid-row:7;align-self:end;}
     .map{grid-column:2;grid-row:2 / span 5;margin-top:0;}
 
     .level-scroll{
@@ -502,12 +503,14 @@
   .notes-card .btn{min-height:54px;font-size:16px;}
 }
 </style>
+<link rel="stylesheet" href="./station-map.css">
 </head>
 <body>
   <div class="phone">
     <div id="app"></div>
     <div id="modalRoot"></div>
   </div>
+<script src="./station-map.js"></script>
 <script>
 (function(){
   "use strict";
@@ -588,6 +591,18 @@
     sign:{title:"你会用导数的符号判断升降", body:"f′(x) > 0 时曲线上升，f′(x) < 0 时下降，f′(x) = 0 时到达峰或谷。找单调区间，就看 f′ 的正负。", take:"f′ 正上升，f′ 负下降，f′ 零是转折。"},
     steep:{title:"你把陡度和导数连起来", body:"y = a·x² 的导数是 2a·x。a 越大，曲线越陡，同一点的切线斜率也越大。a = 3 时，x = 1 处斜率是 6。", take:"越陡，导数越大。"}
   };
+
+  const STATION_MAP = window.StationMap ? StationMap.init({
+    station: STATION.no,
+    progressKey: STORE_KEY,
+    modalRoot: "modalRoot",
+    levels: LEVELS.map(lv => ({
+      id: lv.id, no: lv.no, title: lv.title,
+      term: (NAMING[lv.id] || {}).term || "",
+      sym: (NAMING[lv.id] || {}).sym || "",
+      trace: (NAMING[lv.id] || {}).trace || ""
+    }))
+  }) : null;
 
   const state = {completed:new Set(), current:null, round:0, data:{}};
   const $ = (s, r=document) => r.querySelector(s);
@@ -1119,6 +1134,7 @@
 
     $$(".station").forEach(btn => btn.addEventListener("click", () => openLevel(btn.dataset.id)));
     const nb = $("#notesBtn"); if(nb) nb.addEventListener("click", openNotes);
+    if(STATION_MAP) STATION_MAP.mountEntry($(".home"));
     $("#resetBtn").addEventListener("click", () => {
       if(state.completed.size && window.confirm("清空这一站的发明记录，重新开始？")){
         state.completed.clear(); saveProgress(); renderHome();

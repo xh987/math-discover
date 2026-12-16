@@ -2,7 +2,7 @@
  * 预缓存已上线的站页 + 学习链 / 课程骨架 / 互动原型
  * 改动任何页面后，把 CACHE_VERSION 加 1，旧缓存会在激活时自动清理。
  */
-const CACHE_VERSION = "math-inventor-v11";
+const CACHE_VERSION = "math-inventor-v12";
 
 const PAGES = [
   "./数学发明家-学习链.html",
@@ -46,6 +46,8 @@ const PAGES = [
 
 const ASSETS = [
   "./manifest.webmanifest",
+  "./station-map.css",
+  "./station-map.js",
   "./pwa/icon-192.png",
   "./pwa/icon-512.png",
   "./pwa/icon-maskable-192.png",
